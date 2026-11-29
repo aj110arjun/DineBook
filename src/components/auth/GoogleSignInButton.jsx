@@ -10,22 +10,31 @@ export default function GoogleSignInButton({
   label = "Continue with Google",
 }) {
   const popup = useRef(null);
-  const closeTimer = useRef(null);
+  const finishTimer = useRef(null);
   const callbacks = useRef({ onSuccess, onError });
   callbacks.current = { onSuccess, onError };
 
   useEffect(() => {
+    // The callback document is served by the API, not this Vercel origin.
+    // Restrict messages to the exact origin that opened the OAuth popup.
+    const callbackOrigin = new URL(
+      `${API_BASE}${endpoint}`,
+      window.location.origin,
+    ).origin;
+
     function receiveResult(event) {
       if (
-        event.origin !== window.location.origin ||
+        event.origin !== callbackOrigin ||
         event.source !== popup.current ||
         event.data?.type !== messageType
       )
         return;
-      if (closeTimer.current) window.clearInterval(closeTimer.current);
-      closeTimer.current = null;
+      if (finishTimer.current) window.clearTimeout(finishTimer.current);
+      finishTimer.current = null;
       popup.current = null;
       if (event.data.status === "success") callbacks.current.onSuccess?.();
+      else if (event.data.status === "cancelled")
+        callbacks.current.onError?.("Google sign-in was cancelled.");
       else if (event.data.status === "unavailable")
         callbacks.current.onError?.(
           "This Google account cannot sign in as a customer.",
@@ -38,9 +47,9 @@ export default function GoogleSignInButton({
     window.addEventListener("message", receiveResult);
     return () => {
       window.removeEventListener("message", receiveResult);
-      if (closeTimer.current) window.clearInterval(closeTimer.current);
+      if (finishTimer.current) window.clearTimeout(finishTimer.current);
     };
-  }, []);
+  }, [endpoint, messageType]);
 
   function openGoogleSignIn() {
     callbacks.current.onError?.("");
@@ -67,17 +76,18 @@ export default function GoogleSignInButton({
     }
     popup.current = authPopup;
     authPopup.focus();
-    if (closeTimer.current) window.clearInterval(closeTimer.current);
-    closeTimer.current = window.setInterval(() => {
-      if (popup.current?.closed) {
-        window.clearInterval(closeTimer.current);
-        closeTimer.current = null;
-        popup.current = null;
-        callbacks.current.onError?.(
-          "Google sign-in was closed before it finished.",
-        );
-      }
-    }, 500);
+    if (finishTimer.current) window.clearTimeout(finishTimer.current);
+    // Do not poll popup.closed. Google documents can be cross-origin isolated,
+    // which makes that access noisy and unreliable (COOP warnings). Google
+    // cancellation is reported by the callback; this covers a manually closed
+    // popup or another flow that never reaches it.
+    finishTimer.current = window.setTimeout(() => {
+      popup.current = null;
+      finishTimer.current = null;
+      callbacks.current.onError?.(
+        "Google sign-in did not finish. If you closed the Google window, please try again.",
+      );
+    }, 120000);
   }
 
   return (
