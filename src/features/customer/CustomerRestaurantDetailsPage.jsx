@@ -543,10 +543,8 @@ export default function CustomerRestaurantDetailsPage() {
       );
       setSelectedReservation(updated);
       return true;
-    } catch (reason) {
-      setBookingMessage(reason.message);
-      return false;
     } finally {
+      // Errors propagate to ConfirmActionDialog, which shows them inline.
       setCancellingReservation(false);
     }
   }

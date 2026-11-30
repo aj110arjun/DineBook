@@ -1459,7 +1459,6 @@ export default function CustomerReservationPage() {
                                   : "";
                               setDurationMinutes(duration);
                               setSelectedTableIds([]);
-                              setAvailability({});
                               setError("");
                             }}
                           />

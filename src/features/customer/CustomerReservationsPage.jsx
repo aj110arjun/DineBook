@@ -267,7 +267,7 @@ export default function CustomerReservationsPage() {
       const eventTime = occurredAt
         ? Date.parse(
             /(?:Z|[+-]\d{2}:\d{2})$/i.test(occurredAt)
-              ? occurrredAt
+              ? occurredAt
               : `${occurredAt}Z`,
           )
         : NaN;

@@ -250,7 +250,7 @@ export default function CustomerReservationDetailsPage() {
     };
   }, [reservationId]);
 
-  function scheduledRealtimeRefresh() {
+  function scheduleRealtimeRefresh() {
     window.clearTimeout(realtimeRefreshTimer.current);
     realtimeRefreshTimer.current = window.setTimeout(() => {
       realtimeRefreshTimer.current = null;
@@ -329,7 +329,7 @@ export default function CustomerReservationDetailsPage() {
         }
       }
     },
-    onReconnect: scheduledRealtimeRefresh,
+    onReconnect: scheduleRealtimeRefresh,
   });
 
   useEffect(() => {
