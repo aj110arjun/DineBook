@@ -1,16 +1,18 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { requestJson } from "../../lib/authApi.js";
 import NotificationSession from "../notifications/NotificationSession.jsx";
 import { useAccountPreferences } from "../preferences/AccountPreferences.jsx";
 
 export default function ManagerProtectedRoute() {
+  const location = useLocation();
+  const verifiedManagerRef = useRef(location.state?.verifiedManager);
   const preferences = useAccountPreferences();
-  const [checking, setChecking] = useState(true);
-  const [authenticated, setAuthenticated] = useState(false);
-  const [managerId, setManagerId] = useState(null);
+  const [checking, setChecking] = useState(() => !verifiedManagerRef.current);
+  const [authenticated, setAuthenticated] = useState(() => Boolean(verifiedManagerRef.current));
+  const [managerId, setManagerId] = useState(() => verifiedManagerRef.current?.id ?? null);
   const [suspended, setSuspended] = useState(false);
-  const hadSession = useRef(false);
+  const hadSession = useRef(Boolean(verifiedManagerRef.current));
 
   useEffect(() => {
     let active = true;
@@ -19,6 +21,7 @@ export default function ManagerProtectedRoute() {
       try {
         const manager = await requestJson("/api/auth/manager/me", {
           method: "GET",
+          timeout: 5000,
           fallbackMessage: "Manager authentication required.",
         });
 
@@ -41,7 +44,11 @@ export default function ManagerProtectedRoute() {
       }
     }
 
-    checkManager(true);
+    if (verifiedManagerRef.current) {
+      preferences?.setManagerId(verifiedManagerRef.current.id);
+    } else {
+      checkManager(true);
+    }
     const timer = window.setInterval(() => checkManager(false), 50000);
 
     return () => {
