@@ -8,13 +8,28 @@ const SESSION_CHECK_INTERVAL = 50000;
 
 export default function ChefProtectedRoute() {
   const preferences = useAccountPreferences();
-  const { pathname } = useLocation();
-  const [chef, setChef] = useState(undefined);
+  const location = useLocation();
+  const { pathname } = location;
+  const verifiedChef = location.state?.verifiedChef;
+  const [chef, setChef] = useState(() => verifiedChef ?? undefined);
   const [suspended, setSuspended] = useState(false);
   const [sessionVersion, setSessionVersion] = useState(0);
   const pendingCheck = useRef(null);
+  const hasVerifiedChefHandoff = useRef(Boolean(verifiedChef));
 
   useEffect(() => {
+    if (hasVerifiedChefHandoff.current) {
+      hasVerifiedChefHandoff.current = false;
+      // The login page has just verified this cookie. Preserve the existing
+      // periodic protection by scheduling the next verification rather than
+      // immediately repeating the same request on the dashboard.
+      const timer = window.setTimeout(
+        () => setSessionVersion((version) => version + 1),
+        SESSION_CHECK_INTERVAL,
+      );
+      return () => window.clearTimeout(timer);
+    }
+
     let active = true;
     let timer;
 
@@ -25,7 +40,7 @@ export default function ChefProtectedRoute() {
         pendingCheck.current = {
           version: sessionVersion,
           request: requestJson("/api/chef/me", {
-            timeout: 10000,
+            timeout: 5000,
             fallbackMessage: "Chef authentication required.",
           }),
         };

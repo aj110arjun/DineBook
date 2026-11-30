@@ -55,7 +55,8 @@ import ChefMenuPage from "./features/chef/ChefMenuPage.jsx";
 import ChefChangePasswordPage from "./features/chef/ChefChangePasswordPage.jsx";
 import ChefProtectedRoute from "./components/auth/ChefProtectedRoute.jsx";
 import AdminGuestOnlyRoute from "./components/auth/AdminGuestOnlyRoute.jsx";
-import PortalGuestOnlyRoute from "./components/auth/PortalGuestOnlyRoute.jsx";
+import ManagerGuestOnlyRoute from "./components/auth/ManagerGuestOnlyRoute.jsx";
+import ChefGuestOnlyRoute from "./components/auth/ChefGuestOnlyRoute.jsx";
 import OrdersPage from "./features/shared/OrdersPage.jsx";
 import ManagerOrderDetailsPage from "./features/manager/ManagerOrderDetailsPage.jsx";
 import ManagerSpotOrderPage from "./features/manager/ManagerSpotOrderPage.jsx";
@@ -297,13 +298,9 @@ export default function App() {
         <Route
           path="/manager/login"
           element={
-            <PortalGuestOnlyRoute
-              sessionPath="/api/auth/manager/me"
-              redirectTo="/manager/dashboard"
-              portalName="manager"
-            >
+            <ManagerGuestOnlyRoute>
               <ManagerLoginPage />
-            </PortalGuestOnlyRoute>
+            </ManagerGuestOnlyRoute>
           }
         />
         <Route
@@ -361,13 +358,9 @@ export default function App() {
         <Route
           path="/chef/login"
           element={
-            <PortalGuestOnlyRoute
-              sessionPath="/api/chef/me"
-              redirectTo="/chef/dashboard"
-              portalName="chef"
-            >
+            <ChefGuestOnlyRoute>
               <ChefLoginPage />
-            </PortalGuestOnlyRoute>
+            </ChefGuestOnlyRoute>
           }
         />
         <Route element={<ChefProtectedRoute />}><Route element={<PortalShell Frame={ChefFrame} />}>
