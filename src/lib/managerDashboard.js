@@ -88,8 +88,16 @@ export function donutGradient(items) {
   }).join(", ")})`;
 }
 
+// Must match the FastAPI route in DineBookBackend app/routers/manager/manager_dashboard.py
+// (router prefix "/api/manager/dashboard" + GET "/overview"). The bare prefix returns 404.
+export const MANAGER_DASHBOARD_PATH = "/api/manager/dashboard/overview";
+
+export function managerDashboardUrl(filters = {}) {
+  return `${MANAGER_DASHBOARD_PATH}?${new URLSearchParams(filters)}`;
+}
+
 /** Latest request wins; same-query refreshes coalesce, and errors clear old data. */
-export function createDashboardLoader(request, onState, endpoint = "/api/manager/dashboard/overview") {
+export function createDashboardLoader(request, onState, endpoint = MANAGER_DASHBOARD_PATH) {
   let sequence = 0;
   let pending = null;
   let lastLoaded = 0;

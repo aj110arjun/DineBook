@@ -6,7 +6,7 @@ import { getManagerDashboard, managerDashboardKeys } from "../features/manager/a
 export default function useManagerDashboard(params, valid = true) {
   const query = useQuery({
     queryKey: managerDashboardKeys.detail(params),
-    queryFn: () => getManagerDashboard(params),
+    queryFn: ({ signal }) => getManagerDashboard(params, { signal }),
     enabled: valid,
   });
   const timer = useRef(null);
