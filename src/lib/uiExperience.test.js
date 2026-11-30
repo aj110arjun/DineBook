@@ -16,7 +16,9 @@ before(async () => {
   const result = await build({ logLevel: "silent", build: { ssr: true, write: false,
     rollupOptions: { input: ["src/components/ui/LoadingState.jsx", "src/components/PortalBreadcrumb.jsx"] },
   } });
-  temporary = await mkdtemp(join(process.cwd(), "node_modules/.ui-experience-"));
+  // Keep the temporary SSR bundle beside node_modules.  Putting it *inside*
+  // node_modules makes Node look for dependencies in node_modules/node_modules.
+  temporary = await mkdtemp(join(process.cwd(), ".ui-experience-"));
   for (const chunk of result.output) if (chunk.type === "chunk") {
     const file = join(temporary, chunk.fileName); await mkdir(dirname(file), { recursive: true }); await writeFile(file, chunk.code);
   }
@@ -81,6 +83,13 @@ test("loading compositions announce one status and expose no fake interactive da
   const empty = renderToStaticMarkup(createElement(EmptyState, { title: "No reservations", actionLabel: "Find a restaurant", onAction() {} }));
   assert.match(empty, /Find a restaurant/); assert.doesNotMatch(empty, /aria-busy="true"/);
   assert.match(renderToStaticMarkup(createElement(ErrorState, { message: "Connection lost" })), /Connection lost/);
+});
+
+test("full-page card loading reserves the Discover content width", async () => {
+  const css = await readFile(new URL("../assets/css/ui-experience.css", import.meta.url), "utf8");
+  assert.match(css, /\.landing-loading > \.db-loading-state/);
+  assert.match(css, /--customer-content-width/);
+  assert.match(css, /100vw - \(2 \* var\(--customer-content-gutter/);
 });
 
 test("dashboard refresh retains prior data, including on failure, and clears it for a changed period", async () => {
@@ -157,7 +166,7 @@ test("navigation restores back/forward scroll and keeps focus during query chang
 
 test("page entrances skip reduced motion and do not restart while editing the same page", async () => {
   const source = await readFile(new URL("../components/ui/PageTransition.jsx", import.meta.url), "utf8");
-  const prefix = source.slice(0, source.indexOf("  return <Element"));
+  const prefix = source.slice(0, source.indexOf("\n  return (\n    <Element"));
   let pathname = "/manager/menu", reduced = false, cancelled = 0; const animations = [];
   const harness = hooks(`${prefix}\nreturn null;}`, "PageTransition", {
     useLocation: () => ({ pathname }), window: { matchMedia: () => ({ matches: reduced }) },
