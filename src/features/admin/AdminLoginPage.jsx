@@ -7,7 +7,7 @@ import { FormField, PasswordField } from "../../components/auth/FormField.jsx";
 import Notice from "../../components/auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
-export default function AdminLoginPage() {
+export default function AdminLoginPage({ sessionError, retrySessionCheck }) {
   const navigate = useNavigate();
   const [
     { error, success, busy },
@@ -56,6 +56,14 @@ export default function AdminLoginPage() {
       <p className="mb-7 mt-2 text-sm leading-6 text-stone-500">
         Sign in to access the DineBook administration portal.
       </p>
+      {sessionError && (
+        <div className="mb-5" role="alert">
+          <Notice message={sessionError} />
+          <button className="mt-2 text-sm font-semibold text-wine underline" type="button" onClick={retrySessionCheck}>
+            Retry session check
+          </button>
+        </div>
+      )}
 
       <CustomForm onSubmit={handleSubmit} noValidate>
         <FormField

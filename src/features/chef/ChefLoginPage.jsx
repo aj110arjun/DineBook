@@ -8,7 +8,7 @@ import { FormField, PasswordField } from "../../components/auth/FormField.jsx";
 import Notice from "../../components/auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
-export default function ChefLoginPage() {
+export default function ChefLoginPage({ sessionError, retrySessionCheck }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [
@@ -101,6 +101,14 @@ export default function ChefLoginPage() {
       <h2 className="font-display text-3xl font-semibold text-ink">
         Chef Sign In
       </h2>
+      {sessionError && (
+        <div className="mb-5 mt-2" role="alert">
+          <Notice message={sessionError} />
+          <button className="mt-2 text-sm font-semibold text-wine underline" type="button" onClick={retrySessionCheck}>
+            Retry session check
+          </button>
+        </div>
+      )}
       <p className="mb-7 mt-2 text-sm leading-6 text-stone-500">
         Sign in to access your DineBook kitchen portal.
       </p>
