@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { cloneElement, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { requestJson } from "../../lib/authApi.js";
 
@@ -71,14 +71,10 @@ export default function ChefGuestOnlyRoute({ children }) {
   }
 
   if (authState === "error") {
-    return (
-      <main className="landing-loading" aria-live="polite">
-        <p role="alert">{error}</p>
-        <button type="button" onClick={() => setAttempt((value) => value + 1)}>
-          Try again
-        </button>
-      </main>
-    );
+    return cloneElement(children, {
+      sessionError: error,
+      retrySessionCheck: () => setAttempt((value) => value + 1),
+    });
   }
 
   return children;
