@@ -126,6 +126,17 @@
 .db-skeleton-grid.is-list {
   grid-template-columns: 1fr;
 }
+
+/* Full-page loading states are grid items. Without an explicit width they use
+   their intrinsic content width, which collapses card placeholders into thin
+   columns while the Discover page is loading. Match the normal page gutter
+   and content width so skeletons reserve the layout users will receive. */
+.landing-loading > .db-loading-state {
+  width: min(
+    calc(100vw - (2 * var(--customer-content-gutter, var(--space-6)))),
+    var(--customer-content-width, var(--content-width))
+  );
+}
 .db-skeleton-chart {
   height: 220px;
   display: flex;
