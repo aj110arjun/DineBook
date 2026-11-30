@@ -37,7 +37,7 @@ export default function ManagerGuestOnlyRoute({ children }) {
         if (reason.status === 401) {
           nextState = "unauthenticated";
         } else {
-          nextError = reason.message || "Unable to check manager session.";
+          nextError = "We could not verify an existing manager session. You can still sign in.";
         }
       } finally {
         if (active && !controller.signal.aborted) {
