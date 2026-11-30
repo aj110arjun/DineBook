@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { requestJson } from "../../lib/authApi.js";
 import { AdminSessionContext } from "../admin/AdminSessionContext.jsx";
@@ -6,14 +6,21 @@ import NotificationSession from "../notifications/NotificationSession.jsx";
 import { useAccountPreferences } from "../preferences/AccountPreferences.jsx";
 
 export default function AdminProtectedRoute({ children }) {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const { setAdminId } = useAccountPreferences();
   // undefined = checking; null = signed out; object = authenticated.
-  const [admin, setAdmin] = useState(undefined);
+  const [admin, setAdmin] = useState(() => location.state?.verifiedAdmin ?? undefined);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const hasVerifiedAdminHandoff = useRef(Boolean(location.state?.verifiedAdmin));
 
   useEffect(() => {
+    if (hasVerifiedAdminHandoff.current) {
+      hasVerifiedAdminHandoff.current = false;
+      return;
+    }
+
     const controller = new AbortController();
 
     // Keep the verified shell while repeating the existing check on navigation.
@@ -22,7 +29,7 @@ export default function AdminProtectedRoute({ children }) {
 
     requestJson("/api/auth/admin/me", {
       signal: controller.signal,
-      timeout: 10000,
+      timeout: 5000,
       fallbackMessage: "Unable to check administrator access.",
     })
       .then((account) => {

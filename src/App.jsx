@@ -54,6 +54,7 @@ import ChefProfilePage from "./features/chef/ChefProfilePage.jsx";
 import ChefMenuPage from "./features/chef/ChefMenuPage.jsx";
 import ChefChangePasswordPage from "./features/chef/ChefChangePasswordPage.jsx";
 import ChefProtectedRoute from "./components/auth/ChefProtectedRoute.jsx";
+import AdminGuestOnlyRoute from "./components/auth/AdminGuestOnlyRoute.jsx";
 import PortalGuestOnlyRoute from "./components/auth/PortalGuestOnlyRoute.jsx";
 import OrdersPage from "./features/shared/OrdersPage.jsx";
 import ManagerOrderDetailsPage from "./features/manager/ManagerOrderDetailsPage.jsx";
@@ -209,13 +210,9 @@ export default function App() {
         <Route
           path="/admin/login"
           element={
-            <PortalGuestOnlyRoute
-              sessionPath="/api/auth/admin/me"
-              redirectTo="/admin/dashboard"
-              portalName="administrator"
-            >
+            <AdminGuestOnlyRoute>
               <AdminLoginPage />
-            </PortalGuestOnlyRoute>
+            </AdminGuestOnlyRoute>
           }
         />
         <Route
