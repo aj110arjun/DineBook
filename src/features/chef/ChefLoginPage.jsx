@@ -82,6 +82,7 @@ export default function ChefLoginPage({ sessionError, retrySessionCheck }) {
     try {
       await requestJson("/api/auth/chef/login", {
         method: "POST",
+        timeout: 10000,
         body: JSON.stringify({
           email: form.get("email").trim().toLowerCase(),
           password: form.get("password"),
