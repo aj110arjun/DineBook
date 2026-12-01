@@ -282,7 +282,7 @@
 .customer-landing .restaurant-photo {
   position: relative;
   overflow: hidden;
-  background: #eee7e2;
+  background: light-dark(#eee7e2, hsl(25 12% 15%));
 }
 
 .customer-landing .restaurant-photo img {
@@ -325,7 +325,7 @@
 
 .customer-landing .save-button:hover {
   transform: scale(1.08);
-  background: #fff;
+  background: light-dark(#fff, var(--color-surface));
 }
 
 .customer-landing .restaurant-info {

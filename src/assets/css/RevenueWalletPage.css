@@ -216,7 +216,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  color: #302a28;
+  color: light-dark(#302a28, var(--color-text-primary));
 }
 .revenue-wallet-transactions-heading span {
   color: #94756d;
@@ -467,7 +467,7 @@
 }
 .commission-due small {
   flex-basis: 100%;
-  color: #9d342b;
+  color: light-dark(#9d342b, hsl(5 57% 68%));
 }
 .commission-activity {
   display: grid;

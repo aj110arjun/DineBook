@@ -36,7 +36,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #817671;
+  color: light-dark(#817671, var(--color-text-muted));
   font-size: var(--font-size-xs);
 }
 .customer-booking-layout {
@@ -286,7 +286,7 @@
 .booking-summary-card h2 {
   margin: 0 0 17px;
   padding-bottom: 15px;
-  border-bottom: 1px solid #eee5e1;
+  border-bottom: 1px solid light-dark(#eee5e1, var(--color-border));
   font-size: var(--font-size-xl);
 }
 .booking-summary-lines,
@@ -308,7 +308,7 @@
   text-align: right;
 }
 .booking-review-line.bold {
-  color: #332926;
+  color: light-dark(#332926, var(--color-text-primary));
   font-weight: 700;
 }
 .booking-review-line.bold strong {
@@ -414,7 +414,7 @@
 }
 .booking-table-list button.selected {
   border-color: #79323d;
-  background: #fcf8f6;
+  background: light-dark(#fcf8f6, hsl(20 23% 11%));
 }
 .booking-table-bullet {
   display: grid;
@@ -445,7 +445,7 @@
   font-size: var(--font-size-xs);
 }
 .booking-table-list b {
-  color: #b59049;
+  color: light-dark(#b59049, hsl(39 43% 63%));
   font-size: var(--font-size-xs);
   white-space: nowrap;
 }
@@ -493,7 +493,7 @@
 .booking-result-panel .booking-review-lines {
   margin-top: 20px;
   padding: 8px 16px;
-  border: 1px solid #eee5e1;
+  border: 1px solid light-dark(#eee5e1, var(--color-border));
   border-radius: 12px;
   text-align: left;
 }
@@ -551,7 +551,7 @@
   padding: 0;
   border: 0;
   border-radius: 2px;
-  background: white;
+  background: light-dark(white, var(--color-surface));
   image-rendering: pixelated;
 }
 .booking-qr-card small {
@@ -586,7 +586,7 @@
   place-items: center;
   width: 164px;
   height: 164px;
-  border: 1px dashed #d9ccc5;
+  border: 1px dashed light-dark(#d9ccc5, var(--color-border));
   border-radius: 8px;
   color: #978b85;
   font-size: var(--font-size-xs);
@@ -988,7 +988,7 @@
 }
 .booking-payment-methods button > svg {
   grid-row: span 2;
-  color: #987d63;
+  color: light-dark(#987d63, hsl(29 21% 63%));
 }
 .booking-payment-methods button > span {
   display: grid;
@@ -1017,7 +1017,7 @@
 }
 .booking-payment-methods button.selected > svg,
 .booking-payment-methods button.selected i {
-  color: #79323d;
+  color: light-dark(#79323d, hsl(351 42% 72%));
 }
 .booking-payment-methods button:disabled {
   background: #faf8f6;
@@ -1047,7 +1047,7 @@
 }
 .booking-checkout-summary .booking-review-line.bold {
   padding-top: 10px;
-  border-top: 1px solid #eee5e1;
+  border-top: 1px solid light-dark(#eee5e1, var(--color-border));
   font-size: var(--font-size-xs);
 }
 .booking-checkout-panel > .booking-back-button {
@@ -1087,7 +1087,7 @@
   font-size: var(--font-size-xs);
 }
 .booking-checkout-kicker {
-  color: #a48243;
+  color: light-dark(#a48243, hsl(39 42% 65%));
   font-size: var(--font-size-xs);
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -1356,7 +1356,7 @@
     0 5px 14px rgba(80, 19, 31, 0.07);
 }
 .booking-payment-methods button.booking-payment-option.selected > svg {
-  color: #8b3c4c;
+  color: light-dark(#8b3c4c, hsl(348 40% 69%));
 }
 .booking-payment-methods button.booking-payment-option strong {
   font-size: var(--font-size-xs);
@@ -1409,7 +1409,7 @@
   align-self: center;
   width: 17px;
   height: 17px;
-  color: #a48243;
+  color: light-dark(#a48243, hsl(39 42% 65%));
 }
 .booking-checkout-visit-grid span {
   color: #9b8d83;
@@ -1438,12 +1438,12 @@
 }
 .booking-checkout-cost-line {
   padding: 4px 0;
-  color: #766a65;
+  color: light-dark(#766a65, var(--color-text-muted));
 }
 .booking-checkout-cost-line strong,
 .booking-checkout-food-line > strong {
   flex: none;
-  color: #493c38;
+  color: light-dark(#493c38, var(--color-text-secondary));
   font-size: var(--font-size-xs);
 }
 .booking-checkout-foods {
@@ -1453,7 +1453,7 @@
 }
 .booking-food-subtotal {
   font-weight: 700;
-  color: #55463f;
+  color: light-dark(#55463f, var(--color-text-secondary));
 }
 .booking-checkout-foods {
   display: grid;
@@ -1468,7 +1468,7 @@
 }
 .booking-checkout-food-line b {
   grid-row: span 2;
-  color: #997a43;
+  color: light-dark(#997a43, hsl(38 39% 66%));
   font-size: var(--font-size-xs);
 }
 .booking-checkout-food-line small {
@@ -1738,7 +1738,7 @@
   font-size: var(--font-size-xs);
 }
 .booking-offers-checkout article > div span {
-  color: #a45a30;
+  color: light-dark(#a45a30, hsl(22 55% 67%));
   font-size: var(--font-size-xs);
   font-weight: 700;
 }
@@ -1766,13 +1766,13 @@
   min-width: 0;
   flex: 1;
   padding: 9px 10px;
-  border: 1px solid #dce1dd;
+  border: 1px solid light-dark(#dce1dd, var(--color-border));
   border-radius: 7px;
   background: transparent;
   color: inherit;
 }
 .booking-offer-success {
-  color: #267448 !important;
+  color: light-dark(#267448, hsl(146 51% 73%)) !important;
 }
 .booking-offers-checkout article button:disabled,
 .booking-offer-code button:disabled {

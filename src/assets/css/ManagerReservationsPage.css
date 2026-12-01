@@ -101,12 +101,12 @@
   white-space: nowrap;
 }
 .reservation-list-summary .booking-count {
-  background: #e3f2ff;
-  color: #2873c9;
+  background: light-dark(#e3f2ff, hsl(208 45% 13%));
+  color: light-dark(#2873c9, hsl(212 65% 64%));
 }
 .reservation-list-summary .guest-count {
-  background: #e9f5e9;
-  color: #398a45;
+  background: light-dark(#e9f5e9, hsl(120 17% 13%));
+  color: light-dark(#398a45, hsl(129 42% 69%));
 }
 .reservation-list-scroll {
   display: grid;
@@ -216,7 +216,7 @@
   font-size: var(--font-size-xs);
 }
 .reservation-expanded-details li::marker {
-  color: #b18a46;
+  color: light-dark(#b18a46, hsl(38 43% 63%));
 }
 .reservation-expanded-details > div {
   display: flex;
@@ -233,7 +233,7 @@
   border-radius: 7px;
   padding: 8px 10px;
   background: white;
-  color: #79323d;
+  color: light-dark(#79323d, hsl(351 42% 72%));
   font-size: var(--font-size-xs);
   font-weight: 700;
   cursor: pointer;
@@ -454,10 +454,10 @@
 .manager-reservation-confirm-actions button {
   min-height: 40px;
   padding: 0 15px;
-  border: 1px solid #e6ddd8;
+  border: 1px solid light-dark(#e6ddd8, var(--color-border));
   border-radius: 9px;
-  background: #fff;
-  color: #514543;
+  background: light-dark(#fff, var(--color-surface));
+  color: light-dark(#514543, var(--color-text-secondary));
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -995,7 +995,7 @@
   color: #a53c48;
 }
 .reservation-linked-order-actions button:hover {
-  color: #7e2531;
+  color: light-dark(#7e2531, hsl(352 55% 72%));
 }
 :root[data-theme="dark"] .reservation-linked-order-heading > strong {
   color: #eee4e2;
@@ -1285,7 +1285,7 @@
   font-weight: 700;
 }
 .desk-order-select {
-  border: 1px solid rgb(255 255 255 / 72%);
+  border: 1px solid light-dark(rgb(255 255 255 / 72%), hsl(0 0% 20% / 0.72));
   background: rgb(35 19 24 / 75%);
   color: #fff;
   cursor: pointer;

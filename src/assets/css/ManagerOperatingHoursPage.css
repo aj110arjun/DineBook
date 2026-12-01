@@ -4,7 +4,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 0;
-  border-bottom: 1px solid #eee5e1;
+  border-bottom: 1px solid light-dark(#eee5e1, var(--color-border));
 }
 .manager-dashboard-content .operating-period-list {
   display: grid;
@@ -20,7 +20,7 @@
 .operating-inspection-form label {
   display: grid;
   gap: 5px;
-  color: #766a67;
+  color: light-dark(#766a67, var(--color-text-muted));
   font-size: 12px;
   font-weight: 700;
 }
@@ -43,10 +43,10 @@
   justify-content: center;
   min-height: 36px;
   padding: 0 9px;
-  border: 1px solid #e5dbd5;
+  border: 1px solid light-dark(#e5dbd5, var(--color-border));
   border-radius: 8px;
-  background: #fff;
-  color: #54202a;
+  background: light-dark(#fff, var(--color-surface));
+  color: light-dark(#54202a, hsl(348 45% 77%));
   cursor: pointer;
 }
 .manager-dashboard-content .operating-hours-day > button,
@@ -57,10 +57,10 @@
   gap: 6px;
   min-height: 38px;
   padding: 0 12px;
-  border: 1px solid #e5dbd5;
+  border: 1px solid light-dark(#e5dbd5, var(--color-border));
   border-radius: 8px;
-  background: #fff;
-  color: #54202a;
+  background: light-dark(#fff, var(--color-surface));
+  color: light-dark(#54202a, hsl(348 45% 77%));
   cursor: pointer;
 }
 .manager-dashboard-content .operating-exception-form,
@@ -88,7 +88,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px;
-  border: 1px solid #eee5e1;
+  border: 1px solid light-dark(#eee5e1, var(--color-border));
   border-radius: 10px;
 }
 .operating-exception-list li > div {
@@ -96,7 +96,7 @@
   gap: 4px;
 }
 .operating-exception-list small {
-  color: #766a67;
+  color: light-dark(#766a67, var(--color-text-muted));
 }
 .chef-service-hours {
   display: grid;
@@ -122,7 +122,7 @@
 }
 .chef-service-today span,
 .chef-service-today small {
-  color: #766a67;
+  color: light-dark(#766a67, var(--color-text-muted));
   font-size: 12px;
 }
 .chef-service-today strong {
@@ -149,7 +149,7 @@
   font-size: 13px;
 }
 .chef-service-week .closed {
-  color: #827875;
+  color: light-dark(#827875, var(--color-text-muted));
 }
 .chef-service-card ul {
   display: grid;
@@ -162,10 +162,10 @@
   display: grid;
   gap: 4px;
   padding: 10px 0;
-  border-bottom: 1px solid #eee5e1;
+  border-bottom: 1px solid light-dark(#eee5e1, var(--color-border));
 }
 .chef-service-card li small {
-  color: #766a67;
+  color: light-dark(#766a67, var(--color-text-muted));
 }
 .operating-inspection-result {
   display: grid;
@@ -175,12 +175,12 @@
   background: #f7f4ef;
 }
 .operating-inspection-result small {
-  color: #766a67;
+  color: light-dark(#766a67, var(--color-text-muted));
 }
 .operating-audit {
   display: block;
   margin-top: 3px;
-  color: #827875;
+  color: light-dark(#827875, var(--color-text-muted));
   font-size: 10px;
   font-weight: 400;
 }

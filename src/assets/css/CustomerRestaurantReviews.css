@@ -21,7 +21,7 @@
   gap: 12px;
   margin: 16px 0;
   padding: 18px;
-  border: 1px solid #e8dfdc;
+  border: 1px solid light-dark(#e8dfdc, var(--color-border));
   border-radius: 13px;
   background: var(--surface, #fff);
 }
@@ -41,7 +41,7 @@
 .customer-review-flag textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #d8cfcc;
+  border: 1px solid light-dark(#d8cfcc, var(--color-border));
   border-radius: 8px;
   background: var(--surface, #fff);
   color: inherit;
@@ -68,7 +68,7 @@
   cursor: pointer;
 }
 .customer-review-actions button.secondary {
-  border: 1px solid #d8cfcc;
+  border: 1px solid light-dark(#d8cfcc, var(--color-border));
   background: transparent;
   color: inherit;
 }
@@ -81,10 +81,10 @@
   color: #8a807c;
 }
 .customer-review-alert {
-  color: #b42334;
+  color: light-dark(#b42334, hsl(353 65% 67%));
 }
 .customer-review-success {
-  color: #218044;
+  color: light-dark(#218044, hsl(142 59% 73%));
 }
 .customer-review-list {
   display: grid;
@@ -99,7 +99,7 @@
   gap: 12px;
 }
 .customer-review-card-heading strong {
-  color: #bb872e;
+  color: light-dark(#bb872e, hsl(38 61% 65%));
 }
 .customer-review-card > p {
   margin: 0;
@@ -117,7 +117,7 @@
   display: grid;
   gap: 10px;
   padding-top: 10px;
-  border-top: 1px solid #e8dfdc;
+  border-top: 1px solid light-dark(#e8dfdc, var(--color-border));
 }
 @media (max-width: 650px) {
   .customer-review-heading {

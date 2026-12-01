@@ -122,7 +122,7 @@
   align-content: end;
   gap: 6px;
   min-width: 0;
-  color: #746965;
+  color: light-dark(#746965, var(--color-text-muted));
   font-size: 11px;
   font-weight: 750;
 }
@@ -132,7 +132,7 @@
   align-content: end;
   gap: 6px;
   min-width: 0;
-  color: #746965;
+  color: light-dark(#746965, var(--color-text-muted));
   font-size: 11px;
   font-weight: 750;
 }
@@ -166,9 +166,9 @@
   gap: 8px;
   min-height: 40px;
   padding-left: 10px;
-  border: 1px solid #e6dcd7;
+  border: 1px solid light-dark(#e6dcd7, var(--color-border));
   border-radius: 8px;
-  color: #8b7973;
+  color: light-dark(#8b7973, var(--color-text-muted));
 }
 
 .manager-payments-search input {
@@ -225,7 +225,7 @@
   background: #fdfaf9;
 }
 .manager-payment-id {
-  color: #702d3a;
+  color: light-dark(#702d3a, hsl(348 43% 73%));
   font-weight: 750;
   text-decoration: none;
   white-space: nowrap;
@@ -265,7 +265,7 @@
   white-space: nowrap;
 }
 .manager-payment-view-link {
-  color: #702d3a;
+  color: light-dark(#702d3a, hsl(348 43% 73%));
   font-weight: 750;
   text-decoration: none;
 }
@@ -494,7 +494,7 @@
   align-items: center;
   gap: 7px;
   width: fit-content;
-  color: #702d3a;
+  color: light-dark(#702d3a, hsl(348 43% 73%));
   font-size: 13px;
   font-weight: 750;
   text-decoration: none;
@@ -516,7 +516,7 @@
   overflow-wrap: anywhere;
 }
 .manager-payment-detail-heading p span {
-  color: #4f413c;
+  color: light-dark(#4f413c, var(--color-text-secondary));
   font-weight: 650;
 }
 .manager-payment-detail-heading > .manager-payment-status {

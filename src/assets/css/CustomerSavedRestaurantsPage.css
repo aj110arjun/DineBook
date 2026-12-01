@@ -32,7 +32,7 @@
   margin-bottom: 26px;
 }
 .saved-restaurants-eyebrow {
-  color: #a58647;
+  color: light-dark(#a58647, hsl(40 40% 65%));
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -109,7 +109,7 @@
 .saved-restaurant-photo {
   display: block;
   height: 190px;
-  background-color: #eee;
+  background-color: light-dark(#eee, var(--color-surface-raised));
   background-position: center;
   background-size: cover;
 }
@@ -134,7 +134,7 @@
   padding: 17px;
 }
 .saved-restaurant-info > span {
-  color: #9a7943;
+  color: light-dark(#9a7943, hsl(37 39% 66%));
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;

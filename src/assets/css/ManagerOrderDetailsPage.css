@@ -13,7 +13,7 @@
   font-size: 12px;
 }
 .manager-order-details-breadcrumb a {
-  color: #a47b33;
+  color: light-dark(#a47b33, hsl(38 53% 67%));
   text-decoration: none;
 }
 .manager-order-details-breadcrumb a:hover {
@@ -58,7 +58,7 @@
 }
 .manager-order-back:hover {
   border-color: #c9a9a0;
-  background: #fcf8f4;
+  background: light-dark(#fcf8f4, hsl(30 26% 12%));
 }
 .manager-order-details-overview,
 .manager-order-details-items,
@@ -112,7 +112,7 @@
   width: 17px;
   height: 17px;
   margin-top: 1px;
-  color: #a47b33;
+  color: light-dark(#a47b33, hsl(38 53% 67%));
 }
 .manager-order-details-facts span,
 .manager-order-details-facts small {
@@ -227,7 +227,7 @@
   border-bottom: 1px solid #eee6e1;
 }
 .manager-order-details-payment > header > svg {
-  color: #a47b33;
+  color: light-dark(#a47b33, hsl(38 53% 67%));
 }
 .manager-order-details-payment dl {
   display: grid;
@@ -239,7 +239,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #81746f;
+  color: light-dark(#81746f, var(--color-text-muted));
   font-size: 12px;
 }
 .manager-order-details-payment dt {
@@ -259,24 +259,24 @@
 }
 .manager-order-details-payment .manager-order-details-total dt,
 .manager-order-details-payment .manager-order-details-total dd {
-  color: #713640;
+  color: light-dark(#713640, hsl(350 35% 72%));
   font-size: 15px;
   font-weight: 800;
 }
 .manager-order-payment-pill {
   padding: 4px 8px;
   border-radius: 999px;
-  background: #fff1d8;
-  color: #a36100;
+  background: light-dark(#fff1d8, hsl(38 45% 14%));
+  color: light-dark(#a36100, hsl(36 65% 72%));
   font-size: 10px;
 }
 .manager-order-payment-pill.paid {
-  background: #e8f3e8;
-  color: #397443;
+  background: light-dark(#e8f3e8, var(--color-surface-raised));
+  color: light-dark(#397443, hsl(130 34% 71%));
 }
 .manager-order-payment-pill.refunded {
-  background: #e5f0fb;
-  color: #2c669e;
+  background: light-dark(#e5f0fb, hsl(210 33% 13%));
+  color: light-dark(#2c669e, hsl(209 56% 68%));
 }
 .manager-order-details-note {
   padding: 16px 18px;
@@ -330,12 +330,12 @@
 .manager-order-details-actions button:hover,
 .manager-order-details-state button:hover,
 .manager-order-details-state a:hover {
-  background: #faf4f0;
+  background: light-dark(#faf4f0, hsl(24 23% 12%));
 }
 .manager-order-details-actions button.danger {
-  border-color: #efd0d2;
-  background: #fff6f6;
-  color: #a43e48;
+  border-color: light-dark(#efd0d2, hsl(356 20% 26%));
+  background: light-dark(#fff6f6, hsl(0 45% 11%));
+  color: light-dark(#a43e48, hsl(354 45% 66%));
 }
 .manager-order-details-actions button:disabled {
   opacity: 0.55;
@@ -344,16 +344,16 @@
 .manager-order-details-notice,
 .manager-order-details-error {
   padding: 11px 14px;
-  border: 1px solid #d6e9d8;
+  border: 1px solid light-dark(#d6e9d8, var(--color-border));
   border-radius: 10px;
-  background: #f1f8f1;
-  color: #386f40;
+  background: light-dark(#f1f8f1, var(--color-surface-raised));
+  color: light-dark(#386f40, hsl(129 33% 72%));
   font-size: 13px;
 }
 .manager-order-details-error {
-  border-color: #f0d0d2;
-  background: #fff5f5;
-  color: #9d3942;
+  border-color: light-dark(#f0d0d2, hsl(356 21% 26%));
+  background: light-dark(#fff5f5, hsl(0 45% 11%));
+  color: light-dark(#9d3942, hsl(355 47% 67%));
 }
 .manager-order-details-state {
   display: grid;
@@ -578,7 +578,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #847874;
+  color: light-dark(#847874, var(--color-text-muted));
   font-size: 12px;
 }
 .manager-order-lifecycle li.complete {

@@ -11,7 +11,7 @@
   margin-bottom: 14px;
 }
 .customer-order-tracker-heading > div > span {
-  color: #986e35;
+  color: light-dark(#986e35, hsl(35 48% 68%));
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -476,8 +476,8 @@
   font-size: 13px;
 }
 .customer-order-tracker-message.is-error {
-  border-color: #efc9c9;
-  color: #a3323a;
+  border-color: light-dark(#efc9c9, hsl(0 22% 27%));
+  color: light-dark(#a3323a, hsl(356 53% 67%));
 }
 :root[data-theme="dark"] .customer-order-tracker {
   color: #f0e7e5;
