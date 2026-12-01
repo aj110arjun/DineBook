@@ -1,9 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "../assets/css/TableFloorPicker.css";
+import { hasTablePosition } from "../lib/tableFloorLayout.js";
 import {
-  displayTableLayout,
-  hasTablePosition,
-} from "../lib/tableFloorLayout.js";
+  TABLE_STATES,
+  TABLE_STATE_LABELS,
+  buildFloorMatrix,
+  matchingRecommendation,
+  nextTablePosition,
+  recommendationSummary,
+  tableVisualState,
+  usableRecommendations,
+} from "../lib/floorMatrix.js";
 import { tableBookingFee } from "../lib/reservationPricing.js";
 
 const money = (amount) =>
@@ -17,10 +24,13 @@ export default function TableFloorPicker({
   selectedIds,
   onChange,
   guests,
+  recommendations = [],
 }) {
   const [activeFloor, setActiveFloor] = useState(null);
   const [activeZone, setActiveZone] = useState("all");
   const [notice, setNotice] = useState("");
+  const [focusedId, setFocusedId] = useState(null);
+  const cellRefs = useRef(new Map());
 
   const floors = Array.from(
     new Map(tables.map((table) => [table.floor_id, table.floor_name])),
@@ -47,7 +57,7 @@ export default function TableFloorPicker({
     (table) => zoneId === "all" || (table.zone_id || "general") === zoneId,
   );
 
-  const displayTables = displayTableLayout(zoneTables);
+  const matrix = buildFloorMatrix(zoneTables);
   const hasAutomaticLayout = floorTables.some(
     (table) => table.layout_source === "automatic",
   );
@@ -55,7 +65,8 @@ export default function TableFloorPicker({
     (table) => !hasTablePosition(table),
   );
 
-  const selected = tables.filter((table) => selectedIds.includes(table.id));
+  const selectedSet = new Set(selectedIds);
+  const selected = tables.filter((table) => selectedSet.has(table.id));
   const seats = selected.reduce((sum, table) => sum + table.capacity, 0);
   const total =
     selected.reduce(
@@ -63,29 +74,52 @@ export default function TableFloorPicker({
       0,
     ) / 100;
 
-  const minRow = Math.min(...displayTables.map((table) => table.displayRow), 0);
-  const minCol = Math.min(...displayTables.map((table) => table.displayCol), 0);
-  const columns = Math.max(
-    1,
-    ...displayTables.map((table) => table.displayCol - minCol + 1),
+  const suggestions = usableRecommendations(recommendations, tables);
+  const activeSuggestion = matchingRecommendation(suggestions, selectedIds);
+  const tableNumberById = new Map(
+    tables.map((table) => [table.id, table.table_number]),
   );
+
+  const floorLabel = floors.find(([id]) => id === floorId)?.[1] || "Restaurant";
+  const tabbableId =
+    focusedId && matrix.positions[focusedId]
+      ? focusedId
+      : matrix.cells.flat().find(Boolean)?.id;
 
   function toggle(table) {
     if (table.status !== "available") return;
 
-    if (!selectedIds.includes(table.id) && seats >= Number(guests)) {
+    if (!selectedSet.has(table.id) && seats >= Number(guests)) {
       setNotice(
         `Your selected tables already have enough seats for ${guests} guests. Remove a table first to change your selection.`,
       );
       return;
     }
 
-    const nextIds = selectedIds.includes(table.id)
+    const nextIds = selectedSet.has(table.id)
       ? selectedIds.filter((id) => id !== table.id)
       : [...selectedIds, table.id];
 
     setNotice("");
     onChange(nextIds);
+  }
+
+  function chooseRecommendation(rec) {
+    setNotice("");
+    setActiveFloor(rec.floor_id);
+    setActiveZone("all");
+    onChange([...rec.table_ids]);
+  }
+
+  function handleGridKeyDown(event) {
+    const current = focusedId && matrix.positions[focusedId];
+    if (!current) return;
+    const next = nextTablePosition(matrix, current, event.key);
+    if (!next) return;
+    event.preventDefault();
+    const table = matrix.cells[next[0]][next[1]];
+    setFocusedId(table.id);
+    cellRefs.current.get(table.id)?.focus();
   }
 
   return (
@@ -114,6 +148,64 @@ export default function TableFloorPicker({
           )}
         </div>
       </header>
+
+      {suggestions.length > 0 && (
+        <section
+          className="floor-picker__recommendations"
+          aria-labelledby="floor-picker-recommendations-title"
+        >
+          <div className="floor-picker__recommendations-head">
+            <h3 id="floor-picker-recommendations-title">
+              Recommended for {guests} guests
+            </h3>
+            <p>
+              Tap a suggestion to select it, or pick tables yourself on the
+              floor plan below.
+            </p>
+          </div>
+          <div
+            className="floor-picker__recommendation-list"
+            role="group"
+            aria-label="Recommended table combinations"
+          >
+            {suggestions.map((rec, index) => {
+              const isActive = activeSuggestion?.id === rec.id;
+              const labels = rec.table_ids.map(
+                (id) => tableNumberById.get(id) || id,
+              );
+              return (
+                <button
+                  key={rec.id}
+                  type="button"
+                  className={[
+                    "floor-picker__recommendation",
+                    isActive ? "is-active" : "",
+                  ].join(" ")}
+                  aria-pressed={isActive}
+                  aria-label={`${index === 0 ? "Best match: " : ""}Tables ${labels.join(" and ")}, ${rec.floor_name}${rec.zone_name ? `, ${rec.zone_name}` : ""}, ${recommendationSummary(rec)}`}
+                  onClick={() => chooseRecommendation(rec)}
+                >
+                  {index === 0 && (
+                    <span className="floor-picker__badge">Best match</span>
+                  )}
+                  <strong>{labels.join(" + ")}</strong>
+                  <span>
+                    {rec.total_capacity} seats
+                    {rec.excess_capacity > 0
+                      ? ` · ${rec.excess_capacity} spare`
+                      : " · exact fit"}
+                  </span>
+                  <small>
+                    {rec.table_count} table{rec.table_count === 1 ? "" : "s"} ·{" "}
+                    {rec.floor_name}
+                    {rec.zone_name ? ` · ${rec.zone_name}` : ""}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <div className="floor-picker__floors" aria-label="Restaurant floors">
         {floors.map(([id, name]) => (
@@ -162,44 +254,59 @@ export default function TableFloorPicker({
       )}
 
       <div className="floor-picker__viewport">
-        <div
-          className="floor-picker__map"
-          role="group"
-          aria-label={`${floors.find(([id]) => id === floorId)?.[1] || "Restaurant"} tables`}
-          style={{ gridTemplateColumns: `repeat(${columns}, 110px)` }}
-        >
-          {displayTables.map((table) => {
-            const isSelected = selectedIds.includes(table.id);
-            const unavailable = table.status !== "available";
-
-            return (
-              <button
-                key={table.id}
-                type="button"
-                disabled={unavailable}
-                aria-pressed={isSelected}
-                title={table.zone_name || "General seating"}
-                aria-label={`Table ${table.table_number}${table.zone_name ? `, ${table.zone_name}` : ""}, ${table.capacity} seats, ${money(
-                  tableBookingFee(table),
-                )}, ${unavailable ? "unavailable" : "available"}`}
-                className={[
-                  "floor-picker__table",
-                  `floor-picker__table--${table.table_type}`,
-                  isSelected ? "is-selected" : "",
-                ].join(" ")}
-                style={{
-                  gridRow: table.displayRow - minRow + 1,
-                  gridColumn: table.displayCol - minCol + 1,
-                }}
-                onClick={() => toggle(table)}
+        {matrix.rows > 0 && (
+          <div
+            className="floor-picker__map"
+            role="grid"
+            aria-label={`${floorLabel} tables`}
+            aria-rowcount={matrix.rows}
+            aria-colcount={matrix.cols}
+            style={{
+              gridTemplateColumns: `repeat(${matrix.cols}, var(--floor-cell-size))`,
+            }}
+            onKeyDown={handleGridKeyDown}
+          >
+            {matrix.cells.map((cells, row) => (
+              <div
+                className="floor-picker__row"
+                role="row"
+                aria-rowindex={row + 1}
+                key={row}
               >
-                <strong>{table.table_number}</strong>
-                <span>{table.capacity} seats</span>
-                <small>{money(tableBookingFee(table))}</small>
-              </button>
-            );
-          })}
-        </div>
+                {cells.map((table, col) =>
+                  table ? (
+                    <div
+                      key={table.id}
+                      role="gridcell"
+                      aria-colindex={col + 1}
+                      className="floor-picker__cell"
+                    >
+                      <TableButton
+                        table={table}
+                        state={tableVisualState(table, selectedSet)}
+                        tabbable={table.id === tabbableId}
+                        buttonRef={(node) => {
+                          if (node) cellRefs.current.set(table.id, node);
+                          else cellRefs.current.delete(table.id);
+                        }}
+                        onFocus={() => setFocusedId(table.id)}
+                        onSelect={() => toggle(table)}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      key={`empty-${row}-${col}`}
+                      role="gridcell"
+                      aria-colindex={col + 1}
+                      aria-label="Empty floor space"
+                      className="floor-picker__cell floor-picker__cell--empty"
+                    />
+                  ),
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
         {!floorTables.length && (
           <p className="floor-picker__notice">
@@ -222,14 +329,14 @@ export default function TableFloorPicker({
       )}
 
       <div className="floor-picker__legend">
+        {TABLE_STATES.map((state) => (
+          <span key={state}>
+            <i className={`floor-picker__swatch--${state}`} />{" "}
+            {TABLE_STATE_LABELS[state]}
+          </span>
+        ))}
         <span>
-          <i className="available" /> Available
-        </span>
-        <span>
-          <i className="selected" /> Selected
-        </span>
-        <span>
-          <i className="unavailable" /> Unavailable
+          <i className="floor-picker__swatch--empty" /> Empty space
         </span>
       </div>
 
@@ -242,6 +349,9 @@ export default function TableFloorPicker({
           </strong>
           <p>
             {seats} seats · {guests} guests
+            {selected.length > 0 && seats > Number(guests)
+              ? ` · ${seats - Number(guests)} spare`
+              : ""}
           </p>
           {tables.some((table) => Number(table.extra_fee_amount) > 0) && (
             <p>Prices include extra time for your selected dining period.</p>
@@ -268,5 +378,34 @@ export default function TableFloorPicker({
         </p>
       )}
     </section>
+  );
+}
+
+function TableButton({ table, state, tabbable, buttonRef, onFocus, onSelect }) {
+  const unavailable = table.status !== "available";
+  const fee = money(tableBookingFee(table));
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      tabIndex={tabbable ? 0 : -1}
+      // aria-disabled (not disabled) keeps unavailable tables reachable by keyboard.
+      aria-disabled={unavailable || undefined}
+      aria-pressed={state === "selected"}
+      title={table.zone_name || "General seating"}
+      aria-label={`Table ${table.table_number}${table.zone_name ? `, ${table.zone_name}` : ""}, ${table.capacity} seats, ${fee}, ${unavailable ? `unavailable (${TABLE_STATE_LABELS[state] || "Unavailable"})` : "available"}`}
+      className={[
+        "floor-picker__table",
+        `floor-picker__table--${table.table_type}`,
+        `floor-picker__table--${state}`,
+        state === "selected" ? "is-selected" : "",
+      ].join(" ")}
+      onFocus={onFocus}
+      onClick={onSelect}
+    >
+      <strong>{table.table_number}</strong>
+      <span>{table.capacity} seats</span>
+      <small>{unavailable ? TABLE_STATE_LABELS[state] : fee}</small>
+    </button>
   );
 }
