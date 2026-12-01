@@ -1,7 +1,7 @@
 .restaurant-location-picker {
   margin-bottom: 24px;
   overflow: hidden;
-  border: 1px solid #d8cfcc;
+  border: 1px solid light-dark(#d8cfcc, var(--color-border));
   border-radius: 14px;
   background: var(--surface, #fff);
   color: var(--ink, #292322);
@@ -47,8 +47,8 @@
   height: 350px;
   width: 100%;
   z-index: 0;
-  background: #e8e4dc;
-  color: #292322;
+  background: light-dark(#e8e4dc, hsl(40 9% 16%));
+  color: light-dark(#292322, var(--color-text-primary));
 }
 .restaurant-location-center-pin {
   position: absolute;

@@ -16,6 +16,7 @@ import "./assets/css/AdminFilters.css";
 import "./assets/css/AdminRequestsPage.css";
 import "./assets/css/AdminRestaurantsPage.css";
 import "./assets/css/AdminRestaurantDetailsPage.css";
+import "./assets/css/tailwind-theme.css";
 
 try {
   document.documentElement.dataset.theme =

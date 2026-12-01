@@ -51,10 +51,10 @@
   gap: 18px;
 }
 .reviews-error {
-  color: #b42334;
+  color: light-dark(#b42334, hsl(353 65% 67%));
 }
 .reviews-muted {
-  color: #827773;
+  color: light-dark(#827773, var(--color-text-muted));
 }
 .reviews-page form {
   display: grid;

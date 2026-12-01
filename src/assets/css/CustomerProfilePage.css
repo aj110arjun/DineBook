@@ -91,7 +91,7 @@
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
-  color: #43383a;
+  color: light-dark(#43383a, var(--color-text-secondary));
   cursor: pointer;
 }
 .profile-menu button svg {
@@ -239,7 +239,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #fff;
+  background: light-dark(#fff, var(--color-surface));
   color: #dc4c44;
 }
 .saved-info {
@@ -455,8 +455,8 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #f7f0e4;
-  color: #8d6a2a;
+  background: light-dark(#f7f0e4, hsl(38 24% 14%));
+  color: light-dark(#8d6a2a, hsl(39 54% 70%));
 }
 .customer-transaction-main {
   display: grid;
@@ -527,7 +527,7 @@
   grid-column: 3;
 }
 .customer-transactions-card > .reservation-intro {
-  color: #827779;
+  color: light-dark(#827779, var(--color-text-muted));
   margin: 10px 0 0;
   font-size: 13px;
 }
@@ -551,7 +551,7 @@
 .customer-transaction-detail-eyebrow {
   font-size: 11px;
   letter-spacing: 0.12em;
-  color: #ae8d42;
+  color: light-dark(#ae8d42, hsl(42 45% 64%));
   font-weight: 700;
 }
 .customer-transaction-detail-heading h1 {
@@ -581,7 +581,7 @@
 }
 .customer-transaction-amount > span {
   font-size: 12px;
-  color: #766b5a;
+  color: light-dark(#766b5a, var(--color-text-muted));
 }
 .customer-transaction-amount > strong {
   font-size: 26px;
@@ -589,7 +589,7 @@
 }
 .customer-transaction-amount small {
   font-size: 12px;
-  color: #827779;
+  color: light-dark(#827779, var(--color-text-muted));
 }
 .customer-transaction-detail-grid {
   display: grid;
@@ -612,7 +612,7 @@
   color: #541522;
 }
 .customer-transaction-detail-panel h2 svg {
-  color: #9b773b;
+  color: light-dark(#9b773b, hsl(38 45% 67%));
 }
 .customer-transaction-detail-panel dl {
   display: grid;
@@ -641,7 +641,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 11px 0;
-  border-top: 1px solid #f0e9e5;
+  border-top: 1px solid light-dark(#f0e9e5, var(--color-border));
   font-size: 13px;
 }
 .customer-transaction-items > div strong {
@@ -952,7 +952,7 @@
 .reservation-row-side > a {
   display: flex;
   align-items: center;
-  color: #571521;
+  color: light-dark(#571521, hsl(349 61% 78%));
   text-decoration: none;
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -1007,7 +1007,7 @@
 .reservation-kicker {
   font-size: var(--font-size-xs);
   letter-spacing: 0.1em;
-  color: #ae8d42;
+  color: light-dark(#ae8d42, hsl(42 45% 64%));
   font-weight: 700;
 }
 .reservation-detail-heading h1 {
@@ -1036,7 +1036,7 @@
 .reservation-detail-grid svg,
 .reservation-detail-ref {
   grid-row: span 2;
-  color: #9e7e37;
+  color: light-dark(#9e7e37, hsl(41 48% 67%));
   width: 18px;
 }
 .reservation-detail-grid span:not(.reservation-detail-ref) {
@@ -1254,7 +1254,7 @@
   gap: 7px;
   font-size: var(--font-size-xs);
   font-weight: 700;
-  color: #6d6062;
+  color: light-dark(#6d6062, var(--color-text-muted));
 }
 .reservation-toolbar select {
   height: 39px;
@@ -1268,7 +1268,7 @@
 }
 .reservation-result-count {
   margin-left: auto;
-  color: #857a7b;
+  color: light-dark(#857a7b, var(--color-text-muted));
   font-size: var(--font-size-xs);
   padding-bottom: 11px;
 }
@@ -1278,7 +1278,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 18px;
-  color: #857a7b;
+  color: light-dark(#857a7b, var(--color-text-muted));
   font-size: var(--font-size-xs);
 }
 .reservation-pagination > div {
@@ -1313,20 +1313,20 @@
 .reservation-toolbar input[type="date"] {
   min-height: 39px;
   min-width: 160px;
-  border: 1px solid #e8ded8;
+  border: 1px solid light-dark(#e8ded8, var(--color-border));
   border-radius: 8px;
-  background: #fff;
-  color: #43383a;
+  background: light-dark(#fff, var(--color-surface));
+  color: light-dark(#43383a, var(--color-text-secondary));
   padding: 0 10px;
   font: inherit;
 }
 .reservation-toolbar button {
   min-height: 39px;
-  border: 1px solid #e8ded8;
+  border: 1px solid light-dark(#e8ded8, var(--color-border));
   border-radius: 8px;
-  background: #fff;
+  background: light-dark(#fff, var(--color-surface));
   padding: 0 11px;
-  color: #554649;
+  color: light-dark(#554649, var(--color-text-secondary));
   cursor: pointer;
 }
 .reservation-page .reservation-toolbar {
@@ -1530,7 +1530,7 @@
 }
 .reservation-pass-eyebrow {
   margin: 3px 0 8px;
-  color: #b18a46;
+  color: light-dark(#b18a46, hsl(38 43% 63%));
   font-size: var(--font-size-xs);
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -1557,7 +1557,7 @@
   width: 164px;
   height: 164px;
   place-items: center;
-  border: 1px dashed #ded4ce;
+  border: 1px dashed light-dark(#ded4ce, var(--color-border));
   border-radius: 8px;
   color: #8c807a;
   font-size: var(--font-size-xs);
@@ -1652,10 +1652,10 @@
   overflow: visible;
 }
 .customer-wallet-page .profile-card-title > svg {
-  color: #9b773b;
+  color: light-dark(#9b773b, hsl(38 45% 67%));
 }
 .wallet-eyebrow {
-  color: #a48243;
+  color: light-dark(#a48243, hsl(39 42% 65%));
   font-size: var(--font-size-xs);
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -1705,7 +1705,7 @@
   gap: 12px;
 }
 .wallet-topup-heading > svg {
-  color: #a48243;
+  color: light-dark(#a48243, hsl(39 42% 65%));
 }
 .wallet-topup-heading h2 {
   margin: 4px 0;
@@ -2161,7 +2161,7 @@
   box-shadow: inset 3px 0 #c7a45e;
 }
 .reservation-details-page .profile-menu a.selected svg {
-  color: #8b6330;
+  color: light-dark(#8b6330, hsl(34 49% 70%));
 }
 .reservation-details-page .profile-logout {
   width: 100%;
@@ -2181,7 +2181,7 @@
   padding: 2px 2px 4px;
 }
 .reservation-page-eyebrow {
-  color: #987744;
+  color: light-dark(#987744, hsl(36 38% 66%));
   font-size: var(--font-size-xs);
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -2189,14 +2189,14 @@
 }
 .reservation-page-header h1 {
   margin: 4px 0 3px;
-  color: #3f1420;
+  color: light-dark(#3f1420, hsl(343 52% 81%));
   font-size: clamp(28px, 3vw, 34px);
   font-weight: 700;
   letter-spacing: -0.025em;
 }
 .reservation-page-header p {
   margin: 0;
-  color: #736b6b;
+  color: light-dark(#736b6b, var(--color-text-muted));
   font-size: var(--font-size-sm);
 }
 .reservation-details-page .reservation-back {
@@ -2228,7 +2228,7 @@
 }
 .reservation-restaurant-copy h2 {
   margin: 3px 0 5px;
-  color: #42131e;
+  color: light-dark(#42131e, hsl(346 55% 81%));
   font-size: clamp(22px, 2.2vw, 27px);
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -2237,7 +2237,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #766d6c;
+  color: light-dark(#766d6c, var(--color-text-muted));
 }
 .reservation-id-chip {
   overflow-wrap: anywhere;
@@ -2299,7 +2299,7 @@
 }
 .reservation-lifecycle-terminal {
   margin: 9px 0 0;
-  color: #9b3945;
+  color: light-dark(#9b3945, hsl(353 46% 67%));
   font-size: var(--font-size-xs);
 }
 :root[data-theme="dark"] .reservation-lifecycle {
@@ -2317,7 +2317,7 @@
 }
 .reservation-detail-section > h3 {
   margin: 0 0 4px;
-  color: #44373a;
+  color: light-dark(#44373a, var(--color-text-secondary));
   font-size: var(--font-size-lg);
 }
 .reservation-detail-section .reservation-detail-grid {
@@ -2329,22 +2329,22 @@
   min-width: 0;
   grid-template-columns: 32px minmax(0, 1fr);
   padding: 15px 0;
-  border-color: #f0ebe8;
+  border-color: light-dark(#f0ebe8, var(--color-border));
 }
 .reservation-detail-section .reservation-detail-grid svg {
   width: 18px;
   height: 18px;
-  color: #947440;
+  color: light-dark(#947440, hsl(37 40% 67%));
 }
 .reservation-detail-section
   .reservation-detail-grid
   span:not(.reservation-detail-ref) {
   font-size: var(--font-size-xs);
-  color: #766d6c;
+  color: light-dark(#766d6c, var(--color-text-muted));
 }
 .reservation-detail-section .reservation-detail-grid strong {
   margin-top: 2px;
-  color: #332b2d;
+  color: light-dark(#332b2d, var(--color-text-primary));
   font-size: var(--font-size-sm);
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -2367,35 +2367,35 @@
 .reservation-payment-label > svg,
 .reservation-section-title > svg {
   flex: none;
-  color: #987744;
+  color: light-dark(#987744, hsl(36 38% 66%));
 }
 .reservation-payment-label h3 {
   margin: 0;
-  color: #44373a;
+  color: light-dark(#44373a, var(--color-text-secondary));
   font-size: var(--font-size-sm);
 }
 .reservation-payment-amount {
-  color: #36141d;
+  color: light-dark(#36141d, hsl(344 46% 82%));
   font-size: var(--font-size-lg);
 }
 .reservation-payment-status {
   font-size: var(--font-size-xs);
 }
 .reservation-payment-method {
-  color: #766d6c;
+  color: light-dark(#766d6c, var(--color-text-muted));
   font-size: var(--font-size-xs);
 }
 .reservation-payment-status.pending {
-  background: #f4ead5;
-  color: #80652f;
+  background: light-dark(#f4ead5, hsl(41 26% 16%));
+  color: light-dark(#80652f, hsl(40 46% 71%));
 }
 .reservation-payment-status.failed {
-  background: #fbe9e8;
-  color: #a53f3a;
+  background: light-dark(#fbe9e8, hsl(3 32% 13%));
+  color: light-dark(#a53f3a, hsl(3 48% 66%));
 }
 .reservation-payment-status.refunded {
-  background: #e7eff8;
-  color: #416a93;
+  background: light-dark(#e7eff8, hsl(212 25% 13%));
+  color: light-dark(#416a93, hsl(210 39% 67%));
 }
 .reservation-details-page .reservation-preorder-section,
 .reservation-details-page .reservation-food-orders,
@@ -2414,7 +2414,7 @@
 .reservation-section-title h2,
 .reservation-food-orders-heading h2 {
   margin: 0;
-  color: #42131e;
+  color: light-dark(#42131e, hsl(346 55% 81%));
   font-size: var(--font-size-lg);
 }
 .reservation-preorder-heading > span {
@@ -2443,7 +2443,7 @@
 .reservation-details-page .reservation-food-order {
   margin-top: 14px;
   padding: 14px 0 0;
-  border-color: #eee8e4;
+  border-color: light-dark(#eee8e4, var(--color-border));
 }
 .reservation-details-page .reservation-food-order-top {
   margin-bottom: 10px;
@@ -2718,7 +2718,7 @@
 .reservation-section-kicker {
   display: block;
   margin-bottom: 5px;
-  color: #a68949;
+  color: light-dark(#a68949, hsl(41 39% 64%));
   font-size: var(--font-size-xs);
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -2784,7 +2784,7 @@
   font-size: var(--font-size-xs);
 }
 .reservation-order-status {
-  color: #80652d;
+  color: light-dark(#80652d, hsl(40 48% 71%));
   font-size: var(--font-size-xs);
   font-weight: 700;
 }
@@ -2798,8 +2798,8 @@
 .reservation-preorder-heading > span {
   padding: 6px 9px;
   border-radius: 20px;
-  background: #f1ead9;
-  color: #80652d;
+  background: light-dark(#f1ead9, hsl(42 21% 16%));
+  color: light-dark(#80652d, hsl(40 48% 71%));
   font-size: var(--font-size-xs);
   font-weight: 800;
   text-transform: uppercase;
@@ -2895,10 +2895,10 @@
   font-size: var(--font-size-xs);
 }
 .realtime-connected {
-  color: #36a879;
+  color: light-dark(#36a879, hsl(155 51% 66%));
 }
 .realtime-reconnecting {
-  color: #c18b32;
+  color: light-dark(#c18b32, hsl(37 59% 64%));
 }
 /* Keep the sticky account rail below the sticky customer navigation. */
 .profile-page .profile-sidebar {
@@ -2912,9 +2912,9 @@
   margin-top: 12px;
   border: 1px solid #8c555d;
   border-radius: 7px;
-  background: #fff;
+  background: light-dark(#fff, var(--color-surface));
   padding: 8px 12px;
-  color: #561621;
+  color: light-dark(#561621, hsl(350 59% 78%));
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;

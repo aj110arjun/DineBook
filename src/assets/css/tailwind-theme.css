@@ -1,0 +1,85 @@
+/*
+ * Dark-theme mapping for Tailwind color utilities that the shared dark
+ * palette in styles.css does not cover (status tints, accent text, colored
+ * borders, hover/disabled variants). `:where()` keeps the specificity equal
+ * to the utility itself, so state variants keep winning as in light mode.
+ * Import after index.css (which emits the Tailwind utilities).
+ */
+
+/* Surfaces */
+:where(:root[data-theme="dark"])
+  :is(.hover\:bg-white, .hover\:bg-stone-50, .hover\:bg-gray-50):hover {
+  background-color: var(--color-surface-raised);
+}
+:where(:root[data-theme="dark"]) .hover\:bg-stone-100:hover {
+  background-color: #332d30;
+}
+:where(:root[data-theme="dark"]) .bg-stone-300 {
+  background-color: #40383a;
+}
+
+/* Status tints */
+:where(:root[data-theme="dark"]) :is(.bg-rose-50, .bg-red-50, .bg-red-100),
+:where(:root[data-theme="dark"])
+  :is(.hover\:bg-rose-50, .hover\:bg-red-50):hover {
+  background-color: var(--db-status-danger-bg);
+}
+:where(:root[data-theme="dark"]) .bg-emerald-50 {
+  background-color: var(--db-status-success-bg);
+}
+:where(:root[data-theme="dark"]) .bg-amber-50 {
+  background-color: var(--db-status-warning-bg);
+}
+
+/* Text */
+:where(:root[data-theme="dark"]) .hover\:text-ink:hover {
+  color: var(--color-text-primary);
+}
+:where(:root[data-theme="dark"]) .text-gold {
+  color: var(--color-accent);
+}
+:where(:root[data-theme="dark"]) :is(.text-stone-300, .text-gray-300),
+:where(:root[data-theme="dark"]) .disabled\:text-stone-300:disabled {
+  color: #8a7f80;
+}
+:where(:root[data-theme="dark"])
+  :is(.text-red-600, .text-red-700, .text-rose-600, .text-rose-800),
+:where(:root[data-theme="dark"]) .hover\:text-rose-600:hover {
+  color: var(--db-status-danger-text);
+}
+:where(:root[data-theme="dark"])
+  :is(.text-emerald-600, .text-emerald-700, .text-emerald-800) {
+  color: var(--db-status-success-text);
+}
+:where(:root[data-theme="dark"]) :is(.text-amber-700, .text-amber-800) {
+  color: var(--db-status-warning-text);
+}
+
+/* Borders and dividers */
+:where(:root[data-theme="dark"])
+  .divide-gray-100
+  > :not([hidden])
+  ~ :not([hidden]) {
+  border-color: var(--color-border);
+}
+:where(:root[data-theme="dark"]) .border-ink {
+  border-color: var(--color-text-secondary);
+}
+:where(:root[data-theme="dark"]) .border-wine,
+:where(:root[data-theme="dark"]) .focus\:border-wine:focus {
+  border-color: var(--color-primary);
+}
+:where(:root[data-theme="dark"])
+  :is(.border-red-200, .border-red-300, .border-red-400, .border-rose-200),
+:where(:root[data-theme="dark"]) .hover\:border-rose-200:hover {
+  border-color: #6b3a41;
+}
+:where(:root[data-theme="dark"]) .border-emerald-200 {
+  border-color: #2f5a47;
+}
+:where(:root[data-theme="dark"]) .border-amber-200 {
+  border-color: #5e4c2a;
+}
+:where(:root[data-theme="dark"]) .focus\:ring-stone-200:focus {
+  --tw-ring-color: var(--color-border);
+}

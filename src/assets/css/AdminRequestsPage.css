@@ -142,7 +142,7 @@
   --request-stat-color: #d3a94f;
 }
 .admin-request-stat.approved {
-  --request-stat-color: #49ad89;
+  --request-stat-color: light-dark(#49ad89, hsl(158 41% 63%));
 }
 .admin-request-stat.rejected {
   --request-stat-color: #d36571;

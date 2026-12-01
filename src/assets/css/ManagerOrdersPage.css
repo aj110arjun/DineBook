@@ -136,7 +136,7 @@
   gap: 4px;
 }
 .manager-order-id {
-  color: #0b9288;
+  color: light-dark(#0b9288, hsl(176 65% 73%));
   font-size: var(--font-size-xs);
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -237,7 +237,7 @@
 .manager-order-summary .manager-order-grand-total {
   padding-top: 9px;
   border-top: 1px dashed #d7dfdf;
-  color: #303a40;
+  color: light-dark(#303a40, var(--color-text-primary));
   font-size: var(--font-size-xs);
 }
 .manager-order-summary .manager-order-grand-total strong {
@@ -249,10 +249,10 @@
   border-top: 1px solid #e7eded;
 }
 .manager-order-payment .due {
-  color: #a65d12;
+  color: light-dark(#a65d12, hsl(30 65% 70%));
 }
 .manager-order-payment .paid {
-  color: #188153;
+  color: light-dark(#188153, hsl(154 65% 74%));
 }
 .manager-order-note {
   margin: 0 20px 12px;
@@ -300,7 +300,7 @@
   color: #755a18;
 }
 .manager-order-card-actions .manager-order-pay:hover {
-  background: #eee0ba;
+  background: light-dark(#eee0ba, hsl(44 27% 19%));
 }
 .manager-order-card-actions .manager-order-cancel {
   margin-left: auto;
@@ -309,7 +309,7 @@
   color: #a33642;
 }
 .manager-order-card-actions .manager-order-cancel:hover {
-  background: #fcebec;
+  background: light-dark(#fcebec, hsl(356 33% 12%));
 }
 :root[data-theme="dark"] .manager-order-stats article,
 :root[data-theme="dark"] .manager-order-tools,
@@ -483,7 +483,7 @@
   cursor: pointer;
 }
 .manager-orders-calendar-header button:hover {
-  background: #f1e9e3;
+  background: light-dark(#f1e9e3, hsl(26 15% 15%));
 }
 .manager-orders-calendar-grid {
   display: grid;
@@ -494,7 +494,7 @@
   display: grid;
   place-items: center;
   height: 28px;
-  color: #817771;
+  color: light-dark(#817771, var(--color-text-muted));
   font-size: var(--font-size-xs);
   font-weight: 700;
 }
@@ -504,10 +504,10 @@
   min-width: 0;
   height: 88px;
   padding: 11px 10px;
-  border: 1px solid #eee4dc;
+  border: 1px solid light-dark(#eee4dc, var(--color-border));
   border-radius: 10px;
-  background: #fff;
-  color: #302725;
+  background: light-dark(#fff, var(--color-surface));
+  color: light-dark(#302725, var(--color-text-primary));
   text-align: left;
   cursor: pointer;
   box-shadow: none;
@@ -534,7 +534,7 @@
 .manager-orders-calendar-day.selected.today {
   border-color: #398be2;
   background: #e7f3ff;
-  color: #302725;
+  color: light-dark(#302725, var(--color-text-primary));
 }
 .manager-orders-calendar-day .day-number {
   font-size: var(--font-size-xs);
@@ -571,7 +571,7 @@
   height: 7px;
 }
 .manager-orders-calendar-day.selected:not(.today) .day-dots i {
-  outline: 1px solid rgb(255 255 255 / 55%);
+  outline: 1px solid light-dark(rgb(255 255 255 / 55%), hsl(0 0% 20% / 0.55));
 }
 .manager-orders-calendar-hint {
   margin: 12px 0 0;
@@ -596,7 +596,7 @@
   border-bottom: 1px solid #eee5de;
 }
 .manager-orders-day > header span {
-  color: #79323d;
+  color: light-dark(#79323d, hsl(351 42% 72%));
   font-size: var(--font-size-xs);
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -897,14 +897,14 @@
 .manager-orders-day > header > div strong {
   padding: 6px 9px;
   border-radius: 999px;
-  background: #e5f0fb;
-  color: #2c669e;
+  background: light-dark(#e5f0fb, hsl(210 33% 13%));
+  color: light-dark(#2c669e, hsl(209 56% 68%));
   font-size: var(--font-size-xs);
   white-space: nowrap;
 }
 .manager-orders-day > header > div strong + strong {
-  background: #e8f3e8;
-  color: #397443;
+  background: light-dark(#e8f3e8, var(--color-surface-raised));
+  color: light-dark(#397443, hsl(130 34% 71%));
 }
 .manager-orders-empty {
   display: grid;
@@ -920,7 +920,7 @@
   text-align: center;
 }
 .manager-orders-empty svg {
-  color: #b58c35;
+  color: light-dark(#b58c35, hsl(41 55% 65%));
 }
 .manager-orders-empty strong {
   color: #433531;
@@ -1391,7 +1391,7 @@
 }
 .orders-page-chef .food-order-card {
   padding: 19px 20px;
-  border-color: #e7e1de;
+  border-color: light-dark(#e7e1de, var(--color-border));
   border-radius: 15px;
   box-shadow: 0 4px 16px rgb(40 25 25 / 5%);
 }
