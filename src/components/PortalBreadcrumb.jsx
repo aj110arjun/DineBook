@@ -12,7 +12,11 @@ export default function PortalBreadcrumb({
   const derived = breadcrumbsFor(pathname, entityLabel, entityLabels);
   const portal = pathname.split("/")[1];
   const entries = (home ? [home, ...(items || [])] : derived).map((entry) => ({
-    ...entry, to: entry.to === `/${portal}` || entry.to?.startsWith(`/${portal}/`) ? entry.to : undefined,
+    ...entry,
+    to:
+      entry.to === `/${portal}` || entry.to?.startsWith(`/${portal}/`)
+        ? entry.to
+        : undefined,
   }));
   if (entries.length < 2) return null;
   return (
@@ -21,10 +25,16 @@ export default function PortalBreadcrumb({
         <span className="portal-breadcrumb-item" key={`${item.label}-${index}`}>
           {index > 0 && <span aria-hidden="true">/</span>}
           {item.to && index < entries.length - 1 ? (
-            <Link to={item.to} title={item.label}>{item.label}</Link>
+            <Link to={item.to} title={item.label}>
+              {item.label}
+            </Link>
           ) : index === entries.length - 1 ? (
-            <strong aria-current="page" title={item.label}>{item.label}</strong>
-          ) : <span title={item.label}>{item.label}</span>}
+            <strong aria-current="page" title={item.label}>
+              {item.label}
+            </strong>
+          ) : (
+            <span title={item.label}>{item.label}</span>
+          )}
         </span>
       ))}
     </nav>

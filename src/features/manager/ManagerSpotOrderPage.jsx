@@ -2,28 +2,53 @@ import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDateTime } from "../../lib/localDate.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { Printer, Plus, Trash2 } from "lucide-react";
 import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import "../../assets/css/ManagerSpotOrderPage.css";
-import FoodOfferBadges, { ItemOfferSaving } from "../../components/FoodOfferBadges.jsx";
+import FoodOfferBadges, {
+  ItemOfferSaving,
+} from "../../components/FoodOfferBadges.jsx";
 import { isCoupon, appliedOfferLabel } from "../../lib/foodOffers.js";
 
 export default function ManagerSpotOrderPage() {
   const [
     {
-      floors, menu, guestName, tableId, variantId, quantity, lines, order, offers,
-      offerCode, quote, quoteError, quoteVersion, loading, saving, error, serviceType,
+      floors,
+      menu,
+      guestName,
+      tableId,
+      variantId,
+      quantity,
+      lines,
+      order,
+      offers,
+      offerCode,
+      quote,
+      quoteError,
+      quoteVersion,
+      loading,
+      saving,
+      error,
     },
     {
-      floors: setFloors, menu: setMenu, guestName: setGuestName,
-      tableId: setTableId, variantId: setVariantId, quantity: setQuantity,
-      lines: setLines, order: setOrder, offers: setOffers,
-      offerCode: setOfferCode, quote: setQuote, quoteError: setQuoteError,
+      floors: setFloors,
+      menu: setMenu,
+      guestName: setGuestName,
+      tableId: setTableId,
+      variantId: setVariantId,
+      quantity: setQuantity,
+      lines: setLines,
+      order: setOrder,
+      offers: setOffers,
+      offerCode: setOfferCode,
+      quote: setQuote,
+      quoteError: setQuoteError,
       quoteVersion: setQuoteVersion,
-      loading: setLoading, saving: setSaving, error: setError,
-      serviceType: setServiceType,
+      loading: setLoading,
+      saving: setSaving,
+      error: setError,
     },
   ] = usePageState("ManagerSpotOrderPage", () => ({
     floors: [],
@@ -42,9 +67,7 @@ export default function ManagerSpotOrderPage() {
     loading: true,
     saving: false,
     error: "",
-    serviceType: "DINEIN",
   }));
-  const checkoutAttempt = useRef(null);
 
   useEffect(() => {
     Promise.all([
@@ -83,7 +106,12 @@ export default function ManagerSpotOrderPage() {
             .flatMap((food) =>
               (food.variants || [])
                 .filter((variant) => variant.is_available)
-                .map((variant) => ({ ...variant, foodName: food.name, food, categoryId: category.id })),
+                .map((variant) => ({
+                  ...variant,
+                  foodName: food.name,
+                  food,
+                  categoryId: category.id,
+                })),
             ),
         ),
     [menu],
@@ -228,7 +256,11 @@ export default function ManagerSpotOrderPage() {
                   Order #{order.id.slice(0, 8).toUpperCase()} · Table{" "}
                   {order.tables?.[0]?.table_number || "—"}
                 </p>
-                <p>{formatLocalDateTime(order.created_at, { timeStyle: "medium" })}</p>
+                <p>
+                  {formatLocalDateTime(order.created_at, {
+                    timeStyle: "medium",
+                  })}
+                </p>
               </div>
               <button type="button" onClick={() => window.print()}>
                 <Printer size={17} />
@@ -355,13 +387,30 @@ export default function ManagerSpotOrderPage() {
                   {lines.map((line) => (
                     <li key={line.variant_id}>
                       <div className="spot-order-line-description">
-                        <span>{line.quantity} × {line.food_name} · {line.variant_name}</span>
-                        <ItemOfferSaving discount={checkout?.item_discounts?.[line.variant_id]} />
-                        {variants.find((variant) => variant.id === line.variant_id)?.food && <FoodOfferBadges
-                          offers={offers}
-                          food={variants.find((variant) => variant.id === line.variant_id).food}
-                          categoryId={variants.find((variant) => variant.id === line.variant_id).categoryId}
-                        />}
+                        <span>
+                          {line.quantity} × {line.food_name} ·{" "}
+                          {line.variant_name}
+                        </span>
+                        <ItemOfferSaving
+                          discount={checkout?.item_discounts?.[line.variant_id]}
+                        />
+                        {variants.find(
+                          (variant) => variant.id === line.variant_id,
+                        )?.food && (
+                          <FoodOfferBadges
+                            offers={offers}
+                            food={
+                              variants.find(
+                                (variant) => variant.id === line.variant_id,
+                              ).food
+                            }
+                            categoryId={
+                              variants.find(
+                                (variant) => variant.id === line.variant_id,
+                              ).categoryId
+                            }
+                          />
+                        )}
                       </div>
                       <strong>
                         ₹{(line.unit_price * line.quantity).toFixed(2)}
@@ -404,8 +453,17 @@ export default function ManagerSpotOrderPage() {
                   ))}
                 </select>
               </label>
-              {selectedVariant && <FoodOfferBadges offers={offers} food={selectedVariant.food} categoryId={selectedVariant.categoryId} />}
-              <small>Each item gets its best eligible offer. A coupon replaces automatic offers.</small>
+              {selectedVariant && (
+                <FoodOfferBadges
+                  offers={offers}
+                  food={selectedVariant.food}
+                  categoryId={selectedVariant.categoryId}
+                />
+              )}
+              <small>
+                Each item gets its best eligible offer. A coupon replaces
+                automatic offers.
+              </small>
               {quoteError && (
                 <p className="spot-order-error" role="alert">
                   {quoteError}

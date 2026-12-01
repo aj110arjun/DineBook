@@ -16,7 +16,12 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { Link, useLocation, useNavigate, useOutletContext } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from "react-router-dom";
 import { requestJson } from "../../lib/authApi.js";
 import NotificationBell from "../notifications/NotificationBell.jsx";
 
@@ -36,7 +41,11 @@ export function ChefFrame({ title, children }) {
   const { chef } = useOutletContext();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [failedAvatar, setFailedAvatar] = useState(null);
-  useNavigationDisclosure(sidebarOpen, () => setSidebarOpen(false), "chef-primary-nav");
+  useNavigationDisclosure(
+    sidebarOpen,
+    () => setSidebarOpen(false),
+    "chef-primary-nav",
+  );
   const avatar =
     chef?.name
       ?.trim()
@@ -45,8 +54,6 @@ export function ChefFrame({ title, children }) {
       .map((part) => part[0])
       .join("")
       .toUpperCase() || "CA";
-
-
 
   async function logout() {
     try {
@@ -81,9 +88,15 @@ export function ChefFrame({ title, children }) {
         </div>
         <div className="chef-identity-card">
           <div className="chef-avatar-large">
-            {chef?.avatar_url && failedAvatar !== chef.avatar_url
-              ? <img src={chef.avatar_url} alt="" onError={() => setFailedAvatar(chef.avatar_url)} />
-              : avatar}
+            {chef?.avatar_url && failedAvatar !== chef.avatar_url ? (
+              <img
+                src={chef.avatar_url}
+                alt=""
+                onError={() => setFailedAvatar(chef.avatar_url)}
+              />
+            ) : (
+              avatar
+            )}
           </div>
           <div className="chef-identity-copy">
             <strong>{chef?.name || "Chef"}</strong>
@@ -154,5 +167,12 @@ export function ChefFrame({ title, children }) {
 export default function ChefLayout(props) {
   const shell = usePortalShell();
   if (shell) return <PortalPage {...props} />;
-  return <ChefFrame title={props.title}><PageTransition><PortalBreadcrumb entityLabel={props.breadcrumbLabel} />{props.children}</PageTransition></ChefFrame>;
+  return (
+    <ChefFrame title={props.title}>
+      <PageTransition>
+        <PortalBreadcrumb entityLabel={props.breadcrumbLabel} />
+        {props.children}
+      </PageTransition>
+    </ChefFrame>
+  );
 }

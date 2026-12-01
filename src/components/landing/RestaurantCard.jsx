@@ -71,9 +71,7 @@ export default function RestaurantCard({ restaurant, guests = 2 }) {
                 {restaurant.name}
               </Link>
             </h3>
-            <p>
-              {restaurant.cuisine || "Restaurant"}
-            </p>
+            <p>{restaurant.cuisine || "Restaurant"}</p>
           </div>
           {restaurant.review_count > 0 && restaurant.rating != null && (
             <span

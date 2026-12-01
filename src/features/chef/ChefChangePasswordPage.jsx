@@ -8,13 +8,13 @@ import { requestJson } from "../../lib/authApi.js";
 
 export default function ChefChangePasswordPage() {
   const { refreshChef } = useOutletContext();
-  const [
-    { error, busy },
-    { error: setError, busy: setBusy },
-  ] = usePageState("ChefChangePasswordPage", () => ({
-    error: "",
-    busy: false,
-  }));
+  const [{ error, busy }, { error: setError, busy: setBusy }] = usePageState(
+    "ChefChangePasswordPage",
+    () => ({
+      error: "",
+      busy: false,
+    }),
+  );
 
   async function handleSubmit(event) {
     event.preventDefault();

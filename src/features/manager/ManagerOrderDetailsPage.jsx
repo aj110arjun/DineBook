@@ -12,7 +12,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import ManagerOrderItems from "../../components/manager/ManagerOrderItems.jsx";
 import ConfirmActionDialog from "../../components/ConfirmActionDialog.jsx";
@@ -29,12 +29,15 @@ const money = (value) => `₹${Number(value || 0).toFixed(2)}`;
 export default function ManagerOrderDetailsPage() {
   const { orderId } = useParams();
   const location = useLocation();
-  const navigate = useNavigate();
   const [
     { order, loading, error, busy, notice, confirmAction, actionReason },
     {
-      order: setOrder, loading: setLoading, error: setError, busy: setBusy,
-      notice: setNotice, confirmAction: setConfirmAction,
+      order: setOrder,
+      loading: setLoading,
+      error: setError,
+      busy: setBusy,
+      notice: setNotice,
+      confirmAction: setConfirmAction,
       actionReason: setActionReason,
     },
   ] = usePageState("ManagerOrderDetailsPage", () => ({
@@ -94,7 +97,11 @@ export default function ManagerOrderDetailsPage() {
     order?.payment_status === "PENDING" &&
     !["CANCELLED", "REJECTED"].includes(order?.status);
 
-  async function updateStatus(status, reason = "", deskRefundConfirmed = false) {
+  async function updateStatus(
+    status,
+    reason = "",
+    deskRefundConfirmed = false,
+  ) {
     setBusy(true);
     setError("");
     setNotice("");
@@ -120,10 +127,6 @@ export default function ManagerOrderDetailsPage() {
     }
   }
 
-  async function cancelOrder() {
-    return updateStatus("CANCELLED");
-  }
-
   async function markPaid() {
     setBusy(true);
     setError("");
@@ -143,18 +146,18 @@ export default function ManagerOrderDetailsPage() {
   }
 
   const reservation = order?.reservation;
-  const orderType = order?.service_type === "TAKEAWAY"
-    ? "Takeaway order"
-    : order?.is_preorder
-      ? "Reservation preorder"
-      : reservation
-        ? "Reservation order"
-        : "Walk-in dine-in order";
+  const orderType =
+    order?.service_type === "TAKEAWAY"
+      ? "Takeaway order"
+      : order?.is_preorder
+        ? "Reservation preorder"
+        : reservation
+          ? "Reservation order"
+          : "Walk-in dine-in order";
 
   return (
     <ManagerLayout title="Order Details">
       <main className="manager-dashboard-content manager-order-details-page">
-
         <header className="manager-order-details-heading">
           <div>
             <span className="manager-orders-breadcrumb">ORDER MANAGEMENT</span>
@@ -279,7 +282,10 @@ export default function ManagerOrderDetailsPage() {
 
               <div className="manager-order-details-columns">
                 <section className="manager-order-details-items">
-                  <ManagerOrderItems items={order.items || []} title="Order items" />
+                  <ManagerOrderItems
+                    items={order.items || []}
+                    title="Order items"
+                  />
                 </section>
 
                 <aside className="manager-order-details-side">
@@ -353,7 +359,8 @@ export default function ManagerOrderDetailsPage() {
                             : ""
                         }
                       >
-                        Placed <time>{formatLocalDateTime(order.created_at)}</time>
+                        Placed{" "}
+                        <time>{formatLocalDateTime(order.created_at)}</time>
                       </li>
                       <li className={order.accepted_at ? "complete" : ""}>
                         {order.reservation_id ? "Sent to kitchen" : "Accepted"}{" "}
@@ -365,13 +372,16 @@ export default function ManagerOrderDetailsPage() {
                         }
                       >
                         In progress{" "}
-                        <time>{formatLocalDateTime(order.preparation_started_at)}</time>
+                        <time>
+                          {formatLocalDateTime(order.preparation_started_at)}
+                        </time>
                       </li>
                       <li className={order.ready_at ? "complete" : ""}>
                         Ready <time>{formatLocalDateTime(order.ready_at)}</time>
                       </li>
                       <li className={order.completed_at ? "complete" : ""}>
-                        Completed <time>{formatLocalDateTime(order.completed_at)}</time>
+                        Completed{" "}
+                        <time>{formatLocalDateTime(order.completed_at)}</time>
                       </li>
                     </ol>
                     {order.status_reason && (
@@ -441,7 +451,9 @@ export default function ManagerOrderDetailsPage() {
                   confirmLabel={
                     deskRefundRequired
                       ? "Confirm desk refund"
-                      : confirmAction === "reject" ? "Reject order" : "Cancel order"
+                      : confirmAction === "reject"
+                        ? "Reject order"
+                        : "Cancel order"
                   }
                   requireReason
                   reasonLabel={

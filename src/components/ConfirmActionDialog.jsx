@@ -147,7 +147,10 @@ export default function ConfirmActionDialog({
     try {
       await onConfirm?.(reason.trim());
     } catch (error) {
-      setSubmitError(error?.message || "This action couldn’t be completed. Please try again.");
+      setSubmitError(
+        error?.message ||
+          "This action couldn’t be completed. Please try again.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -204,7 +207,11 @@ export default function ConfirmActionDialog({
             />
           </label>
         )}
-        {submitError && <p className="ux-dialog-error" role="alert">{submitError}</p>}
+        {submitError && (
+          <p className="ux-dialog-error" role="alert">
+            {submitError}
+          </p>
+        )}
         <div className="action-confirm-actions">
           <button
             type="button"

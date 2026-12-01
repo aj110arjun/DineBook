@@ -10,8 +10,13 @@ export default function ThemeToggle() {
   );
 
   useEffect(() => {
-    const observer = new MutationObserver(() => setDark(document.documentElement.dataset.theme === "dark"));
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const observer = new MutationObserver(() =>
+      setDark(document.documentElement.dataset.theme === "dark"),
+    );
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     setDark(document.documentElement.dataset.theme === "dark");
     return () => observer.disconnect();
   }, []);
@@ -20,27 +25,48 @@ export default function ThemeToggle() {
     const nextDark = !dark;
     setError("");
     if (preferences?.active) {
-      const saved = await preferences.save("general", "theme", nextDark ? "dark" : "light");
+      const saved = await preferences.save(
+        "general",
+        "theme",
+        nextDark ? "dark" : "light",
+      );
       if (!saved) setError("Unable to save theme. Please try again.");
       return;
     }
     document.documentElement.dataset.theme = nextDark ? "dark" : "light";
-    try { window.localStorage.setItem("dinebook-theme", nextDark ? "dark" : "light"); } catch { /* Apply for this visit. */ }
+    try {
+      window.localStorage.setItem(
+        "dinebook-theme",
+        nextDark ? "dark" : "light",
+      );
+    } catch {
+      /* Apply for this visit. */
+    }
     setDark(nextDark);
   }
 
   return (
-    <><span className="theme-toggle-error" role="alert">{error}</span><button
-      className="theme-toggle"
-      type="button"
-      onClick={toggleTheme}
-      disabled={preferences?.active && (!preferences.settings || preferences.loading || Boolean(preferences.pending))}
-      aria-pressed={dark}
-      aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
-      title={`Switch to ${dark ? "light" : "dark"} mode`}
-    >
-      {dark ? <Sun size={17} /> : <Moon size={17} />}
-      <span>{dark ? "Light mode" : "Dark mode"}</span>
-    </button></>
+    <>
+      <span className="theme-toggle-error" role="alert">
+        {error}
+      </span>
+      <button
+        className="theme-toggle"
+        type="button"
+        onClick={toggleTheme}
+        disabled={
+          preferences?.active &&
+          (!preferences.settings ||
+            preferences.loading ||
+            Boolean(preferences.pending))
+        }
+        aria-pressed={dark}
+        aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
+        title={`Switch to ${dark ? "light" : "dark"} mode`}
+      >
+        {dark ? <Sun size={17} /> : <Moon size={17} />}
+        <span>{dark ? "Light mode" : "Dark mode"}</span>
+      </button>
+    </>
   );
 }

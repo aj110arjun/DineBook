@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { demoSessionKey } from "../../data/demoCustomer.js";
 import { requestJson } from "../../lib/authApi.js";
+import { isDemoCustomerSession } from "../../lib/demoSession.js";
+import SessionCheckScreen from "./SessionCheckScreen.jsx";
 
 export default function GuestOnlyRoute({ children }) {
   const [signedIn, setSignedIn] = useState(false);
@@ -9,10 +10,7 @@ export default function GuestOnlyRoute({ children }) {
 
   useEffect(() => {
     let active = true;
-    if (
-      import.meta.env.DEV &&
-      sessionStorage.getItem(demoSessionKey) === "active"
-    ) {
+    if (isDemoCustomerSession()) {
       setSignedIn(true);
       setChecking(false);
       return () => {
@@ -36,14 +34,7 @@ export default function GuestOnlyRoute({ children }) {
     };
   }, []);
 
-  if (checking) {
-    return (
-      <main className="landing-loading" aria-live="polite">
-        <span className="loading-mark">D</span>
-        <p>Checking your account…</p>
-      </main>
-    );
-  }
+  if (checking) return <SessionCheckScreen message="Checking your account…" />;
   if (signedIn) return <Navigate to="/customer" replace />;
   return children;
 }

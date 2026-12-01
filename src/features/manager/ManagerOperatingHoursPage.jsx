@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDate } from "../../lib/localDate.js";
 import { confirmAction } from "../../lib/confirmDialog.js";
@@ -10,26 +12,29 @@ import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import "../../assets/css/ManagerOperatingHoursPage.css";
 
-const days = [
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-  "sunday",
-];
-
 export default function ManagerOperatingHoursPage() {
   const [
     {
-      schedule, draft, exceptions, form, loading, saving, error, notice,
+      schedule,
+      draft,
+      exceptions,
+      form,
+      loading,
+      saving,
+      error,
+      notice,
       editingException,
     },
     {
-      schedule: setSchedule, draft: setDraft, exceptions: setExceptions,
-      form: setForm, loading: setLoading, saving: setSaving, error: setError,
-      notice: setNotice, editingException: setEditingException,
+      schedule: setSchedule,
+      draft: setDraft,
+      exceptions: setExceptions,
+      form: setForm,
+      loading: setLoading,
+      saving: setSaving,
+      error: setError,
+      notice: setNotice,
+      editingException: setEditingException,
     },
   ] = usePageState("ManagerOperatingHoursPage", () => ({
     schedule: null,
@@ -39,12 +44,14 @@ export default function ManagerOperatingHoursPage() {
       start_date: "",
       end_date: "",
       is_closed: true,
-      periods: [{
-        opens: "09:00",
-        closes: "17:00"
-      }],
+      periods: [
+        {
+          opens: "09:00",
+          closes: "17:00",
+        },
+      ],
       reason: "",
-      internal_note: ""
+      internal_note: "",
     },
     loading: true,
     saving: false,
@@ -74,7 +81,11 @@ export default function ManagerOperatingHoursPage() {
       setLoading(false);
     }
   }
-  const { initialLoading, refreshing } = useLoadingPhase(loading, Boolean(schedule), error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    Boolean(schedule),
+    error,
+  );
 
   useEffect(() => {
     load();
@@ -154,9 +165,9 @@ export default function ManagerOperatingHoursPage() {
     } catch (reason) {
       if (
         reason.message.includes("affects") &&
-        await confirmAction(
+        (await confirmAction(
           `${reason.message}\n\nApply the schedule change? Existing reservations will remain on record.`,
-        )
+        ))
       ) {
         try {
           await submit(true);
@@ -196,9 +207,9 @@ export default function ManagerOperatingHoursPage() {
       } catch (reason) {
         if (
           !reason.message.includes("affects") ||
-          !await confirmAction(
+          !(await confirmAction(
             `${reason.message}\n\nApply this exception? Existing reservations will remain on record.`,
-          )
+          ))
         )
           throw reason;
         await submit(true);
@@ -224,7 +235,7 @@ export default function ManagerOperatingHoursPage() {
     }
   }
   async function deleteException(id) {
-    if (!await confirmAction("Remove this schedule exception?")) return;
+    if (!(await confirmAction("Remove this schedule exception?"))) return;
     try {
       try {
         await requestJson(`/api/manager/operating-hours/exceptions/${id}`, {
@@ -233,9 +244,9 @@ export default function ManagerOperatingHoursPage() {
       } catch (reason) {
         if (
           !reason.message.includes("affects") ||
-          !await confirmAction(
+          !(await confirmAction(
             `${reason.message}\n\nRemove the exception? Existing reservations will remain on record.`,
-          )
+          ))
         )
           throw reason;
         await requestJson(
@@ -271,7 +282,7 @@ export default function ManagerOperatingHoursPage() {
             </p>
           )}
           {refreshing && <RefreshIndicator active />}
-        {initialLoading ? (
+          {initialLoading ? (
             <LoadingState variant="form" label="Loading schedule…" />
           ) : (
             <>
@@ -380,7 +391,10 @@ export default function ManagerOperatingHoursPage() {
             Date-specific exceptions override the weekly schedule. Internal
             notes are visible to managers and administrators only.
           </p>
-          <CustomForm onSubmit={createException} className="operating-exception-form">
+          <CustomForm
+            onSubmit={createException}
+            className="operating-exception-form"
+          >
             <label>
               Start date{" "}
               <input

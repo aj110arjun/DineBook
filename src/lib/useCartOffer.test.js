@@ -3,39 +3,78 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-const source = readFileSync(new URL("./useCartOffer.js", import.meta.url), "utf8")
-  .replace(/^import .*;\n/gm, "").replace("export default function", "function");
+const source = readFileSync(
+  new URL("./useCartOffer.js", import.meta.url),
+  "utf8",
+)
+  .replace(/^import .*;\n/gm, "")
+  .replace("export default function", "function");
 const tick = () => new Promise(setImmediate);
-const automatic = { valid: true, offer: { code: "AUTO10", application_mode: "AUTOMATIC" }, discount_amount: 10, total: 108 };
+const automatic = {
+  valid: true,
+  offer: { code: "AUTO10", application_mode: "AUTOMATIC" },
+  discount_amount: 10,
+  total: 108,
+};
 
 function setup() {
-  const slots = [], effects = [], requests = [];
-  let cursor = 0, queue = [];
+  const slots = [],
+    effects = [],
+    requests = [];
+  let cursor = 0,
+    queue = [];
   const hook = runInNewContext(`${source}\nuseCartOffer`, {
     AbortController,
     requestJson(path, options) {
-      return new Promise((resolve, reject) => requests.push({ path, options, body: JSON.parse(options.body), resolve, reject }));
+      return new Promise((resolve, reject) =>
+        requests.push({
+          path,
+          options,
+          body: JSON.parse(options.body),
+          resolve,
+          reject,
+        }),
+      );
     },
     useState(initial) {
       const index = cursor++;
       if (!(index in slots)) slots[index] = initial;
-      return [slots[index], (next) => { slots[index] = typeof next === "function" ? next(slots[index]) : next; }];
+      return [
+        slots[index],
+        (next) => {
+          slots[index] = typeof next === "function" ? next(slots[index]) : next;
+        },
+      ];
     },
     useEffect(effect, deps) {
       const index = cursor++;
-      if (!effects[index] || deps.some((value, i) => !Object.is(value, effects[index].deps[i]))) {
-        queue.push(() => { effects[index]?.cleanup?.(); effects[index] = { deps, cleanup: effect() }; });
+      if (
+        !effects[index] ||
+        deps.some((value, i) => !Object.is(value, effects[index].deps[i]))
+      ) {
+        queue.push(() => {
+          effects[index]?.cleanup?.();
+          effects[index] = { deps, cleanup: effect() };
+        });
       }
     },
   });
-  let options = { restaurantId: "restaurant", items: [{ variant_id: "pasta", quantity: 1 }] };
-  return { requests, render(next = {}) {
-    options = { ...options, ...next };
-    cursor = 0;
-    const result = hook(options);
-    const pending = queue; queue = []; pending.forEach((effect) => effect());
-    return result;
-  } };
+  let options = {
+    restaurantId: "restaurant",
+    items: [{ variant_id: "pasta", quantity: 1 }],
+  };
+  return {
+    requests,
+    render(next = {}) {
+      options = { ...options, ...next };
+      cursor = 0;
+      const result = hook(options);
+      const pending = queue;
+      queue = [];
+      pending.forEach((effect) => effect());
+      return result;
+    },
+  };
 }
 
 test("automatic checkout obtains a quote without a code", async () => {
@@ -84,7 +123,11 @@ test("removing a coupon recalculates the best automatic offer", async () => {
   const app = setup();
   app.render().applyCoupon("SAVE20");
   app.render();
-  app.requests[1].resolve({ valid: true, offer: { code: "SAVE20", application_mode: "COUPON" }, total: 96 });
+  app.requests[1].resolve({
+    valid: true,
+    offer: { code: "SAVE20", application_mode: "COUPON" },
+    total: 96,
+  });
   await tick();
   app.render().clearCoupon();
   assert.equal(app.render().result, null);

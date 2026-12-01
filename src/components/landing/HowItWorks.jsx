@@ -14,11 +14,7 @@ export default function HowItWorks({
       className="content-section how-section"
       id="how-it-works"
     >
-      <SectionHeading
-        eyebrow={config.eyebrow}
-        title={config.title}
-        centered
-      />
+      <SectionHeading eyebrow={config.eyebrow} title={config.title} centered />
       <div className="steps-grid">
         {config.steps.map(({ title, body }, index) => {
           const Icon = stepIcons[index % stepIcons.length];

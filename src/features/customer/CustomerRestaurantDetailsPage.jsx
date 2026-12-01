@@ -2,7 +2,11 @@ import LoadingState from "../../components/ui/LoadingState.jsx";
 import CustomerMenuCard from "../../components/landing/CustomerMenuCard.jsx";
 import PageTransition from "../../components/ui/PageTransition.jsx";
 import { usePageState } from "../../state/usePageState.js";
-import { formatLocalDate, formatLocalTime, formatWallTime } from "../../lib/localDate.js";
+import {
+  formatLocalDate,
+  formatLocalTime,
+  formatWallTime,
+} from "../../lib/localDate.js";
 import { confirmAction } from "../../lib/confirmDialog.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { useEffect } from "react";
@@ -13,13 +17,11 @@ import {
   Baby,
   CalendarDays,
   CarFront,
-  X,
   Clock3,
   Mail,
   MapPin,
   Phone,
   Star,
-  Utensils,
   Wifi,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -27,14 +29,13 @@ import CustomerHeader from "../../components/landing/CustomerHeader.jsx";
 import RestaurantOffers from "../../components/landing/RestaurantOffers.jsx";
 import RestaurantBookingDock from "../../components/RestaurantBookingDock.jsx";
 import Pagination from "../../components/Pagination.jsx";
-import ConfirmActionDialog from "../../components/ConfirmActionDialog.jsx";
 import LandingFooter from "../../components/landing/LandingFooter.jsx";
 import { requestJson } from "../../lib/authApi.js";
-import { demoCustomer, demoSessionKey } from "../../data/demoCustomer.js";
-import { saveReservation } from "../../data/customerReservations.js";
+import { demoCustomer } from "../../data/demoCustomer.js";
 import { photo } from "../../data/landingData.js";
 import "../../assets/css/CustomerRestaurantReviews.css";
 import "../../assets/css/CustomerRestaurantAmenities.css";
+import { isDemoCustomerSession } from "../../lib/demoSession.js";
 
 const detailTabs = [
   { id: "about", label: "About" },
@@ -47,21 +48,29 @@ export default function CustomerRestaurantDetailsPage() {
   const navigate = useNavigate();
   const [
     {
-      restaurant, user, loading, error, bookingOpen, myReservations,
-      reservationEligibility, reservationEligibilityLoading,
+      restaurant,
+      user,
+      loading,
+      error,
+      bookingOpen,
+      reservationEligibility,
+      reservationEligibilityLoading,
       reservationEligibilityError,
-      selectedOrderReservationId, restaurantReviews, reviewLoading,
+      restaurantReviews,
+      reviewLoading,
       loadedReviewScope,
     },
     {
-      restaurant: setRestaurant, user: setUser, loading: setLoading,
-      error: setError, bookingOpen: setBookingOpen,
-      myReservations: setMyReservations,
+      restaurant: setRestaurant,
+      user: setUser,
+      loading: setLoading,
+      error: setError,
+      bookingOpen: setBookingOpen,
       reservationEligibility: setReservationEligibility,
       reservationEligibilityLoading: setReservationEligibilityLoading,
       reservationEligibilityError: setReservationEligibilityError,
-      selectedOrderReservationId: setSelectedOrderReservationId,
-      restaurantReviews: setRestaurantReviews, reviewLoading: setReviewLoading,
+      restaurantReviews: setRestaurantReviews,
+      reviewLoading: setReviewLoading,
       loadedReviewScope: setLoadedReviewScope,
     },
   ] = usePageState("CustomerRestaurantDetailsPage", () => ({
@@ -70,11 +79,9 @@ export default function CustomerRestaurantDetailsPage() {
     loading: true,
     error: "",
     bookingOpen: false,
-    myReservations: [],
     reservationEligibility: null,
     reservationEligibilityLoading: true,
     reservationEligibilityError: "",
-    selectedOrderReservationId: "",
     restaurantReviews: [],
     reviewLoading: false,
     loadedReviewScope: null,
@@ -82,30 +89,46 @@ export default function CustomerRestaurantDetailsPage() {
   const reviewScope = `${restaurantId}:${user?.id || user?.email || "guest"}`;
   const [
     {
-      reviewError, reviewMessage, reviewCooldownUntil, reviewBusy, reviewForm,
-      hoverRating, editingReviewId, flaggingReviewId, flagReason, flagExplanation,
-      reservationStatusFilter, reservationDateFilter, reservationSort,
-      reservationPage, selectedReservation, pendingReservationCancellation,
-      cancellingReservation, menuCategories, restaurantOffers, floors,
-      menuLoading, menuError, selectedMenuCategoryId, menuQuery, menuSort,
+      reviewError,
+      reviewMessage,
+      reviewCooldownUntil,
+      reviewBusy,
+      reviewForm,
+      hoverRating,
+      editingReviewId,
+      flaggingReviewId,
+      flagReason,
+      flagExplanation,
+      menuCategories,
+      restaurantOffers,
+      floors,
+      menuLoading,
+      menuError,
+      selectedMenuCategoryId,
+      menuQuery,
+      menuSort,
       menuPage,
     },
     {
-      reviewError: setReviewError, reviewMessage: setReviewMessage,
-      reviewCooldownUntil: setReviewCooldownUntil, reviewBusy: setReviewBusy,
-      reviewForm: setReviewForm, hoverRating: setHoverRating,
-      editingReviewId: setEditingReviewId, flaggingReviewId: setFlaggingReviewId,
-      flagReason: setFlagReason, flagExplanation: setFlagExplanation,
-      reservationStatusFilter: setReservationStatusFilter,
-      reservationDateFilter: setReservationDateFilter,
-      reservationSort: setReservationSort, reservationPage: setReservationPage,
-      selectedReservation: setSelectedReservation,
-      pendingReservationCancellation: setPendingReservationCancellation,
-      cancellingReservation: setCancellingReservation,
-      menuCategories: setMenuCategories, restaurantOffers: setRestaurantOffers,
-      floors: setFloors, menuLoading: setMenuLoading, menuError: setMenuError,
-      selectedMenuCategoryId: setSelectedMenuCategoryId, menuQuery: setMenuQuery,
-      menuSort: setMenuSort, menuPage: setMenuPage,
+      reviewError: setReviewError,
+      reviewMessage: setReviewMessage,
+      reviewCooldownUntil: setReviewCooldownUntil,
+      reviewBusy: setReviewBusy,
+      reviewForm: setReviewForm,
+      hoverRating: setHoverRating,
+      editingReviewId: setEditingReviewId,
+      flaggingReviewId: setFlaggingReviewId,
+      flagReason: setFlagReason,
+      flagExplanation: setFlagExplanation,
+      menuCategories: setMenuCategories,
+      restaurantOffers: setRestaurantOffers,
+      floors: setFloors,
+      menuLoading: setMenuLoading,
+      menuError: setMenuError,
+      selectedMenuCategoryId: setSelectedMenuCategoryId,
+      menuQuery: setMenuQuery,
+      menuSort: setMenuSort,
+      menuPage: setMenuPage,
     },
   ] = usePageState("CustomerRestaurantDetailsPage", () => ({
     reviewError: "",
@@ -114,20 +137,13 @@ export default function CustomerRestaurantDetailsPage() {
     reviewBusy: false,
     reviewForm: {
       rating: 5,
-      content: ""
+      content: "",
     },
     hoverRating: 0,
     editingReviewId: null,
     flaggingReviewId: null,
     flagReason: "SPAM",
     flagExplanation: "",
-    reservationStatusFilter: "ALL",
-    reservationDateFilter: "",
-    reservationSort: "NEWEST",
-    reservationPage: 1,
-    selectedReservation: null,
-    pendingReservationCancellation: null,
-    cancellingReservation: false,
     menuCategories: [],
     restaurantOffers: [],
     floors: [],
@@ -142,46 +158,24 @@ export default function CustomerRestaurantDetailsPage() {
     ? section
     : "about";
   const [
-    {
-      reservationTotal, reservationListError, reservationListLoading,
-      seatedReservations, visibleMenuFoods, menuTotal,
-    },
-    {
-      reservationTotal: setReservationTotal,
-      reservationListError: setReservationListError,
-      reservationListLoading: setReservationListLoading,
-      seatedReservations: setSeatedReservations,
-      visibleMenuFoods: setVisibleMenuFoods, menuTotal: setMenuTotal,
-    },
+    { visibleMenuFoods, menuTotal },
+    { visibleMenuFoods: setVisibleMenuFoods, menuTotal: setMenuTotal },
   ] = usePageState("CustomerRestaurantDetailsPage", () => ({
-    reservationTotal: 0,
-    reservationListError: "",
-    reservationListLoading: false,
-    seatedReservations: [],
     visibleMenuFoods: [],
     menuTotal: 0,
   }));
-  const reservationsPerPage = 4;
-  const reservationPageCount = Math.max(
-    1,
-    Math.ceil(reservationTotal / reservationsPerPage),
-  );
-  const currentReservationPage = reservationPage;
-  const pagedReservations = myReservations;
   const menuPageSize = 8;
   useEffect(() => {
     if (section === "reservations") {
-      navigate(`/customer/restaurants/${restaurantId}/about`, { replace: true });
+      navigate(`/customer/restaurants/${restaurantId}/about`, {
+        replace: true,
+      });
     }
   }, [section, restaurantId, navigate]);
 
   useEffect(() => {
     setMenuPage(1);
   }, [menuQuery, menuSort, selectedMenuCategoryId]);
-
-  useEffect(() => {
-    setReservationPage(1);
-  }, [reservationStatusFilter, reservationDateFilter, reservationSort]);
 
   useEffect(() => {
     let mounted = true;
@@ -249,10 +243,7 @@ export default function CustomerRestaurantDetailsPage() {
   ]);
 
   useEffect(() => {
-    if (
-      import.meta.env.DEV &&
-      sessionStorage.getItem(demoSessionKey) === "active"
-    ) {
+    if (isDemoCustomerSession()) {
       setUser(demoCustomer);
       setReservationEligibilityLoading(false);
       return;
@@ -273,10 +264,7 @@ export default function CustomerRestaurantDetailsPage() {
 
   useEffect(() => {
     if (!user) return undefined;
-    if (
-      import.meta.env.DEV &&
-      sessionStorage.getItem(demoSessionKey) === "active"
-    ) {
+    if (isDemoCustomerSession()) {
       setReservationEligibility(null);
       setReservationEligibilityError("");
       setReservationEligibilityLoading(false);
@@ -333,73 +321,6 @@ export default function CustomerRestaurantDetailsPage() {
       window.clearTimeout(timeout);
     };
   }, [reservationEligibility]);
-
-  useEffect(() => {
-    if (!user) return;
-    let alive = true;
-    setReservationListLoading(true);
-    setReservationListError("");
-    const params = new URLSearchParams({
-      page: reservationPage,
-      page_size: reservationsPerPage,
-      restaurant_id: restaurantId,
-      status: reservationStatusFilter,
-      sort: {
-        NEWEST: "created-newest",
-        OLDEST: "created-oldest",
-        FEE_LOW: "fee-low",
-        FEE_HIGH: "fee-high",
-      }[reservationSort],
-    });
-    if (reservationDateFilter) {
-      params.set("date_from", reservationDateFilter);
-      params.set("date_to", reservationDateFilter);
-    }
-    requestJson(`/api/customer/reservations?${params}`)
-      .then((data) => {
-        if (!alive) return;
-        setMyReservations(data.items);
-        setReservationTotal(data.total);
-        if (
-          reservationPage >
-          Math.max(1, Math.ceil(data.total / reservationsPerPage))
-        )
-          setReservationPage(1);
-      })
-      .catch((reason) => alive && setReservationListError(reason.message))
-      .finally(() => alive && setReservationListLoading(false));
-    return () => {
-      alive = false;
-    };
-  }, [
-    user,
-    restaurantId,
-    reservationPage,
-    reservationStatusFilter,
-    reservationDateFilter,
-    reservationSort,
-  ]);
-
-  useEffect(() => {
-    if (!user) return;
-    let alive = true;
-    requestJson(
-      `/api/customer/reservations?page=1&page_size=100&restaurant_id=${restaurantId}&status=SEATED`,
-    )
-      .then((data) => {
-        if (!alive) return;
-        setSeatedReservations(data.items);
-        setSelectedOrderReservationId((current) =>
-          data.items.some((item) => item.id === current)
-            ? current
-            : data.items[0]?.id || "",
-        );
-      })
-      .catch(() => alive && setSeatedReservations([]));
-    return () => {
-      alive = false;
-    };
-  }, [user, restaurantId]);
 
   useEffect(() => {
     if (activeSection !== "reviews") return undefined;
@@ -528,27 +449,6 @@ export default function CustomerRestaurantDetailsPage() {
     : restaurant?.image
       ? [restaurant.image]
       : [photo("photo-1517248135467-4c7edcad34c4", 1400)];
-  async function cancelMyReservation(item) {
-    setCancellingReservation(true);
-    try {
-      await requestJson(`/api/customer/reservations/${item.id}/cancel`, {
-        method: "POST",
-      });
-      const updated = { ...item, status: "CANCELLED" };
-      saveReservation(user?.email, updated);
-      setMyReservations((current) =>
-        current.map((reservation) =>
-          reservation.id === item.id ? updated : reservation,
-        ),
-      );
-      setSelectedReservation(updated);
-      return true;
-    } finally {
-      // Errors propagate to ConfirmActionDialog, which shows them inline.
-      setCancellingReservation(false);
-    }
-  }
-
   const hasOwnReview = restaurantReviews.some((review) => review.is_mine);
   const reviewCooldownActive = Boolean(
     reviewCooldownUntil && Date.parse(reviewCooldownUntil) > Date.now(),
@@ -559,10 +459,12 @@ export default function CustomerRestaurantDetailsPage() {
 
   return (
     <div className="customer-home restaurant-details-home">
-      <CustomerHeader breadcrumbLabel={restaurant?.name} user={user} onLogout={() => setUser(null)} />
+      <CustomerHeader
+        breadcrumbLabel={restaurant?.name}
+        user={user}
+        onLogout={() => setUser(null)}
+      />
       <PageTransition as="main" className="restaurant-details-page">
-
-
         {loading ? (
           <LoadingState variant="detail" label="Loading restaurant details…" />
         ) : error ? (
@@ -890,7 +792,9 @@ export default function CustomerRestaurantDetailsPage() {
                               </option>
                             </select>
                           </label>
-                          <span>{menuTotal} {menuTotal === 1 ? "dish" : "dishes"}</span>
+                          <span>
+                            {menuTotal} {menuTotal === 1 ? "dish" : "dishes"}
+                          </span>
                         </div>
                         <nav
                           className="customer-menu-categories"
@@ -1292,25 +1196,6 @@ export default function CustomerRestaurantDetailsPage() {
           eligibility={reservationEligibility}
           eligibilityLoading={reservationEligibilityLoading}
           eligibilityError={reservationEligibilityError}
-        />
-      )}
-      {pendingReservationCancellation && (
-        <ConfirmActionDialog
-          action="cancel"
-          resourceType="reservation"
-          resourceName={restaurant?.name}
-          title="Cancel this reservation?"
-          description="If you cancel more than 24 hours after booking, the reservation fee is not refundable. Any paid preorder amount and other eligible refunds are credited to your DineBook wallet."
-          busy={cancellingReservation}
-          onCancel={() => {
-            if (!cancellingReservation) setPendingReservationCancellation(null);
-          }}
-          onConfirm={async () => {
-            const cancelled = await cancelMyReservation(
-              pendingReservationCancellation,
-            );
-            if (cancelled) setPendingReservationCancellation(null);
-          }}
         />
       )}
     </div>

@@ -1,46 +1,79 @@
-import { useEffect, useState } from "react";
+import { cloneElement, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { requestJson } from "../../lib/authApi.js";
+import {
+  resolveGuestSessionFailure,
+  SESSION_CHECK_TIMEOUT_MS,
+} from "../../lib/sessionGuard.js";
+import SessionCheckScreen from "./SessionCheckScreen.jsx";
 
+/**
+ * Wraps a staff portal sign-in page. A visitor who is already signed in is sent
+ * to the portal with the verified account in `location.state[stateKey]`, so the
+ * protected route can skip an identical `/me` request. When the check fails
+ * for a reason other than 401 the page still renders, receiving `sessionError`
+ * and `retrySessionCheck` props.
+ */
 export default function PortalGuestOnlyRoute({
   children,
   sessionPath,
   redirectTo,
-  portalName,
+  stateKey,
+  checkingMessage,
+  fallbackMessage,
+  errorMessage,
 }) {
-  const [signedIn, setSignedIn] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [authState, setAuthState] = useState("loading");
+  const [account, setAccount] = useState(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+
+    setAuthState("loading");
+    setError("");
+
     requestJson(sessionPath, {
       method: "GET",
-      fallbackMessage: "Unable to check portal session.",
+      signal: controller.signal,
+      timeout: SESSION_CHECK_TIMEOUT_MS,
+      fallbackMessage,
     })
-      .then(() => {
-        if (active) setSignedIn(true);
+      .then((verified) => {
+        if (controller.signal.aborted) return;
+        setAccount(verified);
+        setAuthState("authenticated");
       })
-      .catch(() => {
-        if (active) setSignedIn(false);
-      })
-      .finally(() => {
-        if (active) setChecking(false);
+      .catch((reason) => {
+        // An aborted request belongs to an unmounted or superseded check.
+        if (controller.signal.aborted) return;
+        const outcome = resolveGuestSessionFailure(reason);
+        setAccount(null);
+        setError(
+          outcome === "error"
+            ? errorMessage || reason.message || fallbackMessage
+            : "",
+        );
+        setAuthState(outcome);
       });
 
-    return () => {
-      active = false;
-    };
-  }, [sessionPath]);
+    return () => controller.abort();
+  }, [attempt, sessionPath, fallbackMessage, errorMessage]);
 
-  if (checking) {
-    return (
-      <main className="landing-loading" aria-live="polite">
-        <span className="loading-mark">D</span>
-        <p>Checking {portalName} session…</p>
-      </main>
-    );
+  if (authState === "loading")
+    return <SessionCheckScreen message={checkingMessage} />;
+
+  if (authState === "authenticated") {
+    return <Navigate to={redirectTo} replace state={{ [stateKey]: account }} />;
   }
 
-  if (signedIn) return <Navigate to={redirectTo} replace />;
+  if (authState === "error") {
+    return cloneElement(children, {
+      sessionError: error,
+      retrySessionCheck: () => setAttempt((value) => value + 1),
+    });
+  }
+
   return children;
 }

@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDate, formatLocalDateTime } from "../../lib/localDate.js";
 import { useEffect } from "react";
@@ -9,14 +11,32 @@ import { requestJson } from "../../lib/authApi.js";
 export default function AdminOffersPage() {
   const [
     {
-      tab, rows, search, status, loading, error, page, total, discountType,
-      restaurantId, validFrom, validTo,
+      tab,
+      rows,
+      search,
+      status,
+      loading,
+      error,
+      page,
+      total,
+      discountType,
+      restaurantId,
+      validFrom,
+      validTo,
     },
     {
-      tab: setTab, rows: setRows, search: setSearch, status: setStatus,
-      loading: setLoading, error: setError, page: setPage, total: setTotal,
-      discountType: setDiscountType, restaurantId: setRestaurantId,
-      validFrom: setValidFrom, validTo: setValidTo,
+      tab: setTab,
+      rows: setRows,
+      search: setSearch,
+      status: setStatus,
+      loading: setLoading,
+      error: setError,
+      page: setPage,
+      total: setTotal,
+      discountType: setDiscountType,
+      restaurantId: setRestaurantId,
+      validFrom: setValidFrom,
+      validTo: setValidTo,
     },
   ] = usePageState("AdminOffersPage", () => ({
     tab: "offers",
@@ -32,7 +52,11 @@ export default function AdminOffersPage() {
     validFrom: "",
     validTo: "",
   }));
-  const { initialLoading, refreshing } = useLoadingPhase(loading, rows.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    rows.length,
+    error,
+  );
 
   useEffect(() => {
     let active = true;
@@ -234,9 +258,7 @@ export default function AdminOffersPage() {
                         </td>
                         <td>{r.status}</td>
                         <td>
-                          {r.updated_at
-                            ? formatLocalDate(r.updated_at)
-                            : "—"}
+                          {r.updated_at ? formatLocalDate(r.updated_at) : "—"}
                         </td>
                       </>
                     ) : (
@@ -253,7 +275,9 @@ export default function AdminOffersPage() {
                         <td>
                           {r.status}
                           <small>
-                            {formatLocalDateTime(r.created_at, { timeStyle: "medium" })}
+                            {formatLocalDateTime(r.created_at, {
+                              timeStyle: "medium",
+                            })}
                           </small>
                         </td>
                       </>

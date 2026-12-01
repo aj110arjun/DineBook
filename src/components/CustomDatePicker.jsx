@@ -17,7 +17,8 @@ export default function CustomDatePicker({
   minDate = todayKey(),
   required = false,
   validationLabel = label,
-  placeholder = "Select a Date",
+  // Accepted for API compatibility; the trigger always reads "Select a date".
+  placeholder: _placeholder,
   allowPastDates = false,
 }) {
   const [open, setOpen] = useState(false);
@@ -59,13 +60,13 @@ export default function CustomDatePicker({
       ),
   );
   const formattedDate = value ? formatLocalDate(value) : "Select a date";
-  const minimumDate = minDate || todayKey();
-  const minimumMonth = new Date(`${minimumDate}T12:00:00`);
-  const minimumMonthStart = new Date(
-    minimumMonth.getFullYear(),
-    minimumMonth.getMonth(),
-    1,
-  );
+  // Filters over history (for example transaction date ranges) pass
+  // `allowPastDates`; booking pickers keep today as the earliest choice.
+  const minimumDate = allowPastDates ? "" : minDate || todayKey();
+  const minimumMonth = minimumDate ? new Date(`${minimumDate}T12:00:00`) : null;
+  const minimumMonthStart = minimumMonth
+    ? new Date(minimumMonth.getFullYear(), minimumMonth.getMonth(), 1)
+    : null;
 
   return (
     <div
@@ -84,7 +85,9 @@ export default function CustomDatePicker({
         data-validation-label={validationLabel}
         onClick={() => {
           if (!open) {
-            const anchor = new Date(`${value || minimumDate}T12:00:00`);
+            const anchor = new Date(
+              `${value || minimumDate || todayKey()}T12:00:00`,
+            );
             setMonth(new Date(anchor.getFullYear(), anchor.getMonth(), 1));
           }
           setOpen((current) => !current);
@@ -99,7 +102,9 @@ export default function CustomDatePicker({
             <button
               type="button"
               aria-label="Previous month"
-              disabled={month <= minimumMonthStart}
+              disabled={
+                Boolean(minimumMonthStart) && month <= minimumMonthStart
+              }
               onClick={() =>
                 setMonth(
                   (current) =>
@@ -137,7 +142,7 @@ export default function CustomDatePicker({
             {days.map((day) => {
               const key = dateKey(day);
               const outsideMonth = day.getMonth() !== month.getMonth();
-              const disabled = key < minimumDate;
+              const disabled = Boolean(minimumDate) && key < minimumDate;
               return (
                 <button
                   type="button"

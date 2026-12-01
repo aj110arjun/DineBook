@@ -13,7 +13,11 @@ import PortalBreadcrumb from "../PortalBreadcrumb.jsx";
 const CustomerShellContext = createContext(null);
 export const useCustomerShell = () => useContext(CustomerShellContext);
 
-export function CustomerHeaderRegistration({ user, breadcrumbLabel, breadcrumbLabels }) {
+export function CustomerHeaderRegistration({
+  user,
+  breadcrumbLabel,
+  breadcrumbLabels,
+}) {
   const { setHeader } = useCustomerShell();
   const { pathname } = useLocation();
   useLayoutEffect(() => {

@@ -32,8 +32,12 @@ import {
   clearCustomerSession,
   refreshCustomerSession,
 } from "../../state/customerSession.js";
-import { demoCustomer, demoSessionKey } from "../../data/demoCustomer.js";
+import { demoCustomer } from "../../data/demoCustomer.js";
 import "../../assets/css/CustomerProfilePage.css";
+import {
+  isDemoCustomerSession,
+  endDemoCustomerSession,
+} from "../../lib/demoSession.js";
 
 const preferenceDefaults = {
   cuisines: [],
@@ -450,7 +454,8 @@ export default function CustomerProfilePage() {
   const [preferencesMessage, setPreferencesMessage] = useState("");
   const section = "Personal Information";
   useEffect(() => {
-    if (location.hash === "#notifications") navigate("/customer/settings", { replace: true });
+    if (location.hash === "#notifications")
+      navigate("/customer/settings", { replace: true });
   }, [location.hash, navigate]);
 
   function sessionExpired() {
@@ -459,11 +464,8 @@ export default function CustomerProfilePage() {
   }
 
   async function logout() {
-    if (
-      import.meta.env.DEV &&
-      sessionStorage.getItem(demoSessionKey) === "active"
-    ) {
-      sessionStorage.removeItem(demoSessionKey);
+    if (isDemoCustomerSession()) {
+      endDemoCustomerSession();
     } else {
       await requestJson("/api/auth/logout", { method: "POST" }).catch(() => {});
     }
@@ -491,7 +493,6 @@ export default function CustomerProfilePage() {
     <div className="customer-home profile-page customer-profile-module">
       <CustomerHeader user={user} onLogout={sessionExpired} />
       <PageTransition as="main" className="profile-shell">
-
         <div className="profile-layout">
           <aside className="profile-sidebar">
             <div className="profile-identity">
@@ -610,7 +611,6 @@ export default function CustomerProfilePage() {
                 </button>
               </div>
             </section>
-
           </div>
         </div>
       </PageTransition>

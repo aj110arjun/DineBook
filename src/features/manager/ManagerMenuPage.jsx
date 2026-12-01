@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -22,13 +24,11 @@ import ConfirmActionDialog from "../../components/ConfirmActionDialog.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
 function CategoryForm({ category, onCancel, onSaved }) {
-  const [
-    { error, saving },
-    { error: setError, saving: setSaving },
-  ] = usePageState("CategoryForm", () => ({
-    error: "",
-    saving: false,
-  }));
+  const [{ error, saving }, { error: setError, saving: setSaving }] =
+    usePageState("CategoryForm", () => ({
+      error: "",
+      saving: false,
+    }));
   async function submit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -122,13 +122,11 @@ function CategoryForm({ category, onCancel, onSaved }) {
 }
 
 function FoodForm({ food, categories, initialCategoryId, onCancel, onSaved }) {
-  const [
-    { error, saving },
-    { error: setError, saving: setSaving },
-  ] = usePageState("FoodForm", () => ({
-    error: "",
-    saving: false,
-  }));
+  const [{ error, saving }, { error: setError, saving: setSaving }] =
+    usePageState("FoodForm", () => ({
+      error: "",
+      saving: false,
+    }));
   async function submit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -240,8 +238,11 @@ function FoodExtras({ food, onChanged, defaultOpen = false }) {
   const [
     { open, busy, error, imageMessage, editing, confirmation },
     {
-      open: setOpen, busy: setBusy, error: setError,
-      imageMessage: setImageMessage, editing: setEditing,
+      open: setOpen,
+      busy: setBusy,
+      error: setError,
+      imageMessage: setImageMessage,
+      editing: setEditing,
       confirmation: setConfirmation,
     },
   ] = usePageState("FoodExtras", () => ({
@@ -401,7 +402,10 @@ function FoodExtras({ food, onChanged, defaultOpen = false }) {
                 No variants yet. Add a size or serving option below.
               </p>
             )}
-            <CustomForm onSubmit={saveVariant} className="manager-menu-variant-form">
+            <CustomForm
+              onSubmit={saveVariant}
+              className="manager-menu-variant-form"
+            >
               <input
                 key={editing?.id ?? "new-name"}
                 name="name"
@@ -562,14 +566,28 @@ export default function ManagerMenuPage() {
   const { foodId } = useParams();
   const [
     {
-      categories, loading, error, query, categoryFilter, availabilityFilter,
-      menuSort, modal, deleteTarget, busyId,
+      categories,
+      loading,
+      error,
+      query,
+      categoryFilter,
+      availabilityFilter,
+      menuSort,
+      modal,
+      deleteTarget,
+      busyId,
     },
     {
-      categories: setCategories, loading: setLoading, error: setError,
-      query: setQuery, categoryFilter: setCategoryFilter,
-      availabilityFilter: setAvailabilityFilter, menuSort: setMenuSort,
-      modal: setModal, deleteTarget: setDeleteTarget, busyId: setBusyId,
+      categories: setCategories,
+      loading: setLoading,
+      error: setError,
+      query: setQuery,
+      categoryFilter: setCategoryFilter,
+      availabilityFilter: setAvailabilityFilter,
+      menuSort: setMenuSort,
+      modal: setModal,
+      deleteTarget: setDeleteTarget,
+      busyId: setBusyId,
     },
   ] = usePageState("ManagerMenuPage", () => ({
     categories: [],
@@ -598,7 +616,11 @@ export default function ManagerMenuPage() {
       setLoading(false);
     }
   }, []);
-  const { initialLoading, refreshing } = useLoadingPhase(loading, categories.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    categories.length,
+    error,
+  );
 
   useEffect(() => {
     loadMenu();
@@ -726,7 +748,6 @@ export default function ManagerMenuPage() {
   return (
     <ManagerLayout breadcrumbLabel={selectedFood?.name} title="Menu Management">
       <div className="manager-dashboard-content">
-
         <div className="manager-heading flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2>
@@ -770,7 +791,7 @@ export default function ManagerMenuPage() {
           <>
             <Notice message={error} />
             {refreshing && <RefreshIndicator active />}
-        {initialLoading ? (
+            {initialLoading ? (
               <LoadingState variant="detail" label="Loading dish…" />
             ) : !selectedFood ? (
               <section className="manager-menu-item-detail">
@@ -933,7 +954,7 @@ export default function ManagerMenuPage() {
             <div className="p-4 sm:p-6">
               <Notice message={error} />
               {refreshing && <RefreshIndicator active />}
-        {initialLoading ? (
+              {initialLoading ? (
                 <LoadingState variant="menu" label="Loading menu…" />
               ) : categories.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-stone-200 px-5 py-14 text-center">

@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import PageTransition from "../../components/ui/PageTransition.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatWallTime, formatLocalDate } from "../../lib/localDate.js";
@@ -26,15 +28,19 @@ import LandingFooter from "../../components/landing/LandingFooter.jsx";
 import Pagination from "../../components/Pagination.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import { useRealtimeEvents } from "../../lib/useRealtimeEvents.js";
-import { demoCustomer, demoSessionKey } from "../../data/demoCustomer.js";
+import { demoCustomer } from "../../data/demoCustomer.js";
 import "../../assets/css/CustomerProfilePage.css";
+import {
+  isDemoCustomerSession,
+  endDemoCustomerSession,
+} from "../../lib/demoSession.js";
 
 const statusText = (value) =>
   (value || "")
     .replaceAll("_", " ")
     .toLowerCase()
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
-const dateText = (value) => value ? formatLocalDate(value) : "Date not set";
+const dateText = (value) => (value ? formatLocalDate(value) : "Date not set");
 const timeText = (value) => formatWallTime(value);
 const reservationCode = (reservation) =>
   reservation?.reservation_code ||
@@ -66,11 +72,8 @@ export function ProfileFrame({
     ["Wallet", "/customer/profile/wallet", Wallet],
   ];
   function logout() {
-    if (
-      import.meta.env.DEV &&
-      sessionStorage.getItem(demoSessionKey) === "active"
-    ) {
-      sessionStorage.removeItem(demoSessionKey);
+    if (isDemoCustomerSession()) {
+      endDemoCustomerSession();
       dispatch(clearCustomerSession());
       navigate("/customer/login");
       return;
@@ -88,12 +91,17 @@ export function ProfileFrame({
     >
       <CustomerHeader user={user} />
       <PageTransition as="main" className="profile-shell">
-
         <div className="profile-layout">
           <aside className="profile-sidebar db-portal-surface">
             <div className="profile-identity">
               <div className="profile-avatar">
-                {user?.avatar_url ? <img src={user.avatar_url} alt="" /> : <span aria-hidden="true">{user?.name?.slice(0, 1) || "D"}</span>}
+                {user?.avatar_url ? (
+                  <img src={user.avatar_url} alt="" />
+                ) : (
+                  <span aria-hidden="true">
+                    {user?.name?.slice(0, 1) || "D"}
+                  </span>
+                )}
               </div>
               <strong>{user?.name || "Your Profile"}</strong>
               <span>{user?.email || ""}</span>
@@ -128,15 +136,38 @@ export default function CustomerReservationsPage() {
   const navigate = useNavigate();
   const [
     {
-      user, items, total, restaurants, busy, error, filter, restaurantFilter,
-      query, period, dateFrom, dateTo, sort, page, selectedPass,
+      user,
+      items,
+      total,
+      restaurants,
+      busy,
+      error,
+      filter,
+      restaurantFilter,
+      query,
+      period,
+      dateFrom,
+      dateTo,
+      sort,
+      page,
+      selectedPass,
     },
     {
-      user: setUser, items: setItems, total: setTotal,
-      restaurants: setRestaurants, busy: setBusy, error: setError,
-      filter: setFilter, restaurantFilter: setRestaurantFilter, query: setQuery,
-      period: setPeriod, dateFrom: setDateFrom, dateTo: setDateTo, sort: setSort,
-      page: setPage, selectedPass: setSelectedPass,
+      user: setUser,
+      items: setItems,
+      total: setTotal,
+      restaurants: setRestaurants,
+      busy: setBusy,
+      error: setError,
+      filter: setFilter,
+      restaurantFilter: setRestaurantFilter,
+      query: setQuery,
+      period: setPeriod,
+      dateFrom: setDateFrom,
+      dateTo: setDateTo,
+      sort: setSort,
+      page: setPage,
+      selectedPass: setSelectedPass,
     },
   ] = usePageState("CustomerReservationsPage", () => ({
     user: null,
@@ -156,24 +187,26 @@ export default function CustomerReservationsPage() {
     selectedPass: null,
   }));
   const [passQr, setPassQr] = useState("");
-  const [
-    { passError },
-    { passError: setPassError },
-  ] = usePageState("CustomerReservationsPage", () => ({
-    passError: "",
-  }));
+  const [{ passError }, { passError: setPassError }] = usePageState(
+    "CustomerReservationsPage",
+    () => ({
+      passError: "",
+    }),
+  );
   const pageSize = 10;
   const requestSequence = useRef(0);
   const realtimeStartedAt = useRef(Date.now());
   const realtimeRefreshTimer = useRef(null);
-  const [
-    { realtimeReloadKey },
-    { realtimeReloadKey: setRealtimeReloadKey },
-  ] = usePageState("CustomerReservationsPage", () => ({
-    realtimeReloadKey: 0,
-  }));
+  const [{ realtimeReloadKey }, { realtimeReloadKey: setRealtimeReloadKey }] =
+    usePageState("CustomerReservationsPage", () => ({
+      realtimeReloadKey: 0,
+    }));
 
-  const { initialLoading, refreshing } = useLoadingPhase(busy, items.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    busy,
+    items.length,
+    error,
+  );
 
   useEffect(() => {
     return () => {
@@ -183,9 +216,7 @@ export default function CustomerReservationsPage() {
 
   useEffect(() => {
     let alive = true;
-    const demo =
-      import.meta.env.DEV &&
-      sessionStorage.getItem(demoSessionKey) === "active";
+    const demo = isDemoCustomerSession();
     (demo ? Promise.resolve(demoCustomer) : requestJson("/api/customer/me"))
       .then(async (value) => {
         if (!alive) return;
@@ -254,12 +285,7 @@ export default function CustomerReservationsPage() {
     realtimeReloadKey,
   ]);
   const realtimeStatus = useRealtimeEvents({
-    enabled:
-      Boolean(user) &&
-      !(
-        import.meta.env.DEV &&
-        sessionStorage.getItem(demoSessionKey) === "active"
-      ),
+    enabled: Boolean(user) && !isDemoCustomerSession(),
     onEvent: (event) => {
       if (!event) return;
 
@@ -271,13 +297,13 @@ export default function CustomerReservationsPage() {
               : `${occurredAt}Z`,
           )
         : NaN;
-      if (Number.isFinite(eventTime) && eventTime < realtimeStartedAt.currnet) {
+      if (Number.isFinite(eventTime) && eventTime < realtimeStartedAt.current) {
         return;
       }
 
       const affectsReservations =
         event.event_type === "booking.updated" ||
-        (event.event_type === "payement.status_changed" &&
+        (event.event_type === "payment.status_changed" &&
           event.data?.resource_type === "reservation");
       if (affectsReservations) {
         scheduleReservationRefresh();

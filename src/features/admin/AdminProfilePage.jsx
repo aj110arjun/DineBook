@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { useCallback, useEffect } from "react";
 import AdminLayout from "../../components/admin/AdminLayout.jsx";
 import { useAdminSession } from "../../components/admin/AdminSessionContext.jsx";
@@ -32,7 +34,11 @@ export default function AdminProfilePage() {
     [clearAdmin],
   );
 
-  const { initialLoading, refreshing } = useLoadingPhase(loading, Boolean(data), error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    Boolean(data),
+    error,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,10 +64,7 @@ export default function AdminProfilePage() {
         updateAdminProfile(value.admin);
       })
       .catch((reason) => {
-        if (
-          !controller.signal.aborted &&
-          !handleAuthError(reason)
-        ) {
+        if (!controller.signal.aborted && !handleAuthError(reason)) {
           set.error(reason.message);
         }
       })
@@ -72,14 +75,7 @@ export default function AdminProfilePage() {
       });
 
     return () => controller.abort();
-  }, [
-    admin.id,
-    refresh,
-    set,
-    clearAdmin,
-    handleAuthError,
-    updateAdminProfile,
-  ]);
+  }, [admin.id, refresh, set, clearAdmin, handleAuthError, updateAdminProfile]);
 
   function persist(savedAdmin) {
     if (savedAdmin.id !== admin.id) return;

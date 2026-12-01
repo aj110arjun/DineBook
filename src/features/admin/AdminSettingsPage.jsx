@@ -4,19 +4,43 @@ import AdminLayout from "../../components/admin/AdminLayout.jsx";
 import Notice from "../../components/auth/Notice.jsx";
 import ChangePasswordSection from "../../components/preferences/ChangePasswordSection.jsx";
 import { useAccountPreferences } from "../../components/preferences/AccountPreferences.jsx";
-import { GeneralSettingsSection, ToggleSetting } from "../../components/preferences/SettingsControls.jsx";
+import {
+  GeneralSettingsSection,
+  ToggleSetting,
+} from "../../components/preferences/SettingsControls.jsx";
 import "../../assets/css/AdminSettingsPage.css";
 
 const notificationFields = [
-  ["in_app_enabled", "In-app notifications", "Receive optional admin updates in your notification center and pop-up alerts."],
-  ["approval_updates", "Restaurant requests", "Alerts when a new restaurant application needs your review."],
-  ["review_updates", "Reviews and reports", "Alerts when a restaurant review is reported for moderation."],
-  ["wallet_transactions", "Wallet activity", "Updates for credits, debits, refunds, and commission entries in your admin wallet."],
-  ["system_updates", "Optional system updates", "Nonessential platform notices when available."],
+  [
+    "in_app_enabled",
+    "In-app notifications",
+    "Receive optional admin updates in your notification center and pop-up alerts.",
+  ],
+  [
+    "approval_updates",
+    "Restaurant requests",
+    "Alerts when a new restaurant application needs your review.",
+  ],
+  [
+    "review_updates",
+    "Reviews and reports",
+    "Alerts when a restaurant review is reported for moderation.",
+  ],
+  [
+    "wallet_transactions",
+    "Wallet activity",
+    "Updates for credits, debits, refunds, and commission entries in your admin wallet.",
+  ],
+  [
+    "system_updates",
+    "Optional system updates",
+    "Nonessential platform notices when available.",
+  ],
 ];
 
 export function AdminSettingsContent({ preferences }) {
-  const { settings, loading, pending, error, success, load, save } = preferences;
+  const { settings, loading, pending, error, success, load, save } =
+    preferences;
   const disabled = Boolean(pending) || loading;
 
   return (
@@ -32,7 +56,9 @@ export function AdminSettingsContent({ preferences }) {
 
       {error && (
         <div>
-          <Notice message={error.message || "Unable to load or save your settings."} />
+          <Notice
+            message={error.message || "Unable to load or save your settings."}
+          />
           {!settings && (
             <button
               type="button"
@@ -47,10 +73,17 @@ export function AdminSettingsContent({ preferences }) {
       )}
 
       {!settings ? (
-        <LoadingState variant="form" label="Loading your settings…" error={error} />
+        <LoadingState
+          variant="form"
+          label="Loading your settings…"
+          error={error}
+        />
       ) : (
         <>
-          <GeneralSettingsSection preferences={preferences} portal="Admin Portal" />
+          <GeneralSettingsSection
+            preferences={preferences}
+            portal="Admin Portal"
+          />
 
           <section
             className="profile-card customer-settings-card"
@@ -58,16 +91,21 @@ export function AdminSettingsContent({ preferences }) {
             aria-busy={Boolean(pending)}
           >
             <header>
-              <span className="customer-settings-icon"><Bell size={22} aria-hidden="true" /></span>
+              <span className="customer-settings-icon">
+                <Bell size={22} aria-hidden="true" />
+              </span>
               <div>
-                <h2 id="admin-notification-settings-title">Notification Settings</h2>
+                <h2 id="admin-notification-settings-title">
+                  Notification Settings
+                </h2>
                 <p>Choose which admin updates you receive.</p>
               </div>
             </header>
 
             <p className="customer-settings-security">
               <ShieldCheck size={19} aria-hidden="true" />
-              Security, account protection, failed-payment alerts, suspension notices, and system incidents remain active.
+              Security, account protection, failed-payment alerts, suspension
+              notices, and system incidents remain active.
             </p>
 
             <fieldset className="customer-settings-group">
@@ -86,15 +124,20 @@ export function AdminSettingsContent({ preferences }) {
             </fieldset>
 
             <p className="customer-settings-note">
-              Preferences apply to newly created notifications. Existing notifications stay in your notification center.
-              These switches control in-app delivery.
+              Preferences apply to newly created notifications. Existing
+              notifications stay in your notification center. These switches
+              control in-app delivery.
             </p>
           </section>
         </>
       )}
 
       <p className="customer-settings-save-state" role="status">
-        {pending ? "Saving your preference…" : settings ? "Appearance and notification preferences are saved automatically to your account." : ""}
+        {pending
+          ? "Saving your preference…"
+          : settings
+            ? "Appearance and notification preferences are saved automatically to your account."
+            : ""}
       </p>
     </>
   );

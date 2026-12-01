@@ -1,7 +1,10 @@
-import { CustomerHeaderRegistration, useCustomerShell } from "../ui/CustomerShell.jsx";
+import {
+  CustomerHeaderRegistration,
+  useCustomerShell,
+} from "../ui/CustomerShell.jsx";
 import useNavigationDisclosure from "../../hooks/useNavigationDisclosure.js";
 import { useState, useEffect } from "react";
-import { MapPin, Menu, Settings, Utensils, X } from "lucide-react";
+import { MapPin, Menu, Utensils, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { demoCustomer } from "../../data/demoCustomer.js";
 import NotificationSession from "../notifications/NotificationSession.jsx";
@@ -194,7 +197,9 @@ export function CustomerHeaderFrame({ user }) {
             )}
           </div>
         </nav>
-        {(!user?.role || user.role === "CUSTOMER") && <CustomerAiSupport onOpen={closeMenu} />}
+        {(!user?.role || user.role === "CUSTOMER") && (
+          <CustomerAiSupport onOpen={closeMenu} />
+        )}
       </div>
     </header>
   );
@@ -208,5 +213,9 @@ export function CustomerHeaderFrame({ user }) {
 
 export default function CustomerHeader(props) {
   const shell = useCustomerShell();
-  return shell ? <CustomerHeaderRegistration {...props} /> : <CustomerHeaderFrame {...props} />;
+  return shell ? (
+    <CustomerHeaderRegistration {...props} />
+  ) : (
+    <CustomerHeaderFrame {...props} />
+  );
 }

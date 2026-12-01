@@ -11,7 +11,11 @@ export function displayTableLayout(tables) {
   let fallbackIndex = 0;
   return tables.map((table) => {
     if (hasTablePosition(table)) {
-      return { ...table, displayRow: table.grid_row, displayCol: table.grid_col };
+      return {
+        ...table,
+        displayRow: table.grid_row,
+        displayCol: table.grid_col,
+      };
     }
     const index = fallbackIndex++;
     return {

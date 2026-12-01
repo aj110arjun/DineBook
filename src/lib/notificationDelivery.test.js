@@ -3,12 +3,18 @@ import assert from "node:assert/strict";
 import { createNotificationDelivery } from "./notificationDelivery.js";
 
 const startedAt = Date.parse("2026-11-08T08:00:00Z");
-const credit = { id: "credit-1", title: "Wallet credited", message: "₹500.00 was credited to your wallet.", created_at: "2026-11-08T08:00:01Z" };
+const credit = {
+  id: "credit-1",
+  title: "Wallet credited",
+  message: "₹500.00 was credited to your wallet.",
+  created_at: "2026-11-08T08:00:01Z",
+};
 
 test("recovers a wallet toast missed by the live stream without replaying history", async () => {
   const delivered = [];
   const old = { ...credit, id: "old", created_at: "2026-11-08T07:59:59Z" };
-  const delivery = createNotificationDelivery({ startedAt,
+  const delivery = createNotificationDelivery({
+    startedAt,
     loadRecent: async () => ({ items: [credit, old] }),
     onNotification: (item) => delivered.push(item),
   });
@@ -21,7 +27,8 @@ test("recovers a wallet toast missed by the live stream without replaying histor
 
 test("recovers a failed detail fetch through the list API", async () => {
   const delivered = [];
-  const delivery = createNotificationDelivery({ startedAt,
+  const delivery = createNotificationDelivery({
+    startedAt,
     loadNotification: async () => {
       throw new Error("Temporary failure");
     },
@@ -42,7 +49,8 @@ test("retries temporary failures and handles UTC timestamps without a suffix", a
     if (!available) throw new Error("Offline");
     return { items: [item] };
   }
-  const delivery = createNotificationDelivery({ startedAt,
+  const delivery = createNotificationDelivery({
+    startedAt,
     loadNotification: async () => {
       const result = await loadRecent();
       return result.items[0];
@@ -60,12 +68,17 @@ test("retries temporary failures and handles UTC timestamps without a suffix", a
 
 test("simultaneous live and REST delivery only toast once", async () => {
   const delivered = [];
-  const delivery = createNotificationDelivery({ startedAt,
+  const delivery = createNotificationDelivery({
+    startedAt,
     loadRecent: async () => ({ items: [credit] }),
     loadNotification: async () => credit,
     onNotification: (item) => delivered.push(item),
   });
-  await Promise.all([delivery.receive(credit.id), delivery.receive(credit.id), delivery.refresh()]);
+  await Promise.all([
+    delivery.receive(credit.id),
+    delivery.receive(credit.id),
+    delivery.refresh(),
+  ]);
   assert.deepEqual(delivered, [credit]);
   delivery.dispose();
 });
@@ -74,10 +87,13 @@ test("unmount aborts pending requests and prevents late toasts", async () => {
   let finish;
   let signal;
   const delivered = [];
-  const delivery = createNotificationDelivery({ startedAt,
+  const delivery = createNotificationDelivery({
+    startedAt,
     loadNotification: (_id, requestSignal) => {
       signal = requestSignal;
-      return new Promise((resolve) => { finish = resolve; });
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
     },
     onNotification: (item) => delivered.push(item),
   });

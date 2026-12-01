@@ -56,14 +56,19 @@
   font: inherit;
 }
 
-.admin-dashboard .admin-page-actions :is(.admin-search, select, button):focus-visible,
+.admin-dashboard
+  .admin-page-actions
+  :is(.admin-search, select, button):focus-visible,
 .admin-dashboard .admin-page-actions label.admin-filter-select:focus-within {
-  outline: 2px solid color-mix(in srgb, var(--color-primary, #79323d) 28%, transparent);
+  outline: 2px solid
+    color-mix(in srgb, var(--color-primary, #79323d) 28%, transparent);
   outline-offset: 2px;
 }
 
 .admin-dashboard .admin-restaurants-page .admin-page-actions {
-  grid-template-columns: minmax(180px, 1.45fr) repeat(4, minmax(135px, 1fr)) auto auto;
+  grid-template-columns:
+    minmax(180px, 1.45fr) repeat(4, minmax(135px, 1fr))
+    auto auto;
 }
 
 .admin-dashboard .admin-offers-controls {
@@ -128,7 +133,10 @@
 }
 
 :root[data-theme="dark"] .admin-dashboard .admin-page-actions,
-:root[data-theme="dark"] .admin-dashboard .admin-page-actions label.admin-filter-select,
+:root[data-theme="dark"]
+  .admin-dashboard
+  .admin-page-actions
+  label.admin-filter-select,
 :root[data-theme="dark"] .admin-dashboard .admin-offers-controls,
 :root[data-theme="dark"] .admin-dashboard .admin-review-filters {
   border-color: var(--color-border, #494044);

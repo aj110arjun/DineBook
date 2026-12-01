@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { demoCustomer, demoSessionKey } from "../../data/demoCustomer.js";
-import { requestJson } from "../../lib/authApi.js";
+import { demoCustomer } from "../../data/demoCustomer.js";
+import { isAuthError, requestJson } from "../../lib/authApi.js";
+import { isDemoCustomerSession } from "../../lib/demoSession.js";
+import SessionCheckScreen from "./SessionCheckScreen.jsx";
 import { useDispatch } from "react-redux";
 import {
   setCustomerSession,
@@ -26,9 +28,7 @@ export default function ProtectedRoute({ children }) {
 
   useEffect(() => {
     let active = true;
-    const demo =
-      import.meta.env.DEV &&
-      sessionStorage.getItem(demoSessionKey) === "active";
+    const demo = isDemoCustomerSession();
 
     // Check authenticated customer
     (demo ? Promise.resolve(demoCustomer) : loadSession())
@@ -40,7 +40,7 @@ export default function ProtectedRoute({ children }) {
       })
       .catch((reason) => {
         if (active) {
-          if (reason.status === 401 || reason.status === 403) {
+          if (isAuthError(reason)) {
             dispatch(clearCustomerSession());
             setSignedIn(false);
           } else {
@@ -59,30 +59,18 @@ export default function ProtectedRoute({ children }) {
     };
   }, [dispatch, attempt]);
 
-  if (checking) {
-    return (
-      <main className="landing-loading" aria-live="polite">
-        <span className="loading-mark">D</span>
-        <p>Checking your account…</p>
-      </main>
-    );
-  }
+  if (checking) return <SessionCheckScreen message="Checking your account…" />;
 
   if (error) {
     return (
-      <main className="landing-loading">
-        <p role="alert">{error}</p>
-        <button
-          type="button"
-          onClick={() => {
-            setChecking(true);
-            setError("");
-            setAttempt((value) => value + 1);
-          }}
-        >
-          Try again
-        </button>
-      </main>
+      <SessionCheckScreen
+        error={error}
+        onRetry={() => {
+          setChecking(true);
+          setError("");
+          setAttempt((value) => value + 1);
+        }}
+      />
     );
   }
 

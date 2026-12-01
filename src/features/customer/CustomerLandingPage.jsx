@@ -17,10 +17,11 @@ import LandingFooter from "../../components/landing/LandingFooter.jsx";
 import RestaurantSection from "../../components/landing/RestaurantSection.jsx";
 import CustomerOrderTracker from "../../components/landing/CustomerOrderTracker.jsx";
 import { requestJson } from "../../lib/authApi.js";
-import { demoCustomer, demoSessionKey } from "../../data/demoCustomer.js";
+import { demoCustomer } from "../../data/demoCustomer.js";
 import { customerLandingConfig } from "../../data/customerLandingConfig.js";
 import RevealOnScroll from "../../components/landing/RevealOnScroll.jsx";
 import "../../assets/css/CustomerLandingPage.css";
+import { isDemoCustomerSession } from "../../lib/demoSession.js";
 
 const cuisineMatches = {
   Italian: ["italian", "global"],
@@ -67,15 +68,11 @@ export default function CustomerLandingPage() {
     restaurantRefresh: 0,
     selectedCuisine: "",
   }));
-  const isDemoSession =
-    import.meta.env.DEV && sessionStorage.getItem(demoSessionKey) === "active";
+  const isDemoSession = isDemoCustomerSession();
 
   useEffect(() => {
     let mounted = true;
-    if (
-      import.meta.env.DEV &&
-      sessionStorage.getItem(demoSessionKey) === "active"
-    ) {
+    if (isDemoCustomerSession()) {
       setUser(demoCustomer);
       setLoading(false);
       return () => {
@@ -170,8 +167,7 @@ export default function CustomerLandingPage() {
         .sort(
           (left, right) =>
             Number(right.rating || 0) - Number(left.rating || 0) ||
-            Number(right.review_count || 0) -
-              Number(left.review_count || 0),
+            Number(right.review_count || 0) - Number(left.review_count || 0),
         )
         .slice(0, customerLandingConfig.featuredRestaurants.limit),
     [matchingRestaurants],
@@ -185,8 +181,7 @@ export default function CustomerLandingPage() {
       [...matchingRestaurants]
         .sort(
           (left, right) =>
-            new Date(right.created_at || 0) -
-            new Date(left.created_at || 0),
+            new Date(right.created_at || 0) - new Date(left.created_at || 0),
         )
         .filter((restaurant) => !featuredRestaurantIds.has(restaurant.id))
         .slice(0, customerLandingConfig.recentRestaurants.limit),
@@ -196,15 +191,12 @@ export default function CustomerLandingPage() {
   function selectCuisine(cuisine) {
     setSelectedCuisine((current) => (current === cuisine ? "" : cuisine));
     window.requestAnimationFrame(() => {
-      document
-        .getElementById("restaurants-near-you")
-        ?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
-            ? "instant"
-            : "smooth",
-          block: "start",
-        });
+      document.getElementById("restaurants-near-you")?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+        block: "start",
+      });
     });
   }
 
@@ -227,25 +219,27 @@ export default function CustomerLandingPage() {
           config={{ ...customerLandingConfig.cuisines, items: cuisineItems }}
         />
         <section className="landing-highlights" aria-label="DineBook benefits">
-          {customerLandingConfig.highlights.map(({ title, description }, index) => {
-            const Icon = [MapPin, Clock3, Utensils][index % 3];
-            return (
-              <RevealOnScroll
-                as="article"
-                className="landing-highlight"
-                key={title}
-                delay={index * 80}
-              >
-                <span className="landing-highlight-icon">
-                  <Icon size={18} aria-hidden="true" />
-                </span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </div>
-              </RevealOnScroll>
-            );
-          })}
+          {customerLandingConfig.highlights.map(
+            ({ title, description }, index) => {
+              const Icon = [MapPin, Clock3, Utensils][index % 3];
+              return (
+                <RevealOnScroll
+                  as="article"
+                  className="landing-highlight"
+                  key={title}
+                  delay={index * 80}
+                >
+                  <span className="landing-highlight-icon">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </div>
+                </RevealOnScroll>
+              );
+            },
+          )}
         </section>
         <RestaurantSection
           id="restaurants-near-you"

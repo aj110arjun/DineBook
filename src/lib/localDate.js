@@ -1,5 +1,18 @@
 const calendarDatePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
-const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const months = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
 let customerPreferences = null;
 
 function calendarParts(value) {
@@ -10,7 +23,13 @@ function calendarParts(value) {
   // still a calendar date, not local midnight in the selected activity timezone.
   const legacy = /^(\d{1,2}) ([a-z]+) (\d{4})$/i.exec(value);
   const month = legacy ? months.indexOf(legacy[2].toLowerCase()) : -1;
-  return month < 0 ? null : [legacy[3], String(month + 1).padStart(2, "0"), legacy[1].padStart(2, "0")];
+  return month < 0
+    ? null
+    : [
+        legacy[3],
+        String(month + 1).padStart(2, "0"),
+        legacy[1].padStart(2, "0"),
+      ];
 }
 
 export function setCustomerDateTimePreferences(preferences) {
@@ -23,14 +42,20 @@ export const getAccountDateTimePreferences = () => customerPreferences;
 export function parseTimestamp(value) {
   if (value == null || value === "") return new Date(NaN);
   // API datetimes are UTC. Older responses may omit the UTC suffix.
-  const normalized = typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(value)
-    ? `${value}Z` : value;
+  const normalized =
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T/.test(value) &&
+    !/(Z|[+-]\d{2}:?\d{2})$/i.test(value)
+      ? `${value}Z`
+      : value;
   return new Date(normalized);
 }
 
 function dateLabel(year, month, day, format) {
   if (format === "YYYY-MM-DD") return `${year}-${month}-${day}`;
-  return (format === "MM/DD/YYYY" ? [month, day, year] : [day, month, year]).join("/");
+  return (
+    format === "MM/DD/YYYY" ? [month, day, year] : [day, month, year]
+  ).join("/");
 }
 
 export function formatLocalDate(value, preferences = customerPreferences) {
@@ -40,15 +65,31 @@ export function formatLocalDate(value, preferences = customerPreferences) {
     const [year, month, day] = calendarDate;
     const iso = `${year}-${month}-${day}`;
     const probe = new Date(`${iso}T12:00:00Z`);
-    if (Number.isNaN(probe.getTime()) || probe.toISOString().slice(0, 10) !== iso) return "—";
+    if (
+      Number.isNaN(probe.getTime()) ||
+      probe.toISOString().slice(0, 10) !== iso
+    )
+      return "—";
     return dateLabel(year, month, day, preferences?.date_format);
   }
   const date = parseTimestamp(value);
   if (Number.isNaN(date.getTime())) return "—";
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit", month: "2-digit", year: "numeric", ...(preferences?.timezone ? { timeZone: preferences.timezone } : {}),
-  }).formatToParts(date).map(({ type, value: part }) => [type, part]));
-  return dateLabel(parts.year, parts.month, parts.day, preferences?.date_format);
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      ...(preferences?.timezone ? { timeZone: preferences.timezone } : {}),
+    })
+      .formatToParts(date)
+      .map(({ type, value: part }) => [type, part]),
+  );
+  return dateLabel(
+    parts.year,
+    parts.month,
+    parts.day,
+    preferences?.date_format,
+  );
 }
 
 export function formatCalendarDate(value, preferences = customerPreferences) {
@@ -60,11 +101,16 @@ export function formatCalendarDate(value, preferences = customerPreferences) {
   return formatLocalDate(value, preferences);
 }
 
-export function formatLocalTime(value, timeOptions = {}, preferences = customerPreferences) {
+export function formatLocalTime(
+  value,
+  timeOptions = {},
+  preferences = customerPreferences,
+) {
   const date = parseTimestamp(value);
   if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleTimeString(preferences ? "en-US" : undefined, {
-    timeStyle: "short", ...timeOptions,
+    timeStyle: "short",
+    ...timeOptions,
     ...(preferences ? { hour12: preferences.time_format !== "24h" } : {}),
     ...(preferences?.timezone ? { timeZone: preferences.timezone } : {}),
   });
@@ -79,24 +125,32 @@ export function formatWallTime(value, preferences = customerPreferences) {
   return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? "PM" : "AM"}`;
 }
 
-export function formatLocalDateTime(value, timeOptions = {}, preferences = customerPreferences) {
+export function formatLocalDateTime(
+  value,
+  timeOptions = {},
+  preferences = customerPreferences,
+) {
   const label = formatLocalDate(value, preferences);
   if (label === "—" || calendarParts(value)) return label;
   return `${label}, ${formatLocalTime(value, timeOptions, preferences)}`;
 }
 
-export function formatTimeAgo(value, { compact = false, now = Date.now() } = {}) {
+export function formatTimeAgo(
+  value,
+  { compact = false, now = Date.now() } = {},
+) {
   const date = parseTimestamp(value);
   if (Number.isNaN(date.getTime())) return "";
 
   const elapsedSeconds = Math.max(0, Math.floor((now - date.getTime()) / 1000));
   if (elapsedSeconds < 60) return "Just now";
 
-  const [amount, unit, shortUnit] = elapsedSeconds < 3600
-    ? [Math.floor(elapsedSeconds / 60), "minute", "m"]
-    : elapsedSeconds < 86400
-      ? [Math.floor(elapsedSeconds / 3600), "hour", "h"]
-      : [Math.floor(elapsedSeconds / 86400), "day", "d"];
+  const [amount, unit, shortUnit] =
+    elapsedSeconds < 3600
+      ? [Math.floor(elapsedSeconds / 60), "minute", "m"]
+      : elapsedSeconds < 86400
+        ? [Math.floor(elapsedSeconds / 3600), "hour", "h"]
+        : [Math.floor(elapsedSeconds / 86400), "day", "d"];
 
   if (compact) return `${amount}${shortUnit} ago`;
   if (unit === "minute") return `${amount} min ago`;

@@ -1,7 +1,6 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { API_BASE } from "../../lib/authApi.js";
+import { requestBlob } from "../../lib/authApi.js";
 
 export default function AdminDocumentPreviewModal({
   managerId,
@@ -20,20 +19,12 @@ export default function AdminDocumentPreviewModal({
       setLoading(true);
       setError("");
       try {
-        const response = await axios.request({
-          url: `${API_BASE}/api/admin/managers/requests/${managerId}/documents/${document.id}/preview`,
-          validateStatus: () => true,
-          withCredentials: true,
-          responseType: "blob",
-        });
-        if (response.status < 200 || response.status >= 300) {
-          const data = await response.data
-            .text()
-            .then(JSON.parse)
-            .catch(() => ({}));
-          throw new Error(data?.detail || "Unable to load this document.");
-        }
-        objectUrl = URL.createObjectURL(response.data);
+        const blob = await requestBlob(
+          `/api/admin/managers/requests/${encodeURIComponent(managerId)}/documents/${encodeURIComponent(document.id)}/preview`,
+          { fallbackMessage: "Unable to load this document." },
+        );
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
         if (active) setPreviewUrl(objectUrl);
       } catch (reason) {
         if (active) setError(reason.message || "Unable to load this document.");

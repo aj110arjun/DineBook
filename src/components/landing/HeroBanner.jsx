@@ -60,7 +60,7 @@ export default function HeroBanner({ config = customerLandingConfig.hero }) {
           <img
             src={photo(config.featureImage, 900)}
             alt=""
-            fetchpriority="high"
+            fetchPriority="high"
             decoding="async"
           />
           <span className="landing-hero-image-note">

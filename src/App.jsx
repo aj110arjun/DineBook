@@ -66,10 +66,13 @@ import ChefServiceHoursPage from "./features/chef/ChefServiceHoursPage.jsx";
 import ManagerPaymentsPage from "./features/manager/ManagerPaymentsPage.jsx";
 import ManagerReviewsPage from "./features/manager/ManagerReviewsPage.jsx";
 import AdminReviewModerationPage from "./features/admin/AdminReviewModerationPage.jsx";
-import {AdminRevenuePage, ChefRevenuePage, ManagerRevenuePage} from "./features/shared/RevenueWalletPage.jsx";
-import AdminProfilePage from "./features/admin/AdminProfilePage.jsx"
+import {
+  AdminRevenuePage,
+  ChefRevenuePage,
+  ManagerRevenuePage,
+} from "./features/shared/RevenueWalletPage.jsx";
+import AdminProfilePage from "./features/admin/AdminProfilePage.jsx";
 import AdminSettingsPage from "./features/admin/AdminSettingsPage.jsx";
-
 
 export default function App() {
   useAccountPreferences();
@@ -78,96 +81,103 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/customer" replace />} />
         <Route element={<CustomerShell />}>
-        <Route path="/customer" element={<CustomerLandingPage />} />
-        <Route path="/customer/settings" element={<ProtectedRoute><CustomerSettingsPage /></ProtectedRoute>} />
-        <Route
-          path="/customer/profile"
-          element={
-            <ProtectedRoute>
-              <CustomerProfilePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/saved-restaurants"
-          element={
-            <ProtectedRoute>
-              <CustomerSavedRestaurantsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/profile/reviews"
-          element={<Navigate to="/customer/profile" replace />}
-        />
-        <Route
-          path="/customer/profile/wallet"
-          element={
-            <ProtectedRoute>
-              <CustomerWalletPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/profile/transactions"
-          element={
-            <ProtectedRoute>
-              <CustomerTransactionsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/profile/transactions/:transactionType/:transactionId"
-          element={
-            <ProtectedRoute>
-              <CustomerTransactionDetailsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/profile/reservations"
-          element={
-            <ProtectedRoute>
-              <CustomerReservationsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/profile/reservations/:reservationId"
-          element={
-            <ProtectedRoute>
-              <CustomerReservationDetailsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/profile/orders"
-          element={
-            <ProtectedRoute>
-              <OrdersPage mode="customer" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/restaurants"
-          element={<CustomerRestaurantListingPage />}
-        />
-        <Route
-          path="/customer/restaurants/:restaurantId/booking"
-          element={
-            <ProtectedRoute>
-              <CustomerReservationPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/restaurants/:restaurantId/:section?"
-          element={
-            <ProtectedRoute>
-              <CustomerRestaurantDetailsPage />
-            </ProtectedRoute>
-          }
-        />
+          <Route path="/customer" element={<CustomerLandingPage />} />
+          <Route
+            path="/customer/settings"
+            element={
+              <ProtectedRoute>
+                <CustomerSettingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile"
+            element={
+              <ProtectedRoute>
+                <CustomerProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/saved-restaurants"
+            element={
+              <ProtectedRoute>
+                <CustomerSavedRestaurantsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile/reviews"
+            element={<Navigate to="/customer/profile" replace />}
+          />
+          <Route
+            path="/customer/profile/wallet"
+            element={
+              <ProtectedRoute>
+                <CustomerWalletPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile/transactions"
+            element={
+              <ProtectedRoute>
+                <CustomerTransactionsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile/transactions/:transactionType/:transactionId"
+            element={
+              <ProtectedRoute>
+                <CustomerTransactionDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile/reservations"
+            element={
+              <ProtectedRoute>
+                <CustomerReservationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile/reservations/:reservationId"
+            element={
+              <ProtectedRoute>
+                <CustomerReservationDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile/orders"
+            element={
+              <ProtectedRoute>
+                <OrdersPage mode="customer" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/restaurants"
+            element={<CustomerRestaurantListingPage />}
+          />
+          <Route
+            path="/customer/restaurants/:restaurantId/booking"
+            element={
+              <ProtectedRoute>
+                <CustomerReservationPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/restaurants/:restaurantId/:section?"
+            element={
+              <ProtectedRoute>
+                <CustomerRestaurantDetailsPage />
+              </ProtectedRoute>
+            }
+          />
         </Route>
         <Route
           path="/customer/login"
@@ -220,80 +230,44 @@ export default function App() {
           path="/admin"
           element={<Navigate to="/admin/dashboard" replace />}
         />
-        <Route element={<AdminProtectedRoute />}><Route element={<PortalShell Frame={AdminFrame} />}>
-        <Route
-          path="/admin/dashboard"
-          element={
-            <AdminDashboardPage />
-          }
-        />
-        <Route
-          path="/admin/restaurants"
-          element={
-            <AdminRestaurantsPage />
-          }
-        />
-        <Route
-          path="/admin/restaurants/:restaurantId"
-          element={
-            <AdminRestaurantDetailsPage />
-          }
-        />
-        <Route
-          path="/admin/orders"
-          element={
-            <Navigate to="/admin/dashboard" replace />
-          }
-        />
-        <Route
-          path="/admin/offers"
-          element={
-            <AdminOffersPage />
-          }
-        />
-        <Route
-          path="/admin/transactions/:restaurantId/:transactionId"
-          element={<AdminTransactionDetailsPage />}
-        />
-        <Route
-          path="/admin/transactions"
-          element={<AdminTransactionsPage />}
-        />
-        <Route
-          path="/admin/revenue"
-          element={
-            <AdminRevenuePage />
-          }
-        />
-        <Route
-          path="/admin/reviews"
-          element={
-            <AdminReviewModerationPage />
-          }
-        />
-        <Route
-          path="/admin/requests"
-          element={
-            <AdminRequestsPage />
-          }
-        />
-        <Route
-          path="/admin/requests/:requestId"
-          element={
-            <AdminManagerRequestDetailsPage />
-          }
-        />
-        <Route
-          path="/admin/profile"
-          element={
-            <AdminProfilePage />
-          }
-        />
-        <Route
-          path="/admin/settings"
-          element={<AdminSettingsPage />}
-        />
-        </Route></Route>
+        <Route element={<AdminProtectedRoute />}>
+          <Route element={<PortalShell Frame={AdminFrame} />}>
+            <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+            <Route
+              path="/admin/restaurants"
+              element={<AdminRestaurantsPage />}
+            />
+            <Route
+              path="/admin/restaurants/:restaurantId"
+              element={<AdminRestaurantDetailsPage />}
+            />
+            <Route
+              path="/admin/orders"
+              element={<Navigate to="/admin/dashboard" replace />}
+            />
+            <Route path="/admin/offers" element={<AdminOffersPage />} />
+            <Route
+              path="/admin/transactions/:restaurantId/:transactionId"
+              element={<AdminTransactionDetailsPage />}
+            />
+            <Route
+              path="/admin/transactions"
+              element={<AdminTransactionsPage />}
+            />
+            <Route path="/admin/revenue" element={<AdminRevenuePage />} />
+            <Route
+              path="/admin/reviews"
+              element={<AdminReviewModerationPage />}
+            />
+            <Route path="/admin/requests" element={<AdminRequestsPage />} />
+            <Route
+              path="/admin/requests/:requestId"
+              element={<AdminManagerRequestDetailsPage />}
+            />
+            <Route path="/admin/profile" element={<AdminProfilePage />} />
+            <Route path="/admin/settings" element={<AdminSettingsPage />} />
+          </Route>
+        </Route>
         <Route path="/manager/register" element={<ManagerRegisterPage />} />
         <Route
           path="/manager/login"
@@ -308,44 +282,51 @@ export default function App() {
           element={<Navigate to="/manager/dashboard" replace />}
         />
         <Route path="/manager/pending" element={<ManagerPendingPage />} />
-        <Route element={<ManagerProtectedRoute />}><Route element={<PortalShell Frame={ManagerFrame} />}>
-          <Route path="/manager/dashboard" element={<ManagerDashboardPage />} />
-          <Route path="/manager/settings" element={<ManagerSettingsPage />} />
-          <Route path="/manager/profile" element={<ManagerProfilePage />} />
-          <Route
-            path="/manager/restaurant-location"
-            element={<ManagerRestaurantLocationPage />}
-          />
-          <Route path="/manager/staff" element={<ManagerStaffPage />} />
-          <Route path="/manager/menu" element={<ManagerMenuPage />} />
-          <Route path="/manager/menu/:foodId" element={<ManagerMenuPage />} />
-          <Route path="/manager/tables" element={<ManagerFloorsPage />} />
-          <Route
-            path="/manager/reservations"
-            element={<ManagerReservationsPage />}
-          />
-          <Route
-            path="/manager/operating-hours"
-            element={<ManagerOperatingHoursPage />}
-          />
-          <Route
-            path="/manager/orders"
-            element={<Navigate to="/manager/reservations" replace />}
-          />
-          <Route path="/manager/spot-order" element={<ManagerSpotOrderPage />} />
-          <Route path="/manager/payments" element={<ManagerPaymentsPage />} />
-          <Route path="/manager/revenue" element={<ManagerRevenuePage />} />
-          <Route path="/manager/offers" element={<ManagerOffersPage />} />
-          <Route path="/manager/reviews" element={<ManagerReviewsPage />} />
-          <Route
-            path="/manager/payments/:transactionId"
-            element={<ManagerPaymentsPage />}
-          />
-          <Route
-            path="/manager/orders/:orderId"
-            element={<ManagerOrderDetailsPage />}
-          />
-        </Route>
+        <Route element={<ManagerProtectedRoute />}>
+          <Route element={<PortalShell Frame={ManagerFrame} />}>
+            <Route
+              path="/manager/dashboard"
+              element={<ManagerDashboardPage />}
+            />
+            <Route path="/manager/settings" element={<ManagerSettingsPage />} />
+            <Route path="/manager/profile" element={<ManagerProfilePage />} />
+            <Route
+              path="/manager/restaurant-location"
+              element={<ManagerRestaurantLocationPage />}
+            />
+            <Route path="/manager/staff" element={<ManagerStaffPage />} />
+            <Route path="/manager/menu" element={<ManagerMenuPage />} />
+            <Route path="/manager/menu/:foodId" element={<ManagerMenuPage />} />
+            <Route path="/manager/tables" element={<ManagerFloorsPage />} />
+            <Route
+              path="/manager/reservations"
+              element={<ManagerReservationsPage />}
+            />
+            <Route
+              path="/manager/operating-hours"
+              element={<ManagerOperatingHoursPage />}
+            />
+            <Route
+              path="/manager/orders"
+              element={<Navigate to="/manager/reservations" replace />}
+            />
+            <Route
+              path="/manager/spot-order"
+              element={<ManagerSpotOrderPage />}
+            />
+            <Route path="/manager/payments" element={<ManagerPaymentsPage />} />
+            <Route path="/manager/revenue" element={<ManagerRevenuePage />} />
+            <Route path="/manager/offers" element={<ManagerOffersPage />} />
+            <Route path="/manager/reviews" element={<ManagerReviewsPage />} />
+            <Route
+              path="/manager/payments/:transactionId"
+              element={<ManagerPaymentsPage />}
+            />
+            <Route
+              path="/manager/orders/:orderId"
+              element={<ManagerOrderDetailsPage />}
+            />
+          </Route>
         </Route>
         <Route
           path="/manager/floors"
@@ -363,15 +344,19 @@ export default function App() {
             </ChefGuestOnlyRoute>
           }
         />
-        <Route element={<ChefProtectedRoute />}><Route element={<PortalShell Frame={ChefFrame} />}>
-          <Route path="/chef/dashboard" element={<ChefDashboardPage />} />
-          <Route path="/chef/settings" element={<ChefSettingsPage />} />
-          <Route path="/chef/profile" element={<ChefProfilePage />} />
-          <Route path="/chef/orders" element={<OrdersPage mode="chef" />} />
-          <Route path="/chef/menu" element={<ChefMenuPage />} />
-          <Route path="/chef/menu/:foodId" element={<ChefMenuPage />} />
-          <Route path="/chef/revenue" element={<ChefRevenuePage />} />
-          <Route path="/chef/service-hours" element={<ChefServiceHoursPage />} />
+        <Route element={<ChefProtectedRoute />}>
+          <Route element={<PortalShell Frame={ChefFrame} />}>
+            <Route path="/chef/dashboard" element={<ChefDashboardPage />} />
+            <Route path="/chef/settings" element={<ChefSettingsPage />} />
+            <Route path="/chef/profile" element={<ChefProfilePage />} />
+            <Route path="/chef/orders" element={<OrdersPage mode="chef" />} />
+            <Route path="/chef/menu" element={<ChefMenuPage />} />
+            <Route path="/chef/menu/:foodId" element={<ChefMenuPage />} />
+            <Route path="/chef/revenue" element={<ChefRevenuePage />} />
+            <Route
+              path="/chef/service-hours"
+              element={<ChefServiceHoursPage />}
+            />
           </Route>
           <Route
             path="/chef/change-password"

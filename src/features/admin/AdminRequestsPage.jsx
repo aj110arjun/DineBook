@@ -71,7 +71,6 @@ export default function AdminRequestsPage() {
       query: setQuery,
       sort: setSort,
       page: setPage,
-      pageSize: setPageSize,
     },
   ] = usePageState("AdminRequestsPage", () => ({
     loading: true,

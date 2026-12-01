@@ -1,8 +1,16 @@
 import PageTransition from "../../components/ui/PageTransition.jsx";
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
-import { formatCalendarDate, formatLocalDate, formatLocalDateTime, formatLocalTime, shiftLocalMonth } from "../../lib/localDate.js";
+import {
+  formatCalendarDate,
+  formatLocalDate,
+  formatLocalDateTime,
+  formatLocalTime,
+  shiftLocalMonth,
+} from "../../lib/localDate.js";
 import { useEffect, useMemo, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -12,7 +20,6 @@ import {
   Clock3,
   MapPin,
   Package,
-  Plus,
   RefreshCw,
   Search,
   Users,
@@ -20,7 +27,9 @@ import {
 import AdminLayout from "../../components/admin/AdminLayout.jsx";
 import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import ChefLayout from "../../components/chef/ChefLayout.jsx";
-import ChefOrdersWorkspace, { CHEF_ORDER_ACTIONS } from "../../components/chef/ChefOrdersWorkspace.jsx";
+import ChefOrdersWorkspace, {
+  CHEF_ORDER_ACTIONS,
+} from "../../components/chef/ChefOrdersWorkspace.jsx";
 import CustomerHeader from "../../components/landing/CustomerHeader.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import { useRealtimeEvents } from "../../lib/useRealtimeEvents.js";
@@ -56,8 +65,6 @@ const statusLabel = (status) =>
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 const dateKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-const orderDateKey = (order) =>
-  order.reservation?.reservation_date || dateKey(new Date(order.created_at));
 
 export default function OrdersPage({ mode = "customer" }) {
   const location = useLocation();
@@ -65,20 +72,50 @@ export default function OrdersPage({ mode = "customer" }) {
   const initialParams = new URLSearchParams(location.search);
   const [
     {
-      orders, total, totalGuests, calendarOrderCounts, calendarStatuses, loading,
-      error, busy, notice, pendingAction, actionReason, search, headerUser,
-      managerStatusFilter, statusFilter, dateFrom, dateTo, sort, page, pageSize,
-      selectedOrderDate, orderMonthTime,
+      orders,
+      total,
+      totalGuests,
+      calendarOrderCounts,
+      calendarStatuses,
+      loading,
+      error,
+      busy,
+      notice,
+      pendingAction,
+      actionReason,
+      search,
+      headerUser,
+      managerStatusFilter,
+      statusFilter,
+      dateFrom,
+      dateTo,
+      sort,
+      page,
+      pageSize,
+      selectedOrderDate,
+      orderMonthTime,
     },
     {
-      orders: setOrders, total: setTotal, totalGuests: setTotalGuests,
+      orders: setOrders,
+      total: setTotal,
+      totalGuests: setTotalGuests,
       calendarOrderCounts: setCalendarOrderCounts,
-      calendarStatuses: setCalendarStatuses, loading: setLoading, error: setError,
-      busy: setBusy, notice: setNotice, pendingAction: setPendingAction,
-      actionReason: setActionReason, search: setSearch, headerUser: setHeaderUser,
-      managerStatusFilter: setManagerStatusFilter, statusFilter: setStatusFilter,
-      dateFrom: setDateFrom, dateTo: setDateTo, sort: setSort, page: setPage,
-      pageSize: setPageSize, selectedOrderDate: setSelectedOrderDate,
+      calendarStatuses: setCalendarStatuses,
+      loading: setLoading,
+      error: setError,
+      busy: setBusy,
+      notice: setNotice,
+      pendingAction: setPendingAction,
+      actionReason: setActionReason,
+      search: setSearch,
+      headerUser: setHeaderUser,
+      managerStatusFilter: setManagerStatusFilter,
+      statusFilter: setStatusFilter,
+      dateFrom: setDateFrom,
+      dateTo: setDateTo,
+      sort: setSort,
+      page: setPage,
+      selectedOrderDate: setSelectedOrderDate,
       orderMonthTime: setOrderMonthTime,
     },
   ] = usePageState("OrdersPage", () => ({
@@ -134,7 +171,11 @@ export default function OrdersPage({ mode = "customer" }) {
   }[mode];
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const visibleOrders = orders;
-  const { initialLoading, refreshing } = useLoadingPhase(loading, orders.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    orders.length,
+    error,
+  );
 
   useEffect(() => {
     if (previousPageFilterKey.current !== pageFilterKey) {
@@ -196,10 +237,17 @@ export default function OrdersPage({ mode = "customer" }) {
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ page, page_size: pageSize, search, status: mode === "manager" ? managerStatusFilter : statusFilter, sort });
+      const params = new URLSearchParams({
+        page,
+        page_size: pageSize,
+        search,
+        status: mode === "manager" ? managerStatusFilter : statusFilter,
+        sort,
+      });
       if (dateFrom) params.set("date_from", dateFrom);
       if (dateTo) params.set("date_to", dateTo);
-      if (mode === "manager" || mode === "chef") params.set("selected_date", selectedOrderDate);
+      if (mode === "manager" || mode === "chef")
+        params.set("selected_date", selectedOrderDate);
       params.set("calendar_from", dateKey(calendarDays[0]));
       params.set("calendar_to", dateKey(calendarDays[calendarDays.length - 1]));
       const orderData = await requestJson(`${endpoint}?${params}`);
@@ -226,7 +274,9 @@ export default function OrdersPage({ mode = "customer" }) {
   });
   useEffect(() => {
     load();
-    return () => { loadSequence.current += 1; };
+    return () => {
+      loadSequence.current += 1;
+    };
   }, [endpoint, page, pageFilterKey, orderMonth]);
   useEffect(() => {
     if (mode === "customer")
@@ -235,7 +285,12 @@ export default function OrdersPage({ mode = "customer" }) {
         .catch(() => setHeaderUser(null));
   }, [mode]);
 
-  async function updateOrder(orderId, status, reason = "", deskRefundConfirmed = false) {
+  async function updateOrder(
+    orderId,
+    status,
+    reason = "",
+    deskRefundConfirmed = false,
+  ) {
     setBusy(orderId);
     setNotice("");
     try {
@@ -336,38 +391,52 @@ export default function OrdersPage({ mode = "customer" }) {
     function moveMonth(direction) {
       const next = shiftLocalMonth(orderMonthTime, direction);
       setOrderMonthTime(next);
-      selectDate(dateKey(next === shiftLocalMonth(Date.now()) ? new Date() : new Date(next)));
+      selectDate(
+        dateKey(
+          next === shiftLocalMonth(Date.now()) ? new Date() : new Date(next),
+        ),
+      );
     }
-    return <ChefLayout title="Kitchen Orders">
-      <ChefOrdersWorkspace
-        orders={orders}
-        total={total}
-        calendarOrderCounts={calendarOrderCounts}
-        month={orderMonth}
-        selectedDate={selectedOrderDate}
-        loading={loading}
-        initialLoading={initialLoading}
-        refreshing={refreshing}
-        error={error}
-        notice={notice}
-        busy={busy}
-        realtimeStatus={realtimeStatus}
-        filters={{ search, status: statusFilter, sort }}
-        pagination={{ page, pageSize, onPageChange: setPage }}
-        onSearch={setSearch}
-        onStatus={setStatusFilter}
-        onSort={setSort}
-        onResetFilters={() => { setSearch(""); setStatusFilter("ALL"); setSort("oldest"); }}
-        onSelectDate={selectDate}
-        onMonthChange={moveMonth}
-        onToday={() => { setOrderMonthTime(shiftLocalMonth(Date.now())); selectDate(dateKey(new Date())); }}
-        onRefresh={load}
-        onUpdate={(orderId, status) => {
-          const order = orders.find((item) => item.id === orderId);
-          if (order && CHEF_ORDER_ACTIONS[order.status]?.includes(status)) updateOrder(orderId, status);
-        }}
-      />
-    </ChefLayout>;
+    return (
+      <ChefLayout title="Kitchen Orders">
+        <ChefOrdersWorkspace
+          orders={orders}
+          total={total}
+          calendarOrderCounts={calendarOrderCounts}
+          month={orderMonth}
+          selectedDate={selectedOrderDate}
+          loading={loading}
+          initialLoading={initialLoading}
+          refreshing={refreshing}
+          error={error}
+          notice={notice}
+          busy={busy}
+          realtimeStatus={realtimeStatus}
+          filters={{ search, status: statusFilter, sort }}
+          pagination={{ page, pageSize, onPageChange: setPage }}
+          onSearch={setSearch}
+          onStatus={setStatusFilter}
+          onSort={setSort}
+          onResetFilters={() => {
+            setSearch("");
+            setStatusFilter("ALL");
+            setSort("oldest");
+          }}
+          onSelectDate={selectDate}
+          onMonthChange={moveMonth}
+          onToday={() => {
+            setOrderMonthTime(shiftLocalMonth(Date.now()));
+            selectDate(dateKey(new Date()));
+          }}
+          onRefresh={load}
+          onUpdate={(orderId, status) => {
+            const order = orders.find((item) => item.id === orderId);
+            if (order && CHEF_ORDER_ACTIONS[order.status]?.includes(status))
+              updateOrder(orderId, status);
+          }}
+        />
+      </ChefLayout>
+    );
   }
 
   const ordersContent = (
@@ -391,9 +460,7 @@ export default function OrdersPage({ mode = "customer" }) {
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
             >
-              {mode === "chef" && (
-                <option value="ACTIVE">Active orders</option>
-              )}
+              {mode === "chef" && <option value="ACTIVE">Active orders</option>}
               <option value="ALL">All statuses</option>
               {(mode === "chef"
                 ? orderStatuses
@@ -456,7 +523,7 @@ export default function OrdersPage({ mode = "customer" }) {
         </div>
       )}
       {refreshing && <RefreshIndicator active />}
-        {initialLoading ? (
+      {initialLoading ? (
         <LoadingState variant="list" label="Loading orders…" />
       ) : error ? (
         <p className="orders-error" role="alert">
@@ -506,7 +573,11 @@ export default function OrdersPage({ mode = "customer" }) {
                         ? order.restaurant_name
                         : `Order from ${order.customer_name || "Guest"}`}
                     </h2>
-                    <small>{formatLocalDateTime(order.created_at, { timeStyle: "medium" })}</small>
+                    <small>
+                      {formatLocalDateTime(order.created_at, {
+                        timeStyle: "medium",
+                      })}
+                    </small>
                   </div>
                   <strong
                     className={`food-order-status status-${order.status.toLowerCase()}`}
@@ -528,7 +599,8 @@ export default function OrdersPage({ mode = "customer" }) {
                       <MapPin size={15} />
                       {order.service_type === "TAKEAWAY"
                         ? "Pack for collection"
-                        : (order.tables || order.reservation?.tables || []).length
+                        : (order.tables || order.reservation?.tables || [])
+                              .length
                           ? `Table ${(order.tables || order.reservation?.tables || []).map((table) => table.table_number).join(", ")}`
                           : "No table assigned"}
                     </span>
@@ -607,7 +679,7 @@ export default function OrdersPage({ mode = "customer" }) {
                   </div>
                 )}
                 {mode === "customer" &&
-                  (order.can_customer_cancel ?? (order.status === "PLACED")) && (
+                  (order.can_customer_cancel ?? order.status === "PLACED") && (
                     <button
                       className="food-order-cancel"
                       type="button"
@@ -644,8 +716,8 @@ export default function OrdersPage({ mode = "customer" }) {
                             : mode === "chef" && status === "READY"
                               ? "Mark ready"
                               : status === "SERVED"
-                          ? "Mark as served"
-                          : statusLabel(status)}
+                                ? "Mark as served"
+                                : statusLabel(status)}
                       </button>
                     ))}
                     {mode === "chef" && order.status === "PLACED" && (
@@ -960,10 +1032,7 @@ export default function OrdersPage({ mode = "customer" }) {
                 </h2>
                 <div>
                   <strong>{total} Orders</strong>
-                  <strong>
-                    {totalGuests}{" "}
-                    Guests
-                  </strong>
+                  <strong>{totalGuests} Guests</strong>
                 </div>
               </header>
               {ordersContent}
@@ -1068,7 +1137,9 @@ function ManagerOrderCard({ order, busy, onMarkPaid, onUpdate, onOpen }) {
             ) : (
               <>
                 <Users size={14} />
-                {order.service_type === "TAKEAWAY" ? "Takeaway order" : "Walk-in order"}
+                {order.service_type === "TAKEAWAY"
+                  ? "Takeaway order"
+                  : "Walk-in order"}
               </>
             )}
             <b className="manager-order-summary-total">{`₹${Number(order.total).toFixed(2)}`}</b>

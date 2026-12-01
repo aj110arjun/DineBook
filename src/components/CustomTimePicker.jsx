@@ -24,8 +24,11 @@ export default function CustomTimePicker({
   const rootRef = useRef(null);
   const parts = partsFromTime(value);
   const preferences = useAccountPreferences();
-  const use24h = preferences?.active && preferences.general.time_format === "24h";
-  const selectedHour = use24h ? Number((value || "20:00").split(":")[0]) : parts.hour;
+  const use24h =
+    preferences?.active && preferences.general.time_format === "24h";
+  const selectedHour = use24h
+    ? Number((value || "20:00").split(":")[0])
+    : parts.hour;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -55,7 +58,9 @@ export default function CustomTimePicker({
   const choices = [
     {
       name: "Hour",
-      values: Array.from({ length: use24h ? 24 : 12 }, (_, index) => use24h ? index : index + 1),
+      values: Array.from({ length: use24h ? 24 : 12 }, (_, index) =>
+        use24h ? index : index + 1,
+      ),
       selected: selectedHour,
       format: pad,
     },
@@ -88,12 +93,22 @@ export default function CustomTimePicker({
         onClick={() => setOpen((current) => !current)}
       >
         <span>
-          {preferences?.active ? formatWallTime(value || "20:00") : <>{pad(parts.hour)}:{pad(parts.minute)} <b>{parts.period}</b></>}
+          {preferences?.active ? (
+            formatWallTime(value || "20:00")
+          ) : (
+            <>
+              {pad(parts.hour)}:{pad(parts.minute)} <b>{parts.period}</b>
+            </>
+          )}
         </span>
         <Clock3 size={17} aria-hidden="true" />
       </button>
       {open && (
-        <div className={`custom-time-popover${use24h ? " is-24h" : ""}`} role="dialog" aria-label={label}>
+        <div
+          className={`custom-time-popover${use24h ? " is-24h" : ""}`}
+          role="dialog"
+          aria-label={label}
+        >
           {choices.map(({ name, values, selected, format }) => (
             <div className="custom-time-column" key={name} aria-label={name}>
               <span className="custom-time-column-label">{name}</span>
@@ -110,7 +125,11 @@ export default function CustomTimePicker({
                     className={selected === choice ? "selected" : ""}
                     key={choice}
                     onClick={() => {
-                      update({ ...parts, hour: selectedHour, [name.toLowerCase()]: choice });
+                      update({
+                        ...parts,
+                        hour: selectedHour,
+                        [name.toLowerCase()]: choice,
+                      });
                     }}
                   >
                     {format(choice)}

@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { confirmAction, getPendingConfirm, settleConfirm, subscribeToConfirm } from "./confirmDialog.js";
+import {
+  confirmAction,
+  getPendingConfirm,
+  settleConfirm,
+  subscribeToConfirm,
+} from "./confirmDialog.js";
 
 test("confirmations wait for a user choice and process requests in order", async () => {
   let notifications = 0;

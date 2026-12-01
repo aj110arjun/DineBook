@@ -13,8 +13,13 @@ export default function ManagerChefWalletTransfers() {
   const [
     { data, wallet, chefId, amount, idempotencyKey, error, notice, saving },
     {
-      data: setData, wallet: setWallet, chefId: setChefId, amount: setAmount,
-      idempotencyKey: setIdempotencyKey, error: setError, notice: setNotice,
+      data: setData,
+      wallet: setWallet,
+      chefId: setChefId,
+      amount: setAmount,
+      idempotencyKey: setIdempotencyKey,
+      error: setError,
+      notice: setNotice,
       saving: setSaving,
     },
   ] = usePageState("ManagerChefWalletTransfers", () => ({
@@ -94,7 +99,7 @@ export default function ManagerChefWalletTransfers() {
             <ArrowRightLeft size={18} /> Chef wallet transfers
           </h3>
           <p>
-            Send an exact amount from the restaurant wallet to a chef's wallet.
+            Send an exact amount from the restaurant wallet to a chef’s wallet.
           </p>
         </div>
         <strong className="revenue-wallet-balance">

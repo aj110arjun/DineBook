@@ -1,20 +1,22 @@
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout.jsx";
 import { PasswordField } from "../../components/auth/FormField.jsx";
 import Notice from "../../components/auth/Notice.jsx";
-import { API_BASE, requestJson } from "../../lib/authApi.js";
+import { isAbortError, requestJson } from "../../lib/authApi.js";
 
 export default function CustomerChangePasswordPage() {
   const navigate = useNavigate();
   const [
     { checking, error, success, busy },
     {
-      checking: setChecking, error: setError, success: setSuccess, busy: setBusy,
+      checking: setChecking,
+      error: setError,
+      success: setSuccess,
+      busy: setBusy,
     },
   ] = usePageState("CustomerChangePasswordPage", () => ({
     checking: true,
@@ -26,24 +28,16 @@ export default function CustomerChangePasswordPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    axios
-      .request({
-        url: `${API_BASE}/api/customer/me`,
-        validateStatus: () => true,
-        withCredentials: true,
-        signal: controller.signal,
-      })
-      .then((response) => {
-        if (response.status < 200 || response.status >= 300) {
-          navigate("/customer/login", { replace: true });
-        } else if (!response.data?.can_change_password) {
+    requestJson("/api/customer/me", { signal: controller.signal })
+      .then((account) => {
+        if (!account?.can_change_password) {
           navigate("/customer/settings", { replace: true });
         } else {
           setChecking(false);
         }
       })
       .catch((reason) => {
-        if (!axios.isCancel(reason))
+        if (!isAbortError(reason))
           navigate("/customer/login", { replace: true });
       });
     return () => controller.abort();

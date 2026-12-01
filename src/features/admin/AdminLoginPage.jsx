@@ -20,7 +20,6 @@ export default function AdminLoginPage({ sessionError, retrySessionCheck }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-
     setError("");
     setSuccess("");
     setBusy(true);
@@ -60,7 +59,11 @@ export default function AdminLoginPage({ sessionError, retrySessionCheck }) {
       {sessionError && (
         <div className="mb-5" role="alert">
           <Notice message={sessionError} />
-          <button className="mt-2 text-sm font-semibold text-wine underline" type="button" onClick={retrySessionCheck}>
+          <button
+            className="mt-2 text-sm font-semibold text-wine underline"
+            type="button"
+            onClick={retrySessionCheck}
+          >
             Retry session check
           </button>
         </div>

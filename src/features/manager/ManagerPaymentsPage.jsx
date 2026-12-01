@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDateTime } from "../../lib/localDate.js";
 import { useEffect, useRef } from "react";
@@ -46,7 +48,13 @@ function StatusBadge({ status }) {
   );
 }
 
-function PaymentDetailsModal({ transaction, loading, error, onClose, dialogRef }) {
+function PaymentDetailsModal({
+  transaction,
+  loading,
+  error,
+  onClose,
+  dialogRef,
+}) {
   const relatedId = transaction?.order_id || transaction?.reservation_id;
   const relatedLabel =
     transaction?.type === "ORDER_PAYMENT" ? "Order ID" : "Reservation ID";
@@ -95,7 +103,10 @@ function PaymentDetailsModal({ transaction, loading, error, onClose, dialogRef }
                 )}
               </p>
             </header>
-            <section className="manager-payment-modal-amount" aria-label="Payment amount">
+            <section
+              className="manager-payment-modal-amount"
+              aria-label="Payment amount"
+            >
               <span>Amount paid</span>
               <strong>{money(transaction.amount)}</strong>
               <StatusBadge status={transaction.status} />
@@ -134,7 +145,11 @@ function PaymentDetailsModal({ transaction, loading, error, onClose, dialogRef }
               </dl>
             </section>
             <footer className="manager-payment-modal-actions">
-              <button type="button" className="manager-payment-modal-back" onClick={onClose}>
+              <button
+                type="button"
+                className="manager-payment-modal-back"
+                onClick={onClose}
+              >
                 <ArrowLeft size={16} aria-hidden="true" /> Back to transactions
               </button>
               <TransactionInvoiceButton
@@ -144,7 +159,8 @@ function PaymentDetailsModal({ transaction, loading, error, onClose, dialogRef }
                   transactionId: transaction.transaction_id,
                   relatedId,
                   relatedLabel,
-                  relatedPrefix: transaction.type === "ORDER_PAYMENT" ? "ORD" : "RES",
+                  relatedPrefix:
+                    transaction.type === "ORDER_PAYMENT" ? "ORD" : "RES",
                   typeLabel: humanize(transaction.type),
                   description: transaction.description,
                   lineItems: transaction.items?.map((item) => ({
@@ -160,7 +176,10 @@ function PaymentDetailsModal({ transaction, loading, error, onClose, dialogRef }
                   currency: "INR",
                   status: humanize(transaction.status),
                   paymentMethod: humanize(transaction.payment_method),
-                  provider: transaction.payment_method === "RAZORPAY" ? "Razorpay" : undefined,
+                  provider:
+                    transaction.payment_method === "RAZORPAY"
+                      ? "Razorpay"
+                      : undefined,
                   refundStatus: humanize(transaction.refund_status),
                   providerReference: transaction.razorpay_payment_id,
                   providerOrderReference: transaction.razorpay_order_id,
@@ -192,17 +211,40 @@ export default function ManagerPaymentsPage() {
   const dialogRef = useRef(null);
   const [
     {
-      transactions, transaction, total, page, query, status, transactionType,
-      paymentMethod, refundStatus, dateFrom, dateTo, sort, listLoading,
-      detailLoading, listError, detailError,
+      transactions,
+      transaction,
+      total,
+      page,
+      query,
+      status,
+      transactionType,
+      paymentMethod,
+      refundStatus,
+      dateFrom,
+      dateTo,
+      sort,
+      listLoading,
+      detailLoading,
+      listError,
+      detailError,
     },
     {
-      transactions: setTransactions, transaction: setTransaction, total: setTotal,
-      page: setPage, query: setQuery, status: setStatus,
-      transactionType: setTransactionType, paymentMethod: setPaymentMethod,
-      refundStatus: setRefundStatus, dateFrom: setDateFrom, dateTo: setDateTo,
-      sort: setSort, listLoading: setListLoading, detailLoading: setDetailLoading,
-      listError: setListError, detailError: setDetailError,
+      transactions: setTransactions,
+      transaction: setTransaction,
+      total: setTotal,
+      page: setPage,
+      query: setQuery,
+      status: setStatus,
+      transactionType: setTransactionType,
+      paymentMethod: setPaymentMethod,
+      refundStatus: setRefundStatus,
+      dateFrom: setDateFrom,
+      dateTo: setDateTo,
+      sort: setSort,
+      listLoading: setListLoading,
+      detailLoading: setDetailLoading,
+      listError: setListError,
+      detailError: setDetailError,
     },
   ] = usePageState("ManagerPaymentsPage", () => ({
     transactions: [],
@@ -304,11 +346,7 @@ export default function ManagerPaymentsPage() {
   }, [navigate, transactionId]);
 
   return (
-    <ManagerLayout
-      title="Payments & Transactions"
-      hideHeader
-      hideBreadcrumb
-    >
+    <ManagerLayout title="Payments & Transactions" hideHeader hideBreadcrumb>
       <div
         className="manager-dashboard-content manager-payments-page"
         aria-hidden={Boolean(transactionId)}
@@ -449,7 +487,11 @@ export default function ManagerPaymentsPage() {
         )}
         {refreshing && !transactionId && <RefreshIndicator active />}
         {initialLoading ? (
-          <LoadingState variant="table" columns={9} label="Loading transactions…" />
+          <LoadingState
+            variant="table"
+            columns={9}
+            label="Loading transactions…"
+          />
         ) : transactions.length ? (
           <div className="manager-payments-table-wrap">
             <table className="manager-payments-table">

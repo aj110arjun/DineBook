@@ -50,7 +50,8 @@ export default function RestaurantBookingDock({
     const previous = root.style.getPropertyValue(property);
     const measure = () => {
       const height = `${Math.ceil(dock.getBoundingClientRect().height)}px`;
-      if (root.style.getPropertyValue(property) !== height) root.style.setProperty(property, height);
+      if (root.style.getPropertyValue(property) !== height)
+        root.style.setProperty(property, height);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -96,7 +97,11 @@ export default function RestaurantBookingDock({
         <span className="restaurant-booking-dock-icon" aria-hidden="true">
           <CalendarDays size={22} />
         </span>
-        <div className="restaurant-booking-dock-copy" role="status" aria-live="polite">
+        <div
+          className="restaurant-booking-dock-copy"
+          role="status"
+          aria-live="polite"
+        >
           <strong>
             {reservationBlocked
               ? "Reservations unavailable"
@@ -133,7 +138,10 @@ export default function RestaurantBookingDock({
         aria-describedby="restaurant-booking-description"
         onKeyDownCapture={(event) => {
           // Let Escape dismiss an open picker before dismissing the panel.
-          if (event.key === "Escape" && dialogRef.current.querySelector(".is-open")) {
+          if (
+            event.key === "Escape" &&
+            dialogRef.current.querySelector(".is-open")
+          ) {
             event.preventDefault();
           }
         }}
@@ -141,8 +149,12 @@ export default function RestaurantBookingDock({
         onClick={(event) => {
           if (event.target !== event.currentTarget) return;
           const bounds = event.currentTarget.getBoundingClientRect();
-          if (event.clientX < bounds.left || event.clientX > bounds.right ||
-              event.clientY < bounds.top || event.clientY > bounds.bottom) {
+          if (
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom
+          ) {
             onOpenChange(false);
           }
         }}
@@ -162,16 +174,21 @@ export default function RestaurantBookingDock({
           </button>
         </header>
         <p className="restaurant-booking-restaurant">{restaurant.name}</p>
-        <p id="restaurant-booking-description" className="restaurant-booking-description">
+        <p
+          id="restaurant-booking-description"
+          className="restaurant-booking-description"
+        >
           Choose your date, guests, and preferred time.
         </p>
-        <CustomForm onSubmit={(event) => {
-          event.preventDefault();
-          onOpenChange(false);
-          navigate(`/customer/restaurants/${restaurant.id}/booking`, {
-            state: { date, guests, time },
-          });
-        }}>
+        <CustomForm
+          onSubmit={(event) => {
+            event.preventDefault();
+            onOpenChange(false);
+            navigate(`/customer/restaurants/${restaurant.id}/booking`, {
+              state: { date, guests, time },
+            });
+          }}
+        >
           <label htmlFor="booking-date">Select date</label>
           <CustomDatePicker
             id="booking-date"
@@ -182,10 +199,23 @@ export default function RestaurantBookingDock({
             onChange={setDate}
           />
           <label htmlFor="booking-guests">Guests</label>
-          <CustomGuestPicker id="booking-guests" max={16} value={guests} onChange={setGuests} />
+          <CustomGuestPicker
+            id="booking-guests"
+            max={16}
+            value={guests}
+            onChange={setGuests}
+          />
           <label htmlFor="booking-time">Preferred time</label>
-          <CustomTimePicker id="booking-time" label="Preferred reservation time" value={time} onChange={setTime} />
-          <button className="restaurant-booking-dock-action restaurant-booking-continue" type="submit">
+          <CustomTimePicker
+            id="booking-time"
+            label="Preferred reservation time"
+            value={time}
+            onChange={setTime}
+          />
+          <button
+            className="restaurant-booking-dock-action restaurant-booking-continue"
+            type="submit"
+          >
             Check availability
           </button>
           <p className="restaurant-booking-description restaurant-booking-next">

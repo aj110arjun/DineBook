@@ -1,6 +1,9 @@
 import { useState } from "react";
 import "../assets/css/TableFloorPicker.css";
-import { displayTableLayout, hasTablePosition } from "../lib/tableFloorLayout.js";
+import {
+  displayTableLayout,
+  hasTablePosition,
+} from "../lib/tableFloorLayout.js";
 import { tableBookingFee } from "../lib/reservationPricing.js";
 
 const money = (amount) =>
@@ -28,13 +31,29 @@ export default function TableFloorPicker({
     : floors[0]?.[0];
 
   const floorTables = tables.filter((table) => table.floor_id === floorId);
-  const zones = Array.from(new Map(floorTables.map((table) => [table.zone_id || "general", table.zone_name || "General seating"])));
-  const zoneId = activeZone === "all" || zones.some(([id]) => id === activeZone) ? activeZone : "all";
-  const zoneTables = floorTables.filter((table) => zoneId === "all" || (table.zone_id || "general") === zoneId);
+  const zones = Array.from(
+    new Map(
+      floorTables.map((table) => [
+        table.zone_id || "general",
+        table.zone_name || "General seating",
+      ]),
+    ),
+  );
+  const zoneId =
+    activeZone === "all" || zones.some(([id]) => id === activeZone)
+      ? activeZone
+      : "all";
+  const zoneTables = floorTables.filter(
+    (table) => zoneId === "all" || (table.zone_id || "general") === zoneId,
+  );
 
   const displayTables = displayTableLayout(zoneTables);
-  const hasAutomaticLayout = floorTables.some((table) => table.layout_source === "automatic");
-  const hasUnpositionedTables = floorTables.some((table) => !hasTablePosition(table));
+  const hasAutomaticLayout = floorTables.some(
+    (table) => table.layout_source === "automatic",
+  );
+  const hasUnpositionedTables = floorTables.some(
+    (table) => !hasTablePosition(table),
+  );
 
   const selected = tables.filter((table) => selectedIds.includes(table.id));
   const seats = selected.reduce((sum, table) => sum + table.capacity, 0);
@@ -44,14 +63,8 @@ export default function TableFloorPicker({
       0,
     ) / 100;
 
-  const minRow = Math.min(
-    ...displayTables.map((table) => table.displayRow),
-    0,
-  );
-  const minCol = Math.min(
-    ...displayTables.map((table) => table.displayCol),
-    0,
-  );
+  const minRow = Math.min(...displayTables.map((table) => table.displayRow), 0);
+  const minCol = Math.min(...displayTables.map((table) => table.displayCol), 0);
   const columns = Math.max(
     1,
     ...displayTables.map((table) => table.displayCol - minCol + 1),
@@ -83,7 +96,10 @@ export default function TableFloorPicker({
           <p>Choose available tables for {guests} guests.</p>
         </div>
         <div>
-          <span>{selected.length} table{selected.length === 1 ? "" : "s"} · {seats}/{guests} seats</span>
+          <span>
+            {selected.length} table{selected.length === 1 ? "" : "s"} · {seats}/
+            {guests} seats
+          </span>
           {selectedIds.length > 0 && (
             <button
               type="button"
@@ -116,10 +132,34 @@ export default function TableFloorPicker({
         ))}
       </div>
 
-      {floorTables.some((table) => table.zone_id) && <div className="floor-picker__floors" role="group" aria-label="Floor zones">
-        <button type="button" aria-pressed={zoneId === "all"} onClick={() => setActiveZone("all")}>All zones</button>
-        {zones.map(([id, name]) => <button type="button" key={id} aria-pressed={zoneId === id} onClick={() => { setActiveZone(id); setNotice(""); }}>{name}</button>)}
-      </div>}
+      {floorTables.some((table) => table.zone_id) && (
+        <div
+          className="floor-picker__floors"
+          role="group"
+          aria-label="Floor zones"
+        >
+          <button
+            type="button"
+            aria-pressed={zoneId === "all"}
+            onClick={() => setActiveZone("all")}
+          >
+            All zones
+          </button>
+          {zones.map(([id, name]) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={zoneId === id}
+              onClick={() => {
+                setActiveZone(id);
+                setNotice("");
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="floor-picker__viewport">
         <div
@@ -218,8 +258,8 @@ export default function TableFloorPicker({
 
       {selected.length > 0 && seats < Number(guests) && (
         <p className="floor-picker__notice" role="alert">
-          Select more tables to seat all {guests} guests.
-          {" "}{Number(guests) - seats} more seats needed.
+          Select more tables to seat all {guests} guests.{" "}
+          {Number(guests) - seats} more seats needed.
         </p>
       )}
       {selected.length > 0 && seats >= Number(guests) && (

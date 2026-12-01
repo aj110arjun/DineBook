@@ -19,7 +19,11 @@ export default function RestaurantSection({
   actionLabel = "View All Featured",
   actionHref = "#featured",
 }) {
-  const { initialLoading, refreshing } = useLoadingPhase(loading, restaurants.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    restaurants.length,
+    error,
+  );
   return (
     <section className="content-section restaurant-section" id={id}>
       <SectionHeading
@@ -59,11 +63,7 @@ export default function RestaurantSection({
         <div className="empty-state landing-empty-state" role="alert">
           <Utensils size={22} aria-hidden="true" />
           <p>{error}</p>
-          <button
-            className="section-action"
-            type="button"
-            onClick={onRetry}
-          >
+          <button className="section-action" type="button" onClick={onRetry}>
             Try again
           </button>
         </div>

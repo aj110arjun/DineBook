@@ -16,12 +16,31 @@ export function usePortalShell() {
 }
 
 // Existing page wrappers keep their API; the actual frame lives at the route level.
-export function PortalPage({ title, breadcrumbLabel, hideHeader, hideBreadcrumb, children }) {
+export function PortalPage({
+  title,
+  breadcrumbLabel,
+  hideHeader,
+  hideBreadcrumb,
+  children,
+}) {
   const shell = usePortalShell();
   const { pathname } = useLocation();
   useLayoutEffect(() => {
-    shell.setPage({ pathname, title, breadcrumbLabel, hideHeader, hideBreadcrumb });
-  }, [shell.setPage, pathname, title, breadcrumbLabel, hideHeader, hideBreadcrumb]);
+    shell.setPage({
+      pathname,
+      title,
+      breadcrumbLabel,
+      hideHeader,
+      hideBreadcrumb,
+    });
+  }, [
+    shell.setPage,
+    pathname,
+    title,
+    breadcrumbLabel,
+    hideHeader,
+    hideBreadcrumb,
+  ]);
   return children;
 }
 

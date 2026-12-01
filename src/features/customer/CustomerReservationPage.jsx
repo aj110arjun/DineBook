@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
-  Check,
   Clock3,
   CreditCard,
   MapPin,
@@ -33,6 +32,13 @@ import {
   sumReservationFees,
   tableBookingFee,
 } from "../../lib/reservationPricing.js";
+import {
+  availabilityPath,
+  availabilityQuery,
+  createReservationPayload,
+  customerCancelReservationRequest,
+  isValidDuration,
+} from "../../lib/reservationRequests.js";
 
 const MAX_VARIANT_COUNT = 5;
 
@@ -349,10 +355,7 @@ export default function CustomerReservationPage() {
     offerBusy: false,
     durationMinutes: 90,
   }));
-  const durationValid =
-    Number.isInteger(Number(durationMinutes)) &&
-    Number(durationMinutes) >= 30 &&
-    Number(durationMinutes) <= 720;
+  const durationValid = isValidDuration(durationMinutes);
   const [
     {
       availabilityResult,
@@ -601,16 +604,13 @@ export default function CustomerReservationPage() {
     }
   }, [hasConfiguredHours, hoursLoaded, hoursExceptions, hoursByDay, date]);
 
-  const availabilityParams =
-    time && durationValid
-      ? new URLSearchParams({
-          restaurant_id: restaurantId,
-          reservation_date: date,
-          start_time: time,
-          number_of_guests: String(guests),
-          duration_minutes: String(durationMinutes),
-        }).toString()
-      : "";
+  const availabilityParams = availabilityQuery({
+    restaurantId,
+    date,
+    time,
+    guests,
+    durationMinutes,
+  });
 
   const availabilityKey = `${availabilityRefreshKey}:${availabilityParams}`;
 
@@ -629,10 +629,9 @@ export default function CustomerReservationPage() {
       const timeout = window.setTimeout(() => request.abort(), 12000);
 
       try {
-        const result = await requestJson(
-          `/api/customer/reservations/availability?${availabilityParams}`,
-          { signal: request.signal },
-        );
+        const result = await requestJson(availabilityPath(availabilityParams), {
+          signal: request.signal,
+        });
 
         if (active) {
           setAvailabilityResult({
@@ -1051,27 +1050,21 @@ export default function CustomerReservationPage() {
       if (paymentMethod === "RAZORPAY") await loadRazorpayCheckout();
       const result = await requestJson("/api/customer/reservations", {
         method: "POST",
-        body: JSON.stringify({
-          restaurant_id: restaurantId,
-          reservation_date: date,
-          start_time: time,
-          duration_minutes: Number(durationMinutes),
-          expected_fee_amount: quotedFee,
-          number_of_guests: guests,
-          table_ids: selectedTable.table_ids,
-          fulfillment_type: fulfillmentType,
-          payment_method: paymentMethod,
-          preorder_payment_method:
-            fulfillmentType === "PREORDER" ? preorderPaymentMethod : null,
-          preorder_items: fulfillmentType === "PREORDER" ? preorderCart : [],
-          special_request:
-            fulfillmentType === "PREORDER"
-              ? preorderCustomerNote.trim() || null
-              : null,
-          offer_code:
-            fulfillmentType === "PREORDER" && offerPreview?.valid
-              ? offerCode
-              : null,
+        body: createReservationPayload({
+          restaurantId,
+          date,
+          time,
+          durationMinutes,
+          quotedFee,
+          guests,
+          tableIds: selectedTable.table_ids,
+          fulfillmentType,
+          paymentMethod,
+          preorderPaymentMethod,
+          preorderItems: preorderCart,
+          preorderNote: preorderCustomerNote,
+          offerCode,
+          offerValid: offerPreview?.valid,
         }),
       });
       setReservation(result);
@@ -1088,10 +1081,8 @@ export default function CustomerReservationPage() {
           cancellationStarted = true;
           setPaymentFailureMessage(message);
           try {
-            await requestJson(
-              `/api/customer/reservations/${result.id}/cancel`,
-              { method: "POST" },
-            );
+            const cancellation = customerCancelReservationRequest(result.id);
+            await requestJson(cancellation.path, cancellation.options);
           } catch {
             // A webhook or the payment callback may already have completed the state change.
           }
@@ -1877,9 +1868,7 @@ export default function CustomerReservationPage() {
                       aria-labelledby="preorder-customer-note-title"
                     >
                       <div className="booking-preorder-note-heading">
-                        <h3 id="preorder-customer-note-title">
-                          Customer note
-                        </h3>
+                        <h3 id="preorder-customer-note-title">Customer note</h3>
                         <span>{preorderCustomerNote.length}/500</span>
                       </div>
                       <p>

@@ -29,11 +29,21 @@ export default function AdminManagerRequestDetailsPage() {
   const { requestId } = useParams();
 
   const [
-    { request, loading, processing, confirmationAction, previewDocument, error },
     {
-      request: setRequest, loading: setLoading, processing: setProcessing,
+      request,
+      loading,
+      processing,
+      confirmationAction,
+      previewDocument,
+      error,
+    },
+    {
+      request: setRequest,
+      loading: setLoading,
+      processing: setProcessing,
       confirmationAction: setConfirmationAction,
-      previewDocument: setPreviewDocument, error: setError,
+      previewDocument: setPreviewDocument,
+      error: setError,
     },
   ] = usePageState("AdminManagerRequestDetailsPage", () => ({
     request: null,
@@ -105,7 +115,14 @@ export default function AdminManagerRequestDetailsPage() {
     }
   }
 
-  if (loading && !request) return <AdminLayout title="Request details"><div className="admin-dashboard-content"><LoadingState variant="detail" label="Loading manager request…" /></div></AdminLayout>;
+  if (loading && !request)
+    return (
+      <AdminLayout title="Request details">
+        <div className="admin-dashboard-content">
+          <LoadingState variant="detail" label="Loading manager request…" />
+        </div>
+      </AdminLayout>
+    );
 
   if (error && !request) {
     return (
@@ -280,7 +297,9 @@ export default function AdminManagerRequestDetailsPage() {
                 label="Registered On"
                 value={
                   request?.created_at
-                    ? formatLocalDateTime(request.created_at, { timeStyle: "medium" })
+                    ? formatLocalDateTime(request.created_at, {
+                        timeStyle: "medium",
+                      })
                     : "Not provided"
                 }
               />
@@ -325,7 +344,6 @@ export default function AdminManagerRequestDetailsPage() {
                 label="Restaurant Email"
                 value={restaurant.email}
               />
-
             </div>
 
             <div className="mt-6 border-t border-gray-100 pt-5">

@@ -11,7 +11,6 @@ import AuthLayout from "../../components/auth/AuthLayout.jsx";
 import { FormField, PasswordField } from "../../components/auth/FormField.jsx";
 import Notice from "../../components/auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
-import { demoSessionKey } from "../../data/demoCustomer.js";
 import GoogleSignInButton from "../../components/auth/GoogleSignInButton.jsx";
 
 export default function CustomerLoginPage() {
@@ -23,15 +22,15 @@ export default function CustomerLoginPage() {
     { error, success, busy },
     { error: setError, success: setSuccess, busy: setBusy },
   ] = usePageState("CustomerLoginPage", () => ({
-    error: searchParams.get("google") === "failed" ? "Google sign-in could not be completed. Please try again." : searchParams.get("google") === "unavailable" ? "This Google account cannot sign in as a customer." : "",
+    error:
+      searchParams.get("google") === "failed"
+        ? "Google sign-in could not be completed. Please try again."
+        : searchParams.get("google") === "unavailable"
+          ? "This Google account cannot sign in as a customer."
+          : "",
     success: "",
     busy: false,
   }));
-  function enterDemoCustomer() {
-    sessionStorage.setItem(demoSessionKey, "active");
-    navigate(returnTo, { replace: true });
-  }
-
   async function handleSubmit(event) {
     event.preventDefault();
 

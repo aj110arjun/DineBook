@@ -105,7 +105,11 @@ export default function ChefLoginPage({ sessionError, retrySessionCheck }) {
       {sessionError && (
         <div className="mb-5 mt-2" role="alert">
           <Notice message={sessionError} />
-          <button className="mt-2 text-sm font-semibold text-wine underline" type="button" onClick={retrySessionCheck}>
+          <button
+            className="mt-2 text-sm font-semibold text-wine underline"
+            type="button"
+            onClick={retrySessionCheck}
+          >
             Retry session check
           </button>
         </div>

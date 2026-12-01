@@ -5,7 +5,7 @@ import {
   SlidersHorizontal,
   Store,
   WalletCards,
-  UserRound
+  UserRound,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 

@@ -2,7 +2,7 @@ import PageTransition from "../ui/PageTransition.jsx";
 import { PortalPage, usePortalShell } from "../ui/PortalShell.jsx";
 import useNavigationDisclosure from "../../hooks/useNavigationDisclosure.js";
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import PortalBreadcrumb from "../PortalBreadcrumb.jsx";
 import AdminPrimaryNav from "./AdminPrimaryNav.jsx";
 import { requestJson } from "../../lib/authApi.js";
@@ -10,10 +10,8 @@ import { LogOut, Menu, X } from "lucide-react";
 import NotificationBell from "../notifications/NotificationBell.jsx";
 import { useAdminSession } from "./AdminSessionContext.jsx";
 
-
 export function AdminFrame({ children, title = "Dashboard" }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { admin } = useAdminSession();
   const [failedAvatar, setFailedAvatar] = useState(null);
@@ -26,7 +24,11 @@ export function AdminFrame({ children, title = "Dashboard" }) {
       .map((part) => part[0])
       .join("")
       .toUpperCase() || "AD";
-  useNavigationDisclosure(sidebarOpen, () => setSidebarOpen(false), "admin-primary-nav");
+  useNavigationDisclosure(
+    sidebarOpen,
+    () => setSidebarOpen(false),
+    "admin-primary-nav",
+  );
 
   async function handleLogout() {
     try {
@@ -74,24 +76,23 @@ export function AdminFrame({ children, title = "Dashboard" }) {
         </div>
 
         <div className="admin-sidebar-user">
-        <div className="admin-avatar" aria-hidden="true">
-          {admin.avatar_url && failedAvatar !== admin.avatar_url ? (
-            <img
-              src={admin.avatar_url}
-              alt=""
-              onError={() => setFailedAvatar(admin.avatar_url)}
-            />
-          ) : (
-            initials
-          )}
-        </div>
+          <div className="admin-avatar" aria-hidden="true">
+            {admin.avatar_url && failedAvatar !== admin.avatar_url ? (
+              <img
+                src={admin.avatar_url}
+                alt=""
+                onError={() => setFailedAvatar(admin.avatar_url)}
+              />
+            ) : (
+              initials
+            )}
+          </div>
 
-        <div>
-          <strong>{admin.name}</strong>
-          <span>Admin</span>
+          <div>
+            <strong>{admin.name}</strong>
+            <span>Admin</span>
+          </div>
         </div>
-      </div>
-
       </aside>
 
       <section className="admin-dashboard-main db-portal-main">
@@ -132,5 +133,12 @@ function UtensilsIcon() {
 export default function AdminLayout(props) {
   const shell = usePortalShell();
   if (shell) return <PortalPage {...props} />;
-  return <AdminFrame title={props.title}><PageTransition><PortalBreadcrumb entityLabel={props.breadcrumbLabel} />{props.children}</PageTransition></AdminFrame>;
+  return (
+    <AdminFrame title={props.title}>
+      <PageTransition>
+        <PortalBreadcrumb entityLabel={props.breadcrumbLabel} />
+        {props.children}
+      </PageTransition>
+    </AdminFrame>
+  );
 }

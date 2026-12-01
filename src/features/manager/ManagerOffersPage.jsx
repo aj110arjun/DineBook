@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDateTime } from "../../lib/localDate.js";
 import { confirmAction } from "../../lib/confirmDialog.js";
@@ -42,17 +44,44 @@ const localDateInput = (value) => {
 export default function ManagerOffersPage() {
   const [
     {
-      offers, menu, form, query, status, redemptionView, sort, discountFilter,
-      scopeFilter, validFrom, validTo, loading, busy, error, formError, notice,
-      page, total,
+      offers,
+      menu,
+      form,
+      query,
+      status,
+      redemptionView,
+      sort,
+      discountFilter,
+      scopeFilter,
+      validFrom,
+      validTo,
+      loading,
+      busy,
+      error,
+      formError,
+      notice,
+      page,
+      total,
     },
     {
-      offers: setOffers, menu: setMenu, form: setForm, query: setQuery,
-      status: setStatus, redemptionView: setRedemptionView, sort: setSort,
-      discountFilter: setDiscountFilter, scopeFilter: setScopeFilter,
-      validFrom: setValidFrom, validTo: setValidTo, loading: setLoading,
-      busy: setBusy, error: setError, formError: setFormError, notice: setNotice,
-      page: setPage, total: setTotal,
+      offers: setOffers,
+      menu: setMenu,
+      form: setForm,
+      query: setQuery,
+      status: setStatus,
+      redemptionView: setRedemptionView,
+      sort: setSort,
+      discountFilter: setDiscountFilter,
+      scopeFilter: setScopeFilter,
+      validFrom: setValidFrom,
+      validTo: setValidTo,
+      loading: setLoading,
+      busy: setBusy,
+      error: setError,
+      formError: setFormError,
+      notice: setNotice,
+      page: setPage,
+      total: setTotal,
     },
   ] = usePageState("ManagerOffersPage", () => ({
     offers: [],
@@ -116,16 +145,20 @@ export default function ManagerOffersPage() {
     validFrom,
     validTo,
   ]);
-  const [
-    { actionMenu },
-    { actionMenu: setActionMenu },
-  ] = usePageState("ManagerOffersPage", () => ({
-    actionMenu: null,
-  }));
+  const [{ actionMenu }, { actionMenu: setActionMenu }] = usePageState(
+    "ManagerOffersPage",
+    () => ({
+      actionMenu: null,
+    }),
+  );
   const actionMenuRef = useRef(null);
   const formErrorRef = useRef(null);
 
-  const { initialLoading, refreshing } = useLoadingPhase(loading, offers.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    offers.length,
+    error,
+  );
 
   useEffect(() => {
     if (form && formError) {
@@ -284,7 +317,9 @@ export default function ManagerOffersPage() {
         },
       );
       setForm(null);
-      setNotice(`${form.application_mode === "COUPON" ? "Coupon" : "Offer"} ${form.id ? "updated" : "created"} successfully.`);
+      setNotice(
+        `${form.application_mode === "COUPON" ? "Coupon" : "Offer"} ${form.id ? "updated" : "created"} successfully.`,
+      );
       await load();
     } catch (reason) {
       setFormError(reason?.message || "Failed to save offer.");
@@ -342,13 +377,24 @@ export default function ManagerOffersPage() {
             <span>GROW REPEAT VISITS</span>
             <h2>Offers & coupons</h2>
             <p>
-              Each item receives its best eligible offer automatically. Create coupon codes for promotions. Offers never stack on the same item.
+              Each item receives its best eligible offer automatically. Create
+              coupon codes for promotions. Offers never stack on the same item.
             </p>
           </div>
-          <button onClick={() => { setFormError(""); setForm({ ...blank }); }}>
+          <button
+            onClick={() => {
+              setFormError("");
+              setForm({ ...blank });
+            }}
+          >
             <Plus size={17} /> Create offer
           </button>
-          <button onClick={() => { setFormError(""); setForm({ ...blank, application_mode: "COUPON" }); }}>
+          <button
+            onClick={() => {
+              setFormError("");
+              setForm({ ...blank, application_mode: "COUPON" });
+            }}
+          >
             <Tag size={17} /> Create coupon
           </button>
         </div>
@@ -477,7 +523,10 @@ export default function ManagerOffersPage() {
                     <td>
                       <b>{o.title}</b>
                       <small>
-                        {o.application_mode === "COUPON" ? `Coupon · ${o.code}` : "Automatic offer"} · {o.description}
+                        {o.application_mode === "COUPON"
+                          ? `Coupon · ${o.code}`
+                          : "Automatic offer"}{" "}
+                        · {o.description}
                       </small>
                     </td>
                     <td>
@@ -573,9 +622,17 @@ export default function ManagerOffersPage() {
           document.body,
         )}
       {form && (
-        <div className="offer-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="offer-form-title">
+        <div
+          className="offer-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="offer-form-title"
+        >
           <CustomForm className="offer-form" onSubmit={save}>
-            <h2 id="offer-form-title">{form.id ? "Edit" : "Create"} {form.application_mode === "COUPON" ? "coupon" : "offer"}</h2>
+            <h2 id="offer-form-title">
+              {form.id ? "Edit" : "Create"}{" "}
+              {form.application_mode === "COUPON" ? "coupon" : "offer"}
+            </h2>
             <div className="offer-form-grid">
               <label>
                 Title
@@ -588,20 +645,27 @@ export default function ManagerOffersPage() {
               </label>
               <label>
                 Apply discount
-                <select value={form.application_mode || "AUTOMATIC"} onChange={(e) => update("application_mode", e.target.value)}>
+                <select
+                  value={form.application_mode || "AUTOMATIC"}
+                  onChange={(e) => update("application_mode", e.target.value)}
+                >
                   <option value="AUTOMATIC">Automatically at checkout</option>
                   <option value="COUPON">With a coupon code</option>
                 </select>
               </label>
-              {form.application_mode === "COUPON" && <label>
-                Coupon code
-                <input
-                  required
-                  pattern="[A-Za-z0-9_-]{3,40}"
-                  value={form.code}
-                  onChange={(e) => update("code", e.target.value.toUpperCase())}
-                />
-              </label>}
+              {form.application_mode === "COUPON" && (
+                <label>
+                  Coupon code
+                  <input
+                    required
+                    pattern="[A-Za-z0-9_-]{3,40}"
+                    value={form.code}
+                    onChange={(e) =>
+                      update("code", e.target.value.toUpperCase())
+                    }
+                  />
+                </label>
+              )}
               <label>
                 Description
                 <input
@@ -706,7 +770,14 @@ export default function ManagerOffersPage() {
                 Applicability
                 <select
                   value={form.applicability}
-                  onChange={(e) => setForm((current) => ({ ...current, applicability: e.target.value, eligible_food_ids: [], eligible_category_ids: [] }))}
+                  onChange={(e) =>
+                    setForm((current) => ({
+                      ...current,
+                      applicability: e.target.value,
+                      eligible_food_ids: [],
+                      eligible_category_ids: [],
+                    }))
+                  }
                 >
                   <option value="RESTAURANT">Entire restaurant order</option>
                   <option value="ITEMS">Specific items</option>
@@ -742,7 +813,12 @@ export default function ManagerOffersPage() {
             {form.applicability === "CATEGORIES" && (
               <fieldset>
                 <legend>Eligible categories</legend>
-                {form.application_mode !== "COUPON" && <p>Each category can have one automatic offer on a given date. Choose separate date ranges to schedule upcoming offers.</p>}
+                {form.application_mode !== "COUPON" && (
+                  <p>
+                    Each category can have one automatic offer on a given date.
+                    Choose separate date ranges to schedule upcoming offers.
+                  </p>
+                )}
                 {menu.map((c) => (
                   <label className="offer-check" key={c.id}>
                     <input
@@ -765,7 +841,12 @@ export default function ManagerOffersPage() {
               </fieldset>
             )}
             {formError && (
-              <p className="offer-alert" role="alert" tabIndex={-1} ref={formErrorRef}>
+              <p
+                className="offer-alert"
+                role="alert"
+                tabIndex={-1}
+                ref={formErrorRef}
+              >
                 {formError}
               </p>
             )}
@@ -773,7 +854,13 @@ export default function ManagerOffersPage() {
               <button type="button" onClick={() => setForm(null)}>
                 Cancel
               </button>
-              <button disabled={busy}>{busy ? "Saving…" : form.application_mode === "COUPON" ? "Save coupon" : "Save offer"}</button>
+              <button disabled={busy}>
+                {busy
+                  ? "Saving…"
+                  : form.application_mode === "COUPON"
+                    ? "Save coupon"
+                    : "Save offer"}
+              </button>
             </div>
           </CustomForm>
         </div>
@@ -806,7 +893,11 @@ export default function ManagerOffersPage() {
                         <td>{r.customer_id || "Guest"}</td>
                         <td>{money(r.discount_amount)}</td>
                         <td>{r.status}</td>
-                        <td>{formatLocalDateTime(r.created_at, { timeStyle: "medium" })}</td>
+                        <td>
+                          {formatLocalDateTime(r.created_at, {
+                            timeStyle: "medium",
+                          })}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

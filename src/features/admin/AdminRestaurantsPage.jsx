@@ -50,7 +50,6 @@ export default function AdminRestaurantsPage() {
       statusFilter: setStatusFilter,
       sort: setSort,
       page: setPage,
-      pageSize: setPageSize,
       loading: setLoading,
       error: setError,
       refresh: setRefresh,

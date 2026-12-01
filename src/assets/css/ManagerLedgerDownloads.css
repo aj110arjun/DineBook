@@ -5,9 +5,18 @@
   max-width: 100%;
   margin-inline-start: auto;
 }
-.manager-ledger-downloads-label { font-size: 12px; color: var(--color-text-secondary); }
-.manager-ledger-downloads-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-:is(.manager-dashboard-filters, .admin-analytics-filters) .manager-ledger-downloads button {
+.manager-ledger-downloads-label {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.manager-ledger-downloads-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:is(.manager-dashboard-filters, .admin-analytics-filters)
+  .manager-ledger-downloads
+  button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -19,7 +28,9 @@
   font-size: 12px;
   white-space: nowrap;
 }
-:is(.manager-dashboard-filters, .admin-analytics-filters) .manager-ledger-downloads button:hover:enabled {
+:is(.manager-dashboard-filters, .admin-analytics-filters)
+  .manager-ledger-downloads
+  button:hover:enabled {
   border-color: var(--color-primary);
   color: var(--color-link);
 }
@@ -32,7 +43,17 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 650px) {
-  .manager-ledger-downloads { flex-basis: 100%; margin-inline-start: 0; }
-  .manager-ledger-downloads-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  :is(.manager-dashboard-filters, .admin-analytics-filters) .manager-ledger-downloads button { padding-inline: 8px; }
+  .manager-ledger-downloads {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+  .manager-ledger-downloads-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  :is(.manager-dashboard-filters, .admin-analytics-filters)
+    .manager-ledger-downloads
+    button {
+    padding-inline: 8px;
+  }
 }

@@ -45,7 +45,10 @@ export default function CustomerRecoveryPage({ role = "customer" }) {
   const [
     { email, codeSent, busy, error, notice },
     {
-      email: setEmail, codeSent: setCodeSent, busy: setBusy, error: setError,
+      email: setEmail,
+      codeSent: setCodeSent,
+      busy: setBusy,
+      error: setError,
       notice: setNotice,
     },
   ] = usePageState("CustomerRecoveryPage", () => ({

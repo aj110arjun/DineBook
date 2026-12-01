@@ -11,10 +11,15 @@ export function getRestaurantPhoneError(value) {
   if (!restaurantPhoneRegex.test(phone)) return restaurantPhoneError;
 
   const digits = phone.replace(/[^0-9]/g, "");
-  if (phone.startsWith("+") && digits.startsWith("91") && !/^91[1-9][0-9]{9}$/.test(digits)) {
+  if (
+    phone.startsWith("+") &&
+    digits.startsWith("91") &&
+    !/^91[1-9][0-9]{9}$/.test(digits)
+  ) {
     return "Enter a valid +91 phone number with exactly 10 digits after the country code, starting with 1–9.";
   }
-  if (/^0+$/.test(digits)) return "Enter a valid phone number; it cannot contain only zeros.";
+  if (/^0+$/.test(digits))
+    return "Enter a valid phone number; it cannot contain only zeros.";
   return "";
 }
 
@@ -32,12 +37,16 @@ export function getRestaurantContactErrors(countryCode, number) {
   if (!number.trim()) {
     errors.restaurantContact = "Restaurant phone number is required.";
   } else if (number.includes("+")) {
-    errors.restaurantContact = "Enter the country code in the separate Country Code field.";
+    errors.restaurantContact =
+      "Enter the country code in the separate Country Code field.";
   } else if (/^0+$/.test(number.replace(/[^0-9]/g, ""))) {
-    errors.restaurantContact = "Enter a valid phone number; it cannot contain only zeros.";
+    errors.restaurantContact =
+      "Enter a valid phone number; it cannot contain only zeros.";
   } else {
     const error = getRestaurantPhoneError(
-      errors.restaurantCountryCode ? number : formatRestaurantPhoneNumber(code, number),
+      errors.restaurantCountryCode
+        ? number
+        : formatRestaurantPhoneNumber(code, number),
     );
     if (error) errors.restaurantContact = error;
   }
@@ -54,14 +63,17 @@ export function isManagerEmailVerified(email, verification, now = Date.now()) {
   );
 }
 
-export function getManagerRegistrationStepErrors(stepNumber, {
-  application,
-  credentials,
-  emailVerification,
-  documents,
-  hours,
-  interiorMedia,
-}) {
+export function getManagerRegistrationStepErrors(
+  stepNumber,
+  {
+    application,
+    credentials,
+    emailVerification,
+    documents,
+    hours,
+    interiorMedia,
+  },
+) {
   const errors = {};
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -71,8 +83,7 @@ export function getManagerRegistrationStepErrors(stepNumber, {
     if (!value) {
       errors[field] = `${label} is required.`;
     } else if (value.length < minimum || value.length > maximum) {
-      errors[field] =
-        `${label} must contain ${minimum}–${maximum} characters.`;
+      errors[field] = `${label} must contain ${minimum}–${maximum} characters.`;
     }
   }
 
@@ -136,9 +147,13 @@ export function getManagerRegistrationStepErrors(stepNumber, {
         "Use letters, numbers, spaces, apostrophes, hyphens, or periods.";
     }
 
-    Object.assign(errors, getRestaurantContactErrors(
-      application.restaurantCountryCode, application.restaurantContact,
-    ));
+    Object.assign(
+      errors,
+      getRestaurantContactErrors(
+        application.restaurantCountryCode,
+        application.restaurantContact,
+      ),
+    );
 
     if (
       !/^[A-Za-z0-9][A-Za-z0-9 -]{1,18}[A-Za-z0-9]$/.test(
@@ -204,8 +219,7 @@ export function getManagerRegistrationStepErrors(stepNumber, {
     Object.entries(hours).forEach(([day, schedule]) => {
       if (
         schedule.enabled &&
-        (!timePattern.test(schedule.open) ||
-          !timePattern.test(schedule.close))
+        (!timePattern.test(schedule.open) || !timePattern.test(schedule.close))
       ) {
         errors[`${day}Hours`] = `Enter opening and closing times for ${day}.`;
       }
@@ -220,10 +234,12 @@ export function getManagerRegistrationStepErrors(stepNumber, {
     );
   }
 
-  if (stepNumber !== 1 && !isManagerEmailVerified(application.email, emailVerification)) {
+  if (
+    stepNumber !== 1 &&
+    !isManagerEmailVerified(application.email, emailVerification)
+  ) {
     errors.email = "Verify your email before continuing.";
   }
 
   return errors;
 }
-

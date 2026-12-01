@@ -50,8 +50,7 @@ export const customerLandingConfig = {
     },
     {
       title: "Keep it all together",
-      description:
-        "Review your booking and preorder details in one place.",
+      description: "Review your booking and preorder details in one place.",
     },
   ],
   howItWorks: {

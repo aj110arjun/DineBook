@@ -1,9 +1,10 @@
 import { requestJson } from "../../../lib/authApi.js";
 import { managerDashboardUrl } from "../../../lib/managerDashboard.js";
+import { queryKeys } from "../../../services/queryKeys.js";
 
 export const managerDashboardKeys = {
-  all: ["dashboard", "manager"],
-  detail: (filters = {}) => [...managerDashboardKeys.all, filters],
+  all: queryKeys.dashboards.all("manager"),
+  detail: (filters = {}) => queryKeys.dashboards.manager(filters),
 };
 
 export function getManagerDashboard(filters, { signal } = {}) {

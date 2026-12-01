@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Store,
   User,
-  Users,
   ShieldAlert,
   Search,
 } from "lucide-react";
@@ -108,19 +107,35 @@ export default function AdminRestaurantDetailsPage() {
   const [scheduleRefresh, setScheduleRefresh] = useModalState(0);
   const [
     {
-      restaurant, floorData, operatingSchedule, loading, error,
-      operatingScheduleError, operatingScheduleLoading, tableQuery, tableStatus,
-      menuQuery, menuCategory, menuAvailability, menuSort, menuPage,
+      restaurant,
+      floorData,
+      operatingSchedule,
+      loading,
+      error,
+      operatingScheduleError,
+      operatingScheduleLoading,
+      tableQuery,
+      tableStatus,
+      menuQuery,
+      menuCategory,
+      menuAvailability,
+      menuSort,
+      menuPage,
     },
     {
-      restaurant: setRestaurant, floorData: setFloorData,
-      operatingSchedule: setOperatingSchedule, loading: setLoading,
+      restaurant: setRestaurant,
+      floorData: setFloorData,
+      operatingSchedule: setOperatingSchedule,
+      loading: setLoading,
       error: setError,
       operatingScheduleError: setOperatingScheduleError,
       operatingScheduleLoading: setOperatingScheduleLoading,
-      tableQuery: setTableQuery, tableStatus: setTableStatus,
-      menuQuery: setMenuQuery, menuCategory: setMenuCategory,
-      menuAvailability: setMenuAvailability, menuSort: setMenuSort,
+      tableQuery: setTableQuery,
+      tableStatus: setTableStatus,
+      menuQuery: setMenuQuery,
+      menuCategory: setMenuCategory,
+      menuAvailability: setMenuAvailability,
+      menuSort: setMenuSort,
       menuPage: setMenuPage,
     },
   ] = usePageState("AdminRestaurantDetailsPage", () => ({
@@ -150,8 +165,10 @@ export default function AdminRestaurantDetailsPage() {
   const [
     { visibleMenuFoods, menuTotal, menuCategories, menuLoading, menuError },
     {
-      visibleMenuFoods: setVisibleMenuFoods, menuTotal: setMenuTotal,
-      menuCategories: setMenuCategories, menuLoading: setMenuLoading,
+      visibleMenuFoods: setVisibleMenuFoods,
+      menuTotal: setMenuTotal,
+      menuCategories: setMenuCategories,
+      menuLoading: setMenuLoading,
       menuError: setMenuError,
     },
   ] = usePageState("AdminRestaurantDetailsPage", () => ({
@@ -166,7 +183,13 @@ export default function AdminRestaurantDetailsPage() {
     let alive = true;
     setMenuLoading(true);
     setMenuError("");
-    const params = new URLSearchParams({ page: menuPage, page_size: menuPageSize, search: menuQuery, availability: menuAvailability, sort: menuSort });
+    const params = new URLSearchParams({
+      page: menuPage,
+      page_size: menuPageSize,
+      search: menuQuery,
+      availability: menuAvailability,
+      sort: menuSort,
+    });
     if (menuCategory !== "ALL") params.set("category_id", menuCategory);
     requestJson(`/api/admin/restaurants/${restaurantId}/menu?${params}`)
       .then((data) => {
@@ -177,8 +200,17 @@ export default function AdminRestaurantDetailsPage() {
       })
       .catch((reason) => alive && setMenuError(reason.message))
       .finally(() => alive && setMenuLoading(false));
-    return () => { alive = false; };
-  }, [restaurantId, menuPage, menuQuery, menuCategory, menuAvailability, menuSort]);
+    return () => {
+      alive = false;
+    };
+  }, [
+    restaurantId,
+    menuPage,
+    menuQuery,
+    menuCategory,
+    menuAvailability,
+    menuSort,
+  ]);
   useEffect(() => {
     setMenuPage(1);
   }, [menuCategory, menuQuery, menuAvailability, menuSort]);
@@ -209,9 +241,7 @@ export default function AdminRestaurantDetailsPage() {
     let active = true;
     setOperatingScheduleLoading(true);
     setOperatingScheduleError("");
-    requestJson(
-      `/api/admin/restaurants/${restaurantId}/operating-hours`,
-    )
+    requestJson(`/api/admin/restaurants/${restaurantId}/operating-hours`)
       .then((data) => active && setOperatingSchedule(data))
       .catch((reason) => {
         if (!active) return;
@@ -259,7 +289,11 @@ export default function AdminRestaurantDetailsPage() {
   }
 
   return (
-    <AdminLayout breadcrumbLabel={restaurant?.name} title="Restaurant Details" activePath="/admin/restaurants">
+    <AdminLayout
+      breadcrumbLabel={restaurant?.name}
+      title="Restaurant Details"
+      activePath="/admin/restaurants"
+    >
       <div
         className={`admin-dashboard-content ${restaurant && !loading && !error ? "admin-restaurant-detail-layout" : ""}`}
       >
@@ -269,9 +303,15 @@ export default function AdminRestaurantDetailsPage() {
         {loading ? (
           <LoadingState variant="detail" label="Loading restaurant details…" />
         ) : error ? (
-          <div className="admin-request-error admin-restaurant-load-error" role="alert">
+          <div
+            className="admin-request-error admin-restaurant-load-error"
+            role="alert"
+          >
             {error}
-            <button type="button" onClick={() => setDetailsRefresh((value) => value + 1)}>
+            <button
+              type="button"
+              onClick={() => setDetailsRefresh((value) => value + 1)}
+            >
               <RefreshCw size={15} /> Retry
             </button>
           </div>
@@ -279,20 +319,32 @@ export default function AdminRestaurantDetailsPage() {
           <>
             <div className="admin-restaurant-detail-heading">
               <div className="admin-restaurant-profile">
-                <span className="admin-restaurant-profile-icon" aria-hidden="true">
+                <span
+                  className="admin-restaurant-profile-icon"
+                  aria-hidden="true"
+                >
                   <Store size={23} />
                 </span>
                 <div className="admin-restaurant-profile-copy">
-                  <span className="admin-restaurant-eyebrow">RESTAURANT PROFILE</span>
+                  <span className="admin-restaurant-eyebrow">
+                    RESTAURANT PROFILE
+                  </span>
                   <h2 title={restaurant.name}>{restaurant.name}</h2>
                   <p>
-                    {[restaurant.cuisine_type, restaurant.city, restaurant.state]
+                    {[
+                      restaurant.cuisine_type,
+                      restaurant.city,
+                      restaurant.state,
+                    ]
                       .filter(Boolean)
                       .join(" · ") || "Restaurant details"}
                   </p>
                   {restaurant.created_at && (
                     <small>
-                      Registered {formatLocalDateTime(restaurant.created_at, { timeStyle: "medium" })}
+                      Registered{" "}
+                      {formatLocalDateTime(restaurant.created_at, {
+                        timeStyle: "medium",
+                      })}
                     </small>
                   )}
                 </div>
@@ -349,7 +401,9 @@ export default function AdminRestaurantDetailsPage() {
                   label="Registered"
                   value={
                     restaurant.created_at
-                      ? formatLocalDateTime(restaurant.created_at, { timeStyle: "medium" })
+                      ? formatLocalDateTime(restaurant.created_at, {
+                          timeStyle: "medium",
+                        })
                       : null
                   }
                   icon={CalendarDays}
@@ -459,7 +513,10 @@ export default function AdminRestaurantDetailsPage() {
                       )}
                       {day.updated_at && (
                         <small className="operating-audit">
-                          Updated {formatLocalDateTime(day.updated_at, { timeStyle: "medium" })}
+                          Updated{" "}
+                          {formatLocalDateTime(day.updated_at, {
+                            timeStyle: "medium",
+                          })}
                           {day.updated_by ? ` · user ${day.updated_by}` : ""}
                         </small>
                       )}
@@ -471,7 +528,8 @@ export default function AdminRestaurantDetailsPage() {
                   <p className="admin-restaurant-empty">
                     {operatingScheduleLoading
                       ? "Loading operating schedule…"
-                      : operatingScheduleError || "No operating hours have been provided."}
+                      : operatingScheduleError ||
+                        "No operating hours have been provided."}
                   </p>
                   {operatingScheduleError && (
                     <button
@@ -508,14 +566,22 @@ export default function AdminRestaurantDetailsPage() {
                             {item.is_closed
                               ? "Closed"
                               : item.periods
-                                  .map((period) => `${period.opens}–${period.closes}`)
+                                  .map(
+                                    (period) =>
+                                      `${period.opens}–${period.closes}`,
+                                  )
                                   .join(" · ")}
                           </span>
                           {item.reason && <small>{item.reason}</small>}
                           {item.updated_at && (
                             <small>
-                              Updated {formatLocalDateTime(item.updated_at, { timeStyle: "medium" })}
-                              {item.created_by ? ` · user ${item.created_by}` : ""}
+                              Updated{" "}
+                              {formatLocalDateTime(item.updated_at, {
+                                timeStyle: "medium",
+                              })}
+                              {item.created_by
+                                ? ` · user ${item.created_by}`
+                                : ""}
                             </small>
                           )}
                         </div>
@@ -602,16 +668,15 @@ export default function AdminRestaurantDetailsPage() {
                   <div className="admin-floor-list">
                     {orderedFloors.map((floor) => {
                       const floorLayout = getFloorTableLayout(floor.tables);
-                      const tables = floorLayout.tables
-                        .filter(
-                          ({ table }) =>
-                            (tableStatus === "ALL" ||
-                              table.status === tableStatus) &&
-                            (!tableQuery.trim() ||
-                              `${table.table_number} ${table.id} ${floor.name}`
-                                .toLowerCase()
-                                .includes(tableQuery.trim().toLowerCase())),
-                        );
+                      const tables = floorLayout.tables.filter(
+                        ({ table }) =>
+                          (tableStatus === "ALL" ||
+                            table.status === tableStatus) &&
+                          (!tableQuery.trim() ||
+                            `${table.table_number} ${table.id} ${floor.name}`
+                              .toLowerCase()
+                              .includes(tableQuery.trim().toLowerCase())),
+                      );
                       return (
                         <article className="admin-floor-item" key={floor.id}>
                           <div className="admin-floor-heading">
@@ -674,7 +739,9 @@ export default function AdminRestaurantDetailsPage() {
                 <Store size={17} /> Menu inspection
               </h3>
               {menuError && <p role="alert">{menuError}</p>}
-              {menuLoading && <LoadingState variant="menu" label="Loading menu…" />}
+              {menuLoading && (
+                <LoadingState variant="menu" label="Loading menu…" />
+              )}
               {menuCategories.length ? (
                 <>
                   <div className="admin-page-actions">

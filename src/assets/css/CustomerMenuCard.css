@@ -5,7 +5,9 @@
   border-radius: 16px;
   background: var(--color-surface);
   color: var(--color-text-primary);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 .customer-menu-dish-card:hover,
 .customer-menu-dish-card:focus-within {
@@ -58,13 +60,19 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(to bottom, rgb(25 12 17 / 65%), rgb(25 12 17 / 97%));
+  background: linear-gradient(
+    to bottom,
+    rgb(25 12 17 / 65%),
+    rgb(25 12 17 / 97%)
+  );
   opacity: 0;
   pointer-events: none;
   transition: opacity 220ms ease;
 }
 .customer-menu-dish-card:hover .customer-menu-dish-media::after,
-.customer-menu-dish-card:focus-within .customer-menu-dish-media::after { opacity: 1; }
+.customer-menu-dish-card:focus-within .customer-menu-dish-media::after {
+  opacity: 1;
+}
 .customer-menu-dish-hover-details {
   position: relative;
   grid-row: 2;
@@ -79,7 +87,10 @@
   transform: translateY(10px);
   scrollbar-width: thin;
   scrollbar-color: #bca8ab transparent;
-  transition: opacity 220ms ease, transform 220ms ease, visibility 220ms ease;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    visibility 220ms ease;
 }
 .customer-menu-dish-card:hover .customer-menu-dish-hover-details,
 .customer-menu-dish-card:focus-within .customer-menu-dish-hover-details {
@@ -124,9 +135,19 @@
   font-size: 0.8125rem;
   line-height: 1.5;
 }
-.customer-menu-dish-hover-content li > span { overflow-wrap: anywhere; }
-.customer-menu-dish-hover-content li > strong { color: #fff; white-space: nowrap; }
-.customer-menu-dish-hover-content li small { display: block; margin-top: 2px; color: #d8c2c6; font-size: 0.6875rem; }
+.customer-menu-dish-hover-content li > span {
+  overflow-wrap: anywhere;
+}
+.customer-menu-dish-hover-content li > strong {
+  color: #fff;
+  white-space: nowrap;
+}
+.customer-menu-dish-hover-content li small {
+  display: block;
+  margin-top: 2px;
+  color: #d8c2c6;
+  font-size: 0.6875rem;
+}
 .customer-menu-dish-offer-badges {
   position: relative;
   grid-row: 1;
@@ -143,22 +164,43 @@
   align-items: center;
   gap: 6px;
   padding: 6px 9px;
-  border: 1px solid color-mix(in srgb, var(--db-status-success-text) 20%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--db-status-success-text) 20%, transparent);
   border-radius: 7px;
   background: var(--db-status-success-bg);
   color: var(--db-status-success-text);
   font-size: 0.6875rem;
   line-height: 1.5;
 }
-.customer-menu-dish-offer-badge > svg { flex-shrink: 0; }
+.customer-menu-dish-offer-badge > svg {
+  flex-shrink: 0;
+}
 /* Touch devices show the same dish details below the image. */
 @media (hover: none) {
-  .customer-menu-dish-media { height: auto; grid-template-rows: auto auto; }
+  .customer-menu-dish-media {
+    height: auto;
+    grid-template-rows: auto auto;
+  }
   .customer-menu-dish-media > img,
-  .customer-menu-dish-placeholder { position: relative; inset: auto; grid-row: 1; height: 220px; }
-  .customer-menu-dish-media::after { display: none; }
-  .customer-menu-dish-offer-badges { position: absolute; top: 0; left: 0; right: 0; }
-  .customer-menu-dish-availability { top: 12px; bottom: auto; }
+  .customer-menu-dish-placeholder {
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+    height: 220px;
+  }
+  .customer-menu-dish-media::after {
+    display: none;
+  }
+  .customer-menu-dish-offer-badges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+  .customer-menu-dish-availability {
+    top: 12px;
+    bottom: auto;
+  }
   .customer-menu-dish-hover-details {
     position: relative;
     inset: auto;
@@ -172,6 +214,10 @@
 @media (prefers-reduced-motion: reduce) {
   .customer-menu-dish-card,
   .customer-menu-dish-media::after,
-  .customer-menu-dish-hover-details { transition: none; }
-  .customer-menu-dish-hover-details { transform: none; }
+  .customer-menu-dish-hover-details {
+    transition: none;
+  }
+  .customer-menu-dish-hover-details {
+    transform: none;
+  }
 }

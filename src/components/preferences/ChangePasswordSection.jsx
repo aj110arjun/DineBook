@@ -5,7 +5,10 @@ import { PasswordField } from "../auth/FormField.jsx";
 import Notice from "../auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import { refreshRealtimeSession } from "../../lib/useRealtimeEvents.js";
-import { passwordChangeRequest, validatePasswordChange } from "../../lib/passwordChange.js";
+import {
+  passwordChangeRequest,
+  validatePasswordChange,
+} from "../../lib/passwordChange.js";
 import "../../assets/css/ChangePasswordSection.css";
 
 export default function ChangePasswordSection({ role }) {
@@ -71,10 +74,14 @@ export default function ChangePasswordSection({ role }) {
       refreshRealtimeSession();
       returnFocus.current = true;
       setEditing(false);
-      setSuccess("Your password has been updated. Other sessions will need to sign in again.");
+      setSuccess(
+        "Your password has been updated. Other sessions will need to sign in again.",
+      );
     } catch (reason) {
       if (controller.signal.aborted) return;
-      setError(reason.message || "Unable to update your password. Please try again.");
+      setError(
+        reason.message || "Unable to update your password. Please try again.",
+      );
       if ([401, 403].includes(reason.status)) {
         form.reset();
         setEditing(false);
@@ -94,7 +101,9 @@ export default function ChangePasswordSection({ role }) {
       aria-busy={busy}
     >
       <header>
-        <span className="customer-settings-icon"><LockKeyhole size={22} aria-hidden="true" /></span>
+        <span className="customer-settings-icon">
+          <LockKeyhole size={22} aria-hidden="true" />
+        </span>
         <div>
           <h2 id={`${id}-title`}>Security</h2>
           <p>Update the password you use to sign in to DineBook.</p>
@@ -105,23 +114,72 @@ export default function ChangePasswordSection({ role }) {
       <Notice message={success} type="success" />
 
       {sessionExpired ? (
-        <a className="db-portal-button db-portal-control" href={`/${role}/login`}>Return to sign in</a>
+        <a
+          className="db-portal-button db-portal-control"
+          href={`/${role}/login`}
+        >
+          Return to sign in
+        </a>
       ) : editing ? (
-        <CustomForm id={`${id}-form`} className="password-settings-form" onSubmit={submit}>
+        <CustomForm
+          id={`${id}-form`}
+          className="password-settings-form"
+          onSubmit={submit}
+        >
           <p id={`${id}-policy`} className="password-settings-help">
-            Use 8–128 characters, including a letter and a number or symbol. Choose a password different from your current one.
+            Use 8–128 characters, including a letter and a number or symbol.
+            Choose a password different from your current one.
           </p>
           <fieldset disabled={busy} aria-describedby={`${id}-policy`}>
-            <PasswordField id={`${id}-current`} label="Current password" autoComplete="current-password" minLength={1} maxLength={128} required />
-            <PasswordField id={`${id}-new`} label="New password" autoComplete="new-password" minLength={8} maxLength={128} required />
-            <PasswordField id={`${id}-confirm`} label="Confirm new password" autoComplete="new-password" minLength={8} maxLength={128} required />
+            <PasswordField
+              id={`${id}-current`}
+              label="Current password"
+              autoComplete="current-password"
+              minLength={1}
+              maxLength={128}
+              required
+            />
+            <PasswordField
+              id={`${id}-new`}
+              label="New password"
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={128}
+              required
+            />
+            <PasswordField
+              id={`${id}-confirm`}
+              label="Confirm new password"
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={128}
+              required
+            />
             <div className="password-settings-actions">
-              <button type="submit" className="db-portal-button db-portal-control">{busy ? "Updating password…" : "Update password"}</button>
-              <button type="button" className="password-settings-cancel db-portal-control" onClick={cancel}>Cancel</button>
+              <button
+                type="submit"
+                className="db-portal-button db-portal-control"
+              >
+                {busy ? "Updating password…" : "Update password"}
+              </button>
+              <button
+                type="button"
+                className="password-settings-cancel db-portal-control"
+                onClick={cancel}
+              >
+                Cancel
+              </button>
             </div>
           </fieldset>
-          <p className="password-settings-help"><a href={`/${role}/recovery`}>Forgot your current password?</a></p>
-          {role === "customer" && <p className="password-settings-help">If you do not have a DineBook password yet, use password recovery to set one.</p>}
+          <p className="password-settings-help">
+            <a href={`/${role}/recovery`}>Forgot your current password?</a>
+          </p>
+          {role === "customer" && (
+            <p className="password-settings-help">
+              If you do not have a DineBook password yet, use password recovery
+              to set one.
+            </p>
+          )}
         </CustomForm>
       ) : (
         <button

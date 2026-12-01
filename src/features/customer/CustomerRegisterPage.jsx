@@ -64,7 +64,9 @@ export default function CustomerRegisterPage() {
   const [
     { error, fieldErrors, success, busy },
     {
-      error: setError, fieldErrors: setFieldErrors, success: setSuccess,
+      error: setError,
+      fieldErrors: setFieldErrors,
+      success: setSuccess,
       busy: setBusy,
     },
   ] = usePageState("CustomerRegisterPage", () => ({

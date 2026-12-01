@@ -7,10 +7,20 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test \"src/**/*.test.js\"",
+    "test:auth": "node --test src/lib/authApi.test.js src/lib/sessionGuard.test.js src/lib/routeGuards.test.js src/state/customerSession.test.js src/lib/passwordChange.test.js",
+    "test:api": "node --test src/lib/authApi.test.js src/lib/dashboardQueries.test.js src/lib/managerDashboardApi.test.js",
+    "test:reservations": "node --test src/lib/reservationRequests.test.js src/lib/reservationPricing.test.js src/lib/preorderMenu.test.js src/lib/useCartOffer.test.js",
+    "test:floors": "node --test src/lib/floorRequests.test.js src/lib/tableFloorLayout.test.js src/lib/floorZones.render.test.js",
+    "test:state": "node --test src/state/pages.test.js src/state/customerSession.test.js",
+    "test:lint-guards": "node --test src/lib/customerPages.lint.test.js",
     "test:invoice": "node --test src/lib/transactionInvoicePdf.test.js",
     "test:settings": "node --test src/lib/customerSettings.test.js src/lib/localDate.test.js",
-    "test:dashboard": "node --test src/lib/managerDashboard.test.js src/lib/managerDashboardApi.test.js src/lib/managerDashboard.render.test.js",
+    "test:dashboard": "node --test src/lib/managerDashboard.test.js src/lib/managerDashboardApi.test.js src/lib/managerDashboard.render.test.js src/lib/dashboardQueries.test.js",
     "test:chef-dashboard": "node --test src/lib/chefDashboard.test.js src/lib/chefDashboard.render.test.js",
     "test:chef-settings": "node --test src/lib/customerSettings.test.js src/lib/chefSettings.render.test.js src/lib/chefDashboard.test.js src/lib/localDate.test.js",
     "test:chef-profile": "node --test src/lib/chefProfile.render.test.js src/lib/customerProfile.test.js src/lib/managerProfile.render.test.js",
@@ -22,7 +32,8 @@
     "test:customer-ai": "node --test src/lib/customerAi.test.js src/lib/customerAi.render.test.js src/lib/customerAi.lifecycle.test.js",
     "test:manager-ai": "node --test src/lib/managerAi.render.test.js src/lib/managerAi.lifecycle.test.js",
     "test:ui": "node --test src/lib/uiExperience.test.js",
-    "test:ledger": "node --test src/lib/managerLedger.test.js src/lib/managerDashboard.test.js"
+    "test:ledger": "node --test src/lib/managerLedger.test.js src/lib/managerDashboard.test.js",
+    "check": "npm run lint && npm run format:check && npm test && npm run build"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.14.0",
@@ -47,6 +58,7 @@
     "eslint-plugin-react-refresh": "^0.4.26",
     "globals": "^15.15.0",
     "postcss": "^8.5.28",
+    "prettier": "3.10.1",
     "tailwindcss": "^3.4.19",
     "vite": "^8.3.4"
   }

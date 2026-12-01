@@ -3892,7 +3892,6 @@ a:focus-visible,
 }
 
 @media (max-width: 800px) {
-
   .admin-topbar {
     padding: 0 20px;
   }
@@ -3979,7 +3978,9 @@ a:focus-visible,
 .admin-restaurants-page .admin-page-actions {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(180px, 1.45fr) repeat(4, minmax(135px, 1fr)) auto auto;
+  grid-template-columns:
+    minmax(180px, 1.45fr) repeat(4, minmax(135px, 1fr))
+    auto auto;
   align-items: center;
   gap: 8px;
   padding: 10px;
@@ -14894,7 +14895,6 @@ a:focus-visible,
   }
 }
 
-
 .admin-sidebar-user .admin-avatar {
   overflow: hidden;
 }
@@ -14940,27 +14940,59 @@ a:focus-visible,
   animation: manager-pending-reveal 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.manager-pending-reveal-eyebrow { animation-delay: 90ms; }
-.manager-pending-reveal-title { animation-delay: 160ms; }
-.manager-pending-reveal-copy { animation-delay: 240ms; }
-.manager-pending-reveal-card { animation-delay: 340ms; }
-.manager-pending-reveal-action { animation-delay: 430ms; }
-.manager-pending-reveal-note { animation-delay: 500ms; }
+.manager-pending-reveal-eyebrow {
+  animation-delay: 90ms;
+}
+.manager-pending-reveal-title {
+  animation-delay: 160ms;
+}
+.manager-pending-reveal-copy {
+  animation-delay: 240ms;
+}
+.manager-pending-reveal-card {
+  animation-delay: 340ms;
+}
+.manager-pending-reveal-action {
+  animation-delay: 430ms;
+}
+.manager-pending-reveal-note {
+  animation-delay: 500ms;
+}
 
 @keyframes manager-pending-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
 @keyframes manager-pending-pulse {
-  0% { transform: scale(0.86); opacity: 0; }
-  18% { opacity: 0.65; }
-  72%, 100% { transform: scale(1.36); opacity: 0; }
+  0% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.65;
+  }
+  72%,
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
 }
 
 @keyframes manager-pending-reveal {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

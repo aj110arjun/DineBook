@@ -80,8 +80,10 @@ export default function ManagerAiWidget({ userId, onOpen, returnFocusRef }) {
     if (!open) {
       if (opened) {
         const bounds = launcher.current?.getBoundingClientRect();
-        const target = bounds && bounds.right > 0 && bounds.left < window.innerWidth
-          ? launcher.current : returnFocusRef?.current;
+        const target =
+          bounds && bounds.right > 0 && bounds.left < window.innerWidth
+            ? launcher.current
+            : returnFocusRef?.current;
         target?.focus({ preventScroll: true });
       }
       return;
@@ -128,25 +130,29 @@ export default function ManagerAiWidget({ userId, onOpen, returnFocusRef }) {
 
   return (
     <div className="manager-ai-sidebar-entry">
-      {opened && createPortal(<div
-        ref={widget}
-        className="customer-ai-widget customer-ai-widget--docked manager-ai-widget"
-        data-open={open}
-      >
-        <div
-          className="customer-ai-panel-slot"
-          inert={open ? undefined : ""}
-          aria-hidden={!open}
-        >
-          <ManagerAiPanel
-            chat={chat}
-            close={close}
-            closeRef={closeButton}
-            id={id}
-            open={open}
-          />
-        </div>
-      </div>, document.body)}
+      {opened &&
+        createPortal(
+          <div
+            ref={widget}
+            className="customer-ai-widget customer-ai-widget--docked manager-ai-widget"
+            data-open={open}
+          >
+            <div
+              className="customer-ai-panel-slot"
+              inert={open ? undefined : ""}
+              aria-hidden={!open}
+            >
+              <ManagerAiPanel
+                chat={chat}
+                close={close}
+                closeRef={closeButton}
+                id={id}
+                open={open}
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
       <button
         ref={launcher}
         className="manager-nav-item manager-ai-sidebar-launcher"

@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDate, formatWallTime } from "../../lib/localDate.js";
 import { useEffect } from "react";
@@ -18,7 +20,11 @@ export default function ChefServiceHoursPage() {
     loading: true,
     error: "",
   }));
-  const { initialLoading, refreshing } = useLoadingPhase(loading, Boolean(data), error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    Boolean(data),
+    error,
+  );
 
   useEffect(() => {
     let active = true;
@@ -52,11 +58,14 @@ export default function ChefServiceHoursPage() {
               <article className="chef-service-today">
                 <Clock3 size={22} />
                 <div>
-                  <span>Today's service</span>
+                  <span>Today’s service</span>
                   <strong>
                     {data.today?.is_open
                       ? data.today.periods
-                          .map((item) => `${formatWallTime(item.opens)}–${formatWallTime(item.closes)}`)
+                          .map(
+                            (item) =>
+                              `${formatWallTime(item.opens)}–${formatWallTime(item.closes)}`,
+                          )
                           .join(" · ")
                       : "Closed today"}
                   </strong>
@@ -72,7 +81,8 @@ export default function ChefServiceHoursPage() {
                       {day.periods.length ? (
                         day.periods.map((period, index) => (
                           <span key={index}>
-                            {formatWallTime(period.opens)} – {formatWallTime(period.closes)}
+                            {formatWallTime(period.opens)} –{" "}
+                            {formatWallTime(period.closes)}
                           </span>
                         ))
                       ) : (

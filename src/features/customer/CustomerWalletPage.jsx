@@ -16,7 +16,8 @@ import { requestJson } from "../../lib/authApi.js";
 import { useRealtimeEvents } from "../../lib/useRealtimeEvents.js";
 import { ProfileFrame } from "./CustomerReservationsPage.jsx";
 import Pagination from "../../components/Pagination.jsx";
-import TransactionInvoiceButton from "../../components/TransactionInvoice.jsx";
+// Keeps the shared invoice styles at their established position in the CSS bundle.
+import "../../assets/css/TransactionInvoice.css";
 import "../../assets/css/CustomerProfilePage.css";
 
 function loadRazorpayCheckout() {
@@ -40,8 +41,12 @@ export default function CustomerWalletPage() {
   const [
     { user, wallet, error, amount, topupBusy, notice },
     {
-      user: setUser, wallet: setWallet, error: setError, amount: setAmount,
-      topupBusy: setTopupBusy, notice: setNotice,
+      user: setUser,
+      wallet: setWallet,
+      error: setError,
+      amount: setAmount,
+      topupBusy: setTopupBusy,
+      notice: setNotice,
     },
   ] = usePageState("CustomerWalletPage", () => ({
     user: null,
@@ -54,18 +59,31 @@ export default function CustomerWalletPage() {
   const [pendingVerification, setPendingVerification] = useState(null);
   const [
     {
-      activityQuery, activityType, activityFrom, activityTo, activitySort,
-      activityPage, activityPageSize, activityTransactions, activityTotal,
-      activityLoading, activityError, activityRefresh,
+      activityQuery,
+      activityType,
+      activityFrom,
+      activityTo,
+      activitySort,
+      activityPage,
+      activityPageSize,
+      activityTransactions,
+      activityTotal,
+      activityLoading,
+      activityError,
+      activityRefresh,
     },
     {
-      activityQuery: setActivityQuery, activityType: setActivityType,
-      activityFrom: setActivityFrom, activityTo: setActivityTo,
-      activitySort: setActivitySort, activityPage: setActivityPage,
-      activityPageSize: setActivityPageSize,
+      activityQuery: setActivityQuery,
+      activityType: setActivityType,
+      activityFrom: setActivityFrom,
+      activityTo: setActivityTo,
+      activitySort: setActivitySort,
+      activityPage: setActivityPage,
       activityTransactions: setActivityTransactions,
-      activityTotal: setActivityTotal, activityLoading: setActivityLoading,
-      activityError: setActivityError, activityRefresh: setActivityRefresh,
+      activityTotal: setActivityTotal,
+      activityLoading: setActivityLoading,
+      activityError: setActivityError,
+      activityRefresh: setActivityRefresh,
     },
   ] = usePageState("CustomerWalletPage", () => ({
     activityQuery: "",
@@ -595,7 +613,11 @@ export default function CustomerWalletPage() {
             {activityError}
           </p>
         ) : activityLoading && activityTotal === 0 ? (
-          <LoadingState variant="table" columns={5} label="Loading wallet activity…" />
+          <LoadingState
+            variant="table"
+            columns={5}
+            label="Loading wallet activity…"
+          />
         ) : activityTotal === 0 &&
           wallet.transactions.length === 0 &&
           !activityQuery.trim() &&
@@ -621,53 +643,6 @@ export default function CustomerWalletPage() {
               const isTopUp = /wallet top.?up/i.test(
                 transaction.description || "",
               );
-              const linkedReference = /^(reservation|food-order):(.+)$/i.exec(
-                transaction.provider_reference || "",
-              );
-              const relatedId = transaction.related_id || linkedReference?.[2];
-              const relatedPrefix =
-                transaction.related_id ||
-                linkedReference?.[1]?.toLowerCase() === "reservation"
-                  ? "RES"
-                  : "ORD";
-              const invoice = {
-                category: isRefund
-                  ? "refund"
-                  : isTopUp
-                    ? "wallet_top_up"
-                    : "wallet",
-                transactionId: transaction.id,
-                transactionPrefix: isRefund ? "RFD" : "WLT",
-                relatedId,
-                relatedPrefix,
-                relatedLabel:
-                  relatedPrefix === "RES" ? "Reservation ID" : "Order ID",
-                typeLabel: transaction.description,
-                description: transaction.description,
-                amount: Math.abs(Number(transaction.amount || 0)),
-                subtotal: Math.abs(Number(transaction.amount || 0)),
-                currency: "INR",
-                status: isRefund ? "Refunded" : credit ? "Credited" : "Debited",
-                paymentMethod: isTopUp ? "Razorpay" : "DineBook wallet",
-                provider: isTopUp ? "Razorpay" : undefined,
-                providerReference: isTopUp
-                  ? transaction.provider_reference
-                  : undefined,
-                providerOrderReference: isTopUp
-                  ? transaction.provider_order_reference
-                  : undefined,
-                refundAmount: isRefund
-                  ? Math.abs(Number(transaction.amount || 0))
-                  : undefined,
-                refundStatus: isRefund ? "Refunded" : undefined,
-                refundReference: isRefund ? transaction.id : undefined,
-                originalPaymentReference: isRefund
-                  ? transaction.reference
-                  : undefined,
-                createdAt: transaction.created_at,
-                customerName: user?.name,
-                customerEmail: user?.email,
-              };
               return (
                 <article
                   className="customer-transaction-row wallet-transaction"

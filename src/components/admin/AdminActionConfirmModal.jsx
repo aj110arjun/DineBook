@@ -15,9 +15,7 @@ export default function AdminActionConfirmModal({
       resourceType="restaurant request"
       resourceName={subject}
       title={
-        approving
-          ? "Approve restaurant request?"
-          : "Reject restaurant request?"
+        approving ? "Approve restaurant request?" : "Reject restaurant request?"
       }
       description={
         approving

@@ -24,9 +24,17 @@
   justify-content: space-between;
   gap: 24px;
   min-height: 132px;
-  border-color: color-mix(in srgb, var(--color-primary) 20%, var(--color-border));
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 20%,
+    var(--color-border)
+  );
   background:
-    radial-gradient(ellipse at 2% 5%, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 58%),
+    radial-gradient(
+      ellipse at 2% 5%,
+      color-mix(in srgb, var(--color-primary) 9%, transparent),
+      transparent 58%
+    ),
     var(--color-surface);
 }
 
@@ -59,9 +67,14 @@
   height: 54px;
   flex: 0 0 54px;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, var(--color-border));
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary) 20%, var(--color-border));
   border-radius: 15px;
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 10%,
+    var(--color-surface)
+  );
   color: var(--color-primary);
 }
 
@@ -119,7 +132,9 @@
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: filter 160ms ease, transform 160ms ease;
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
 }
 
 .admin-restaurant-detail-layout .admin-restaurant-status-actions button:hover {
@@ -157,7 +172,11 @@
   flex: 0 0 32px;
   padding: 8px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 10%,
+    var(--color-surface)
+  );
   color: var(--color-primary);
 }
 
@@ -252,7 +271,8 @@
   background: linear-gradient(
     100deg,
     var(--color-surface-raised) 35%,
-    color-mix(in srgb, var(--color-text-muted) 9%, var(--color-surface-raised)) 50%,
+    color-mix(in srgb, var(--color-text-muted) 9%, var(--color-surface-raised))
+      50%,
     var(--color-surface-raised) 65%
   );
   background-size: 220% 100%;
@@ -265,7 +285,9 @@
   }
 }
 
-.admin-restaurant-detail-layout .admin-restaurant-hours .admin-restaurant-hours-day {
+.admin-restaurant-detail-layout
+  .admin-restaurant-hours
+  .admin-restaurant-hours-day {
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -340,8 +362,15 @@
   border-radius: 12px;
   background-color: var(--color-surface-raised);
   background-image:
-    linear-gradient(color-mix(in srgb, var(--color-border) 28%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--color-border) 28%, transparent) 1px, transparent 1px);
+    linear-gradient(
+      color-mix(in srgb, var(--color-border) 28%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-border) 28%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 30px 30px;
 }
 
@@ -572,7 +601,6 @@
   .admin-restaurant-detail-layout .admin-restaurant-detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
 }
 
 @media (max-width: 520px) {

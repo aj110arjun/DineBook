@@ -24,7 +24,6 @@ export default function ManagerLoginPage({ sessionError, retrySessionCheck }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-
     setError("");
     setSuccess("");
     setBusy(true);
@@ -69,7 +68,11 @@ export default function ManagerLoginPage({ sessionError, retrySessionCheck }) {
       {sessionError && (
         <div className="mb-5" role="alert">
           <Notice message={sessionError} />
-          <button className="mt-2 text-sm font-semibold text-wine underline" type="button" onClick={retrySessionCheck}>
+          <button
+            className="mt-2 text-sm font-semibold text-wine underline"
+            type="button"
+            onClick={retrySessionCheck}
+          >
             Retry session check
           </button>
         </div>
@@ -119,7 +122,7 @@ export default function ManagerLoginPage({ sessionError, retrySessionCheck }) {
       </CustomForm>
 
       <p className="mt-6 text-center text-sm text-stone-500">
-        Don't have a manager account?{" "}
+        Don’t have a manager account?{" "}
         <Link
           to="/manager/register"
           className="font-semibold text-wine hover:text-ink"

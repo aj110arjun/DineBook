@@ -28,7 +28,10 @@ export default function CustomerTransactionDetailsPage() {
   const [
     { user, transaction, busy, error },
     {
-      user: setUser, transaction: setTransaction, busy: setBusy, error: setError,
+      user: setUser,
+      transaction: setTransaction,
+      busy: setBusy,
+      error: setError,
     },
   ] = usePageState("CustomerTransactionDetailsPage", () => ({
     user: null,

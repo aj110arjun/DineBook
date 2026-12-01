@@ -10,8 +10,13 @@ export default function ManagerRestaurantLocationPage() {
   const [
     { query, pin, suggestions, busy, saving, message, error },
     {
-      query: setQuery, pin: setPin, suggestions: setSuggestions, busy: setBusy,
-      saving: setSaving, message: setMessage, error: setError,
+      query: setQuery,
+      pin: setPin,
+      suggestions: setSuggestions,
+      busy: setBusy,
+      saving: setSaving,
+      message: setMessage,
+      error: setError,
     },
   ] = usePageState("ManagerRestaurantLocationPage", () => ({
     query: "",

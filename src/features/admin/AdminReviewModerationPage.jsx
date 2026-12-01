@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDateTime } from "../../lib/localDate.js";
 import { confirmAction } from "../../lib/confirmDialog.js";
@@ -10,7 +12,11 @@ import Pagination from "../../components/Pagination.jsx";
 import "../../assets/css/ReviewsPage.css";
 
 const flagReasons = ["ABUSIVE", "HARASSMENT", "MISLEADING", "SPAM", "OTHER"];
-const flagStatuses = { PENDING: "Pending", RESOLVED: "Resolved", DISMISSED: "Dismissed" };
+const flagStatuses = {
+  PENDING: "Pending",
+  RESOLVED: "Resolved",
+  DISMISSED: "Dismissed",
+};
 
 function splitReviewAtReportedQuotes(content, explanation) {
   const quotes = Array.from(
@@ -30,14 +36,19 @@ export default function AdminReviewModerationPage() {
   const [
     { data, loading, error, actionError, busy, query, refresh, reasons },
     {
-      data: setData, loading: setLoading, error: setError,
-      actionError: setActionError, busy: setBusy, query: setQuery,
-      refresh: setRefresh, reasons: setReasons,
+      data: setData,
+      loading: setLoading,
+      error: setError,
+      actionError: setActionError,
+      busy: setBusy,
+      query: setQuery,
+      refresh: setRefresh,
+      reasons: setReasons,
     },
   ] = usePageState("AdminReviewModerationPage", () => ({
     data: {
       items: [],
-      total: 0
+      total: 0,
     },
     loading: true,
     error: "",
@@ -50,13 +61,17 @@ export default function AdminReviewModerationPage() {
       status: "PENDING",
       reason: "",
       rating: "",
-      sort: "oldest"
+      sort: "oldest",
     },
     refresh: 0,
     reasons: {},
   }));
 
-  const { initialLoading, refreshing } = useLoadingPhase(loading, data.items.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    data.items.length,
+    error,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -157,7 +172,9 @@ export default function AdminReviewModerationPage() {
             >
               <option value="ALL">All statuses</option>
               {Object.entries(flagStatuses).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
           </label>
@@ -205,10 +222,14 @@ export default function AdminReviewModerationPage() {
             Flags per page
             <select
               value={query.pageSize}
-              onChange={(event) => changeFilter("pageSize", Number(event.target.value))}
+              onChange={(event) =>
+                changeFilter("pageSize", Number(event.target.value))
+              }
             >
               {[10, 25, 50].map((size) => (
-                <option key={size} value={size}>{size}</option>
+                <option key={size} value={size}>
+                  {size}
+                </option>
               ))}
             </select>
           </label>
@@ -218,112 +239,125 @@ export default function AdminReviewModerationPage() {
             {error || actionError}
           </p>
         )}
-        {initialLoading && <LoadingState variant="list" label="Loading flagged reviews…" />}
+        {initialLoading && (
+          <LoadingState variant="list" label="Loading flagged reviews…" />
+        )}
         {refreshing && <RefreshIndicator active />}
-        {!initialLoading && !error && data.items.map((row) => {
-          const { review } = row;
-          const contentParts = splitReviewAtReportedQuotes(
-            review.content,
-            row.explanation,
-          );
-          const isPending = row.flag_status === "PENDING";
-          const canDelete =
-            isPending &&
-            row.flagged_by === "MANAGER" &&
-            ["PUBLISHED", "HIDDEN"].includes(review.status);
-          return (
-            <article
-              className="reviews-card admin-review-card"
-              key={row.flag_id}
-            >
-              <section className="admin-review-evidence">
-                <h3>Review content</h3>
-                <blockquote>
-                  {contentParts.map((part, index) =>
-                    index % 2 === 1 ? <mark key={index}>{part}</mark> : part,
-                  )}
-                </blockquote>
-                <p className="admin-review-meta">
-                  Review by {review.customer_name} ·{" "}
-                  {review.restaurant_name || "Restaurant"} · {review.rating}/5
-                  {review.food_name && <> · {review.food_name}</>}
-                </p>
-              </section>
-              <section className="admin-review-report">
-                <header>
-                  <h3>Why it was flagged</h3>
-                  <span className="admin-review-category">
-                    {row.reason.replaceAll("_", " ").toLowerCase()}
-                  </span>
-                  <span className="admin-review-flag-status">
-                    {flagStatuses[row.flag_status] || row.flag_status}
-                  </span>
-                </header>
-                <p>
-                  {row.explanation?.trim() ||
-                    "The manager did not provide an explanation."}
-                </p>
-                <p className="admin-review-meta">
-                  {contentParts.length > 1
-                    ? "Highlighted text matches a quote in the report."
-                    : "No specific passage could be matched to the report."}
-                </p>
-                <p className="admin-review-meta">
-                  Flagged by {row.reporter_name} ·{" "}
-                  <time dateTime={row.reported_at}>
-                    {formatLocalDateTime(row.reported_at, { timeStyle: "medium" })}
-                  </time>
-                </p>
-              </section>
-              {canDelete && (
-                <label className="admin-review-reason">
-                  Removal reason (required to delete)
-                  <textarea
-                    value={reasons[row.review.id] || ""}
-                    onChange={(event) =>
-                      setReasons({
-                        ...reasons,
-                        [row.review.id]: event.target.value,
-                      })
-                    }
-                    placeholder="Explain why this review should be removed"
-                  />
-                </label>
-              )}
-              {isPending && (
-                <div className="reviews-toolbar admin-review-actions">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => act(row, "DISMISS_FLAG")}
-                  >
-                    Keep review
-                  </button>
-                  {canDelete && (
+        {!initialLoading &&
+          !error &&
+          data.items.map((row) => {
+            const { review } = row;
+            const contentParts = splitReviewAtReportedQuotes(
+              review.content,
+              row.explanation,
+            );
+            const isPending = row.flag_status === "PENDING";
+            const canDelete =
+              isPending &&
+              row.flagged_by === "MANAGER" &&
+              ["PUBLISHED", "HIDDEN"].includes(review.status);
+            return (
+              <article
+                className="reviews-card admin-review-card"
+                key={row.flag_id}
+              >
+                <section className="admin-review-evidence">
+                  <h3>Review content</h3>
+                  <blockquote>
+                    {contentParts.map((part, index) =>
+                      index % 2 === 1 ? <mark key={index}>{part}</mark> : part,
+                    )}
+                  </blockquote>
+                  <p className="admin-review-meta">
+                    Review by {review.customer_name} ·{" "}
+                    {review.restaurant_name || "Restaurant"} · {review.rating}/5
+                    {review.food_name && <> · {review.food_name}</>}
+                  </p>
+                </section>
+                <section className="admin-review-report">
+                  <header>
+                    <h3>Why it was flagged</h3>
+                    <span className="admin-review-category">
+                      {row.reason.replaceAll("_", " ").toLowerCase()}
+                    </span>
+                    <span className="admin-review-flag-status">
+                      {flagStatuses[row.flag_status] || row.flag_status}
+                    </span>
+                  </header>
+                  <p>
+                    {row.explanation?.trim() ||
+                      "The manager did not provide an explanation."}
+                  </p>
+                  <p className="admin-review-meta">
+                    {contentParts.length > 1
+                      ? "Highlighted text matches a quote in the report."
+                      : "No specific passage could be matched to the report."}
+                  </p>
+                  <p className="admin-review-meta">
+                    Flagged by {row.reporter_name} ·{" "}
+                    <time dateTime={row.reported_at}>
+                      {formatLocalDateTime(row.reported_at, {
+                        timeStyle: "medium",
+                      })}
+                    </time>
+                  </p>
+                </section>
+                {canDelete && (
+                  <label className="admin-review-reason">
+                    Removal reason (required to delete)
+                    <textarea
+                      value={reasons[row.review.id] || ""}
+                      onChange={(event) =>
+                        setReasons({
+                          ...reasons,
+                          [row.review.id]: event.target.value,
+                        })
+                      }
+                      placeholder="Explain why this review should be removed"
+                    />
+                  </label>
+                )}
+                {isPending && (
+                  <div className="reviews-toolbar admin-review-actions">
                     <button
                       type="button"
-                      disabled={busy || (reasons[row.review.id] || "").trim().length < 8}
-                      onClick={() => act(row, "DELETE")}
+                      disabled={busy}
+                      onClick={() => act(row, "DISMISS_FLAG")}
                     >
-                      Delete review
+                      Keep review
                     </button>
-                  )}
-                </div>
-              )}
-            </article>
-          );
-        })}
-        {!initialLoading && !error && (
-          data.total > 0 ? (
+                    {canDelete && (
+                      <button
+                        type="button"
+                        disabled={
+                          busy ||
+                          (reasons[row.review.id] || "").trim().length < 8
+                        }
+                        onClick={() => act(row, "DELETE")}
+                      >
+                        Delete review
+                      </button>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        {!initialLoading &&
+          !error &&
+          (data.total > 0 ? (
             <Pagination
               page={query.page}
               pageSize={query.pageSize}
               total={data.total}
               label={data.total === 1 ? "flag" : "flags"}
-              onPageChange={(page) => setQuery((current) => ({ ...current, page }))}
+              onPageChange={(page) =>
+                setQuery((current) => ({ ...current, page }))
+              }
             />
-          ) : <p>No reports match these filters.</p>
-        )}
+          ) : (
+            <p>No reports match these filters.</p>
+          ))}
       </main>
     </AdminLayout>
   );

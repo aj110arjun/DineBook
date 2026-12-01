@@ -140,8 +140,18 @@ export default function AdminTransactionDetailsPage() {
                     ["Transaction ID", readableId(item.transaction_id, "TXN")],
                     ["Payment method", humanize(item.payment_method)],
                     ["Refund status", humanize(item.refund_status)],
-                    ["Created", formatLocalDateTime(item.created_at, { timeStyle: "medium" })],
-                    ["Updated", formatLocalDateTime(item.updated_at, { timeStyle: "medium" })],
+                    [
+                      "Created",
+                      formatLocalDateTime(item.created_at, {
+                        timeStyle: "medium",
+                      }),
+                    ],
+                    [
+                      "Updated",
+                      formatLocalDateTime(item.updated_at, {
+                        timeStyle: "medium",
+                      }),
+                    ],
                     ["Provider order reference", item.razorpay_order_id],
                     ["Provider payment reference", item.razorpay_payment_id],
                   ]}
@@ -151,7 +161,10 @@ export default function AdminTransactionDetailsPage() {
                   fields={[
                     [
                       "Restaurant",
-                      <Link to={`/admin/restaurants/${restaurantId}`}>
+                      <Link
+                        key="restaurant"
+                        to={`/admin/restaurants/${restaurantId}`}
+                      >
                         {item.restaurant_name}
                       </Link>,
                     ],
@@ -172,7 +185,10 @@ export default function AdminTransactionDetailsPage() {
                     ["Reservation ID", readableId(item.reservation_id, "RES")],
                     ...(!order
                       ? [
-                          ["Reservation date", formatLocalDate(item.reservation_date)],
+                          [
+                            "Reservation date",
+                            formatLocalDate(item.reservation_date),
+                          ],
                           [
                             "Reservation status",
                             humanize(item.reservation_status),

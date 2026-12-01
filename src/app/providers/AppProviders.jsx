@@ -10,7 +10,9 @@ export default function AppProviders({ children }) {
   return (
     <Provider store={store}>
       <QueryProvider>
-        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <BrowserRouter
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
           <AccountPreferencesProvider>{children}</AccountPreferencesProvider>
         </BrowserRouter>
       </QueryProvider>

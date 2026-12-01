@@ -1,9 +1,20 @@
-import FoodOfferBadges, { ItemOfferSaving } from "../../components/FoodOfferBadges.jsx";
+import FoodOfferBadges, {
+  ItemOfferSaving,
+} from "../../components/FoodOfferBadges.jsx";
 import useCartOffer from "../../lib/useCartOffer.js";
-import { isCoupon, isCurrentOffer, appliedOfferIds, appliedOfferLabel } from "../../lib/foodOffers.js";
+import {
+  isCoupon,
+  isCurrentOffer,
+  appliedOfferIds,
+  appliedOfferLabel,
+} from "../../lib/foodOffers.js";
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
-import { formatWallTime, formatLocalDate, formatLocalDateTime } from "../../lib/localDate.js";
+import {
+  formatWallTime,
+  formatLocalDate,
+  formatLocalDateTime,
+} from "../../lib/localDate.js";
 import { confirmAction } from "../../lib/confirmDialog.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { useEffect, useRef } from "react";
@@ -26,9 +37,11 @@ import TransactionInvoiceButton from "../../components/TransactionInvoice.jsx";
 import { reservationFeeLineItems } from "../../lib/reservationPricing.js";
 import { useRealtimeEvents } from "../../lib/useRealtimeEvents.js";
 import "../../assets/css/CustomerRestaurantReviews.css";
-import { demoCustomer, demoSessionKey } from "../../data/demoCustomer.js";
+import { demoCustomer } from "../../data/demoCustomer.js";
 import { ProfileFrame } from "./CustomerReservationsPage.jsx";
 import "../../assets/css/CustomerProfilePage.css";
+import { isDemoCustomerSession } from "../../lib/demoSession.js";
+import { customerCancelReservationRequest } from "../../lib/reservationRequests.js";
 
 const timeText = (value) => formatWallTime(value);
 const title = (value) =>
@@ -197,21 +210,50 @@ export default function CustomerReservationDetailsPage() {
   const navigate = useNavigate();
   const [
     {
-      user, reservation, loading, error, notice, busy, reloadKey,
-      confirmCancellation, orderMenu, availableOffers, cart, offerCode,
-      orderError, orderTaxPercent, myReviews, reviewForm,
-      editingReviewId, reviewBusy, reviewError, reviewMessage, hoverRating,
+      user,
+      reservation,
+      loading,
+      error,
+      notice,
+      busy,
+      reloadKey,
+      confirmCancellation,
+      orderMenu,
+      availableOffers,
+      cart,
+      offerCode,
+      orderError,
+      orderTaxPercent,
+      myReviews,
+      reviewForm,
+      editingReviewId,
+      reviewBusy,
+      reviewError,
+      reviewMessage,
+      hoverRating,
     },
     {
-      user: setUser, reservation: setReservation, loading: setLoading,
-      error: setError, notice: setNotice, busy: setBusy, reloadKey: setReloadKey,
-      confirmCancellation: setConfirmCancellation, orderMenu: setOrderMenu,
-      availableOffers: setAvailableOffers, cart: setCart, offerCode: setOfferCode,
+      user: setUser,
+      reservation: setReservation,
+      loading: setLoading,
+      error: setError,
+      notice: setNotice,
+      busy: setBusy,
+      reloadKey: setReloadKey,
+      confirmCancellation: setConfirmCancellation,
+      orderMenu: setOrderMenu,
+      availableOffers: setAvailableOffers,
+      cart: setCart,
+      offerCode: setOfferCode,
       orderError: setOrderError,
-      orderTaxPercent: setOrderTaxPercent, myReviews: setMyReviews,
-      reviewForm: setReviewForm, editingReviewId: setEditingReviewId,
-      reviewBusy: setReviewBusy, reviewError: setReviewError,
-      reviewMessage: setReviewMessage, hoverRating: setHoverRating,
+      orderTaxPercent: setOrderTaxPercent,
+      myReviews: setMyReviews,
+      reviewForm: setReviewForm,
+      editingReviewId: setEditingReviewId,
+      reviewBusy: setReviewBusy,
+      reviewError: setReviewError,
+      reviewMessage: setReviewMessage,
+      hoverRating: setHoverRating,
     },
   ] = usePageState("CustomerReservationDetailsPage", () => ({
     user: null,
@@ -231,7 +273,7 @@ export default function CustomerReservationDetailsPage() {
     myReviews: [],
     reviewForm: {
       rating: 5,
-      content: ""
+      content: "",
     },
     editingReviewId: null,
     reviewBusy: false,
@@ -284,12 +326,7 @@ export default function CustomerReservationDetailsPage() {
   }
 
   useRealtimeEvents({
-    enabled:
-      Boolean(user) &&
-      !(
-        import.meta.env.DEV &&
-        sessionStorage.getItem(demoSessionKey) === "active"
-      ),
+    enabled: Boolean(user) && !isDemoCustomerSession(),
     onEvent: (event) => {
       if (!event) return;
 
@@ -344,9 +381,7 @@ export default function CustomerReservationDetailsPage() {
         controller.abort();
       }
     }, 20000);
-    const demo =
-      import.meta.env.DEV &&
-      sessionStorage.getItem(demoSessionKey) === "active";
+    const demo = isDemoCustomerSession();
     (demo
       ? Promise.resolve(demoCustomer)
       : requestJson("/api/customer/me", { signal: controller.signal })
@@ -370,10 +405,8 @@ export default function CustomerReservationDetailsPage() {
     setBusy(true);
     setNotice("");
     try {
-      const result = await requestJson(
-        `/api/customer/reservations/${reservationId}/cancel`,
-        { method: "POST" },
-      );
+      const request = customerCancelReservationRequest(reservationId);
+      const result = await requestJson(request.path, request.options);
       const refund = Number(result.wallet_refund || 0);
       setNotice(
         refund > 0
@@ -506,8 +539,18 @@ export default function CustomerReservationDetailsPage() {
       setReviewError(reason.message);
     }
   }
-  const { result: offerResult, busy: offerBusy, error: offerError, ready: offerReady, applyCoupon, clearCoupon, refresh: refreshOffer } = useCartOffer({
-    reservationId, items: cart, enabled: reservation?.status === "SEATED",
+  const {
+    result: offerResult,
+    busy: offerBusy,
+    error: offerError,
+    ready: offerReady,
+    applyCoupon,
+    clearCoupon,
+    refresh: refreshOffer,
+  } = useCartOffer({
+    reservationId,
+    items: cart,
+    enabled: reservation?.status === "SEATED",
   });
   const availableVariants = orderMenu
     .flatMap((category) => category.foods || [])
@@ -529,7 +572,8 @@ export default function CustomerReservationDetailsPage() {
     cartSubtotal -
       (offerResult?.valid ? Number(offerResult.discount_amount) : 0),
   );
-  const cartTaxAmount = offerResult?.tax_amount ?? Math.round(cartNet * orderTaxPercent) / 100;
+  const cartTaxAmount =
+    offerResult?.tax_amount ?? Math.round(cartNet * orderTaxPercent) / 100;
   const cartTotalWithTax = offerResult?.total ?? cartNet + cartTaxAmount;
   const cartFoodIds = new Set(
     cart.flatMap((line) =>
@@ -597,7 +641,10 @@ export default function CustomerReservationDetailsPage() {
             reservation_id: reservationId,
             items: cart,
             expected_total: cartTotalWithTax,
-            offer_code: offerResult?.valid && isCoupon(offerResult.offer) ? offerResult.offer.code : null,
+            offer_code:
+              offerResult?.valid && isCoupon(offerResult.offer)
+                ? offerResult.offer.code
+                : null,
             payment_method: "PAY_AT_DESK",
           }),
         },
@@ -686,7 +733,9 @@ export default function CustomerReservationDetailsPage() {
                 <div>
                   <CalendarDays aria-hidden="true" />
                   <span>Date</span>
-                  <strong>{formatLocalDate(reservation.reservation_date)}</strong>
+                  <strong>
+                    {formatLocalDate(reservation.reservation_date)}
+                  </strong>
                 </div>
                 <div>
                   <Clock3 aria-hidden="true" />
@@ -736,10 +785,13 @@ export default function CustomerReservationDetailsPage() {
                   ].indexOf(stage);
                   const stamp =
                     stage === "SEATED"
-                      ? reservation.timestamps?.checked_in_at || reservation.checked_in_at
+                      ? reservation.timestamps?.checked_in_at ||
+                        reservation.checked_in_at
                       : stage === "COMPLETED"
-                        ? reservation.timestamps?.completed_at || reservation.completed_at
-                        : reservation.timestamps?.created_at || reservation.created_at;
+                        ? reservation.timestamps?.completed_at ||
+                          reservation.completed_at
+                        : reservation.timestamps?.created_at ||
+                          reservation.created_at;
                   return (
                     <li
                       key={stage}
@@ -790,8 +842,10 @@ export default function CustomerReservationDetailsPage() {
               </span>
               {Number(reservation.extra_hours) > 0 && (
                 <span className="reservation-payment-method">
-                  Base ₹{Number(reservation.base_fee_amount || 0).toFixed(2)} · Extra time: {reservation.extra_hours} hr
-                  {" "}× ₹{Number(reservation.extra_hour_rate || 0).toFixed(2)} = ₹{Number(reservation.extra_fee_amount || 0).toFixed(2)}
+                  Base ₹{Number(reservation.base_fee_amount || 0).toFixed(2)} ·
+                  Extra time: {reservation.extra_hours} hr × ₹
+                  {Number(reservation.extra_hour_rate || 0).toFixed(2)} = ₹
+                  {Number(reservation.extra_fee_amount || 0).toFixed(2)}
                 </span>
               )}
               <TransactionInvoiceButton
@@ -894,7 +948,10 @@ export default function CustomerReservationDetailsPage() {
                         <div>
                           <b>{food.name}</b>
                           <small>{food.category_name}</small>
-                          <FoodOfferBadges offers={availableOffers} food={food} />
+                          <FoodOfferBadges
+                            offers={availableOffers}
+                            food={food}
+                          />
                         </div>
                         {(food.variants || [])
                           .filter((v) => v.is_available)
@@ -911,7 +968,11 @@ export default function CustomerReservationDetailsPage() {
                                 <span>
                                   {variant.name} · ₹
                                   {Number(variant.price).toFixed(2)}
-                                  <ItemOfferSaving discount={offerResult?.item_discounts?.[variant.id]} />
+                                  <ItemOfferSaving
+                                    discount={
+                                      offerResult?.item_discounts?.[variant.id]
+                                    }
+                                  />
                                 </span>
                                 <div>
                                   {quantity > 0 && (
@@ -974,7 +1035,10 @@ export default function CustomerReservationDetailsPage() {
                               : `₹${Number(offer.discount_percent).toFixed(2)} off`}
                           </span>
                           <small>
-                            {isCoupon(offer) ? `Coupon ${offer.code}` : "Automatic offer"} · Min. subtotal ₹
+                            {isCoupon(offer)
+                              ? `Coupon ${offer.code}`
+                              : "Automatic offer"}{" "}
+                            · Min. subtotal ₹
                             {Number(offer.minimum_subtotal).toFixed(2)}
                           </small>
                         </div>
@@ -985,7 +1049,9 @@ export default function CustomerReservationDetailsPage() {
                         >
                           {appliedOfferIds(offerResult).includes(offer.id)
                             ? "Applied"
-                            : isCoupon(offer) ? "Apply coupon" : "Automatic"}
+                            : isCoupon(offer)
+                              ? "Apply coupon"
+                              : "Automatic"}
                         </button>
                       </article>
                     ))}
@@ -1017,8 +1083,17 @@ export default function CustomerReservationDetailsPage() {
                       </button>
                     )}
                   </div>
-                  {offerError && <p role="alert" className="customer-food-error">{offerError}<button type="button" onClick={refreshOffer}>Retry discount check</button></p>}
-                  {offerBusy && <p role="status">Checking the best discount…</p>}
+                  {offerError && (
+                    <p role="alert" className="customer-food-error">
+                      {offerError}
+                      <button type="button" onClick={refreshOffer}>
+                        Retry discount check
+                      </button>
+                    </p>
+                  )}
+                  {offerBusy && (
+                    <p role="status">Checking the best discount…</p>
+                  )}
                   {offerResult?.valid && (
                     <p className="customer-offer-valid">
                       {appliedOfferLabel(offerResult)} applied · −₹
@@ -1139,7 +1214,8 @@ export default function CustomerReservationDetailsPage() {
                             : undefined,
                         providerReference: order.razorpay_payment_id,
                         providerOrderReference: order.razorpay_order_id,
-                        createdAt: order.timestamps?.created_at || order.created_at,
+                        createdAt:
+                          order.timestamps?.created_at || order.created_at,
                         merchantName:
                           order.restaurant_name || reservation.restaurant_name,
                         merchantLocation:
@@ -1163,7 +1239,9 @@ export default function CustomerReservationDetailsPage() {
                     {order.completed_at && (
                       <small>
                         Completed{" "}
-                        {formatLocalDateTime(order.timestamps?.completed_at || order.completed_at)}
+                        {formatLocalDateTime(
+                          order.timestamps?.completed_at || order.completed_at,
+                        )}
                       </small>
                     )}
                     {order.status_reason && (

@@ -24,7 +24,7 @@ export default function ManagerStaffPage() {
       chefsError,
       resendingId,
       inviteError,
-      InviteSuccess,
+      inviteSuccess,
     },
     {
       saving: setSaving,
@@ -36,7 +36,7 @@ export default function ManagerStaffPage() {
       chefsError: setChefsError,
       resendingId: setResendingId,
       inviteError: setInviteError,
-      InviteSuccess: setInviteSuccess,
+      inviteSuccess: setInviteSuccess,
     },
   ] = usePageState("ManagerStaffPage", () => ({
     saving: false,
@@ -48,7 +48,7 @@ export default function ManagerStaffPage() {
     chefsError: "",
     resendingId: "",
     inviteError: "",
-    InviteSuccess: "",
+    inviteSuccess: "",
   }));
 
   const { initialLoading, refreshing } = useLoadingPhase(
@@ -194,8 +194,10 @@ export default function ManagerStaffPage() {
                 change it at first sign-in.
               </p>
 
+              <Notice message={error} />
+              <Notice message={success} type="success" />
               <Notice message={inviteError} />
-              <Notice message={InviteSuccess} type="success" />
+              <Notice message={inviteSuccess} type="success" />
 
               <button
                 type="submit"

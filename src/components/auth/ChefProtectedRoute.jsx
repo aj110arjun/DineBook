@@ -1,21 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { requestJson } from "../../lib/authApi.js";
+import {
+  resolveSessionCheckFailure,
+  SESSION_CHECK_INTERVAL_MS,
+  SESSION_CHECK_TIMEOUT_MS,
+  sessionEndNotice,
+} from "../../lib/sessionGuard.js";
 import NotificationSession from "../notifications/NotificationSession.jsx";
 import { useAccountPreferences } from "../preferences/AccountPreferences.jsx";
-
-const SESSION_CHECK_INTERVAL = 50000;
+import SessionCheckScreen from "./SessionCheckScreen.jsx";
 
 export default function ChefProtectedRoute() {
   const preferences = useAccountPreferences();
+  const setPreferredChefId = preferences?.setChefId;
   const location = useLocation();
   const { pathname } = location;
   const verifiedChef = location.state?.verifiedChef;
+  // undefined = checking; null = signed out; object = authenticated.
   const [chef, setChef] = useState(() => verifiedChef ?? undefined);
   const [suspended, setSuspended] = useState(false);
+  const [error, setError] = useState("");
   const [sessionVersion, setSessionVersion] = useState(0);
   const pendingCheck = useRef(null);
   const hasVerifiedChefHandoff = useRef(Boolean(verifiedChef));
+  // Mirrors `chef` for the async check, which must not re-run when it changes.
+  const hasSession = useRef(Boolean(verifiedChef));
 
   useEffect(() => {
     if (hasVerifiedChefHandoff.current) {
@@ -25,7 +35,7 @@ export default function ChefProtectedRoute() {
       // immediately repeating the same request on the dashboard.
       const timer = window.setTimeout(
         () => setSessionVersion((version) => version + 1),
-        SESSION_CHECK_INTERVAL,
+        SESSION_CHECK_INTERVAL_MS,
       );
       return () => window.clearTimeout(timer);
     }
@@ -40,8 +50,9 @@ export default function ChefProtectedRoute() {
         pendingCheck.current = {
           version: sessionVersion,
           request: requestJson("/api/chef/me", {
-            timeout: 5000,
-            fallbackMessage: "Chef authentication required.",
+            timeout: SESSION_CHECK_TIMEOUT_MS,
+            fallbackMessage:
+              "Unable to check your chef account. Please try again.",
           }),
         };
       }
@@ -49,13 +60,25 @@ export default function ChefProtectedRoute() {
       try {
         const profile = await check.request;
         if (active) {
+          hasSession.current = true;
+          setError("");
           setChef(profile);
-          timer = window.setTimeout(checkChef, SESSION_CHECK_INTERVAL);
+          timer = window.setTimeout(checkChef, SESSION_CHECK_INTERVAL_MS);
         }
-      } catch (error) {
-        if (active) {
-          setSuspended(/suspend/i.test(error.message));
+      } catch (reason) {
+        if (!active) return;
+        const failure = resolveSessionCheckFailure(reason, {
+          hasSession: hasSession.current,
+        });
+        if (failure.outcome === "signed-out") {
+          hasSession.current = false;
+          setSuspended(failure.suspended);
           setChef(null);
+        } else if (failure.outcome === "keep") {
+          // Transient failure while signed in: keep the session, retry later.
+          timer = window.setTimeout(checkChef, SESSION_CHECK_INTERVAL_MS);
+        } else {
+          setError(failure.message);
         }
       } finally {
         if (pendingCheck.current === check) pendingCheck.current = null;
@@ -69,39 +92,47 @@ export default function ChefProtectedRoute() {
     };
   }, [sessionVersion]);
 
+  const chefId = chef?.id;
+  const mustChangePassword = chef?.must_change_password;
   useEffect(() => {
-    preferences?.setChefId(chef && !chef.must_change_password && pathname !== "/chef/change-password" ? chef.id : null);
-  }, [chef?.id, chef?.must_change_password, pathname, preferences?.setChefId]);
+    setPreferredChefId?.(
+      chefId && !mustChangePassword && pathname !== "/chef/change-password"
+        ? chefId
+        : null,
+    );
+  }, [chefId, mustChangePassword, pathname, setPreferredChefId]);
 
-  function refreshChef() {
+  const refreshChef = useCallback(() => {
+    hasSession.current = false;
+    setError("");
     setChef(undefined);
     setSessionVersion((version) => version + 1);
-  }
-
-  const updateChefProfile = useCallback((profile) => {
-    setChef((current) => current?.id === profile.id ? {
-      ...current, name: profile.name, phone: profile.phone, avatar_url: profile.avatar_url,
-    } : current);
   }, []);
 
-  if (chef === undefined) {
-    return (
-      <main className="landing-loading" aria-live="polite">
-        <span className="loading-mark">D</span>
-        <p>Checking chef account…</p>
-      </main>
+  const updateChefProfile = useCallback((profile) => {
+    setChef((current) =>
+      current?.id === profile.id
+        ? {
+            ...current,
+            name: profile.name,
+            phone: profile.phone,
+            avatar_url: profile.avatar_url,
+          }
+        : current,
     );
+  }, []);
+
+  if (chef === undefined && error) {
+    return <SessionCheckScreen error={error} onRetry={refreshChef} />;
   }
+  if (chef === undefined)
+    return <SessionCheckScreen message="Checking chef account…" />;
   if (!chef)
     return (
       <Navigate
         to="/chef/login"
         replace
-        state={{
-          notice: suspended
-            ? "Your restaurant has been suspended. You have been signed out."
-            : "Your session has ended. Please sign in again.",
-        }}
+        state={{ notice: sessionEndNotice({ suspended, hadSession: true }) }}
       />
     );
   if (chef.must_change_password && pathname !== "/chef/change-password") {
@@ -111,7 +142,9 @@ export default function ChefProtectedRoute() {
     return <Navigate to="/chef/dashboard" replace />;
   }
   const outlet = <Outlet context={{ chef, refreshChef, updateChefProfile }} />;
-  return chef.must_change_password ? outlet : (
+  return chef.must_change_password ? (
+    outlet
+  ) : (
     <NotificationSession key={chef.id}>{outlet}</NotificationSession>
   );
 }

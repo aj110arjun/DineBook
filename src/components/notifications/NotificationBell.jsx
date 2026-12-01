@@ -226,7 +226,9 @@ export default function NotificationBell({ role, enabled = true }) {
                   item.category || "SYSTEM",
                 ).toUpperCase();
                 const Icon = CATEGORY_ICONS[category] || Bell;
-                const timestamp = formatTimeAgo(item.created_at, { compact: true });
+                const timestamp = formatTimeAgo(item.created_at, {
+                  compact: true,
+                });
                 return (
                   <button
                     type="button"
@@ -252,7 +254,9 @@ export default function NotificationBell({ role, enabled = true }) {
                             <span aria-hidden="true">·</span>
                             <time
                               dateTime={item.created_at}
-                              title={formatLocalDateTime(item.created_at, { timeStyle: "medium" })}
+                              title={formatLocalDateTime(item.created_at, {
+                                timeStyle: "medium",
+                              })}
                             >
                               {timestamp}
                             </time>

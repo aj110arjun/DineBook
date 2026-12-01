@@ -1,4 +1,6 @@
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -16,6 +18,16 @@ import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import ConfirmActionDialog from "../../components/ConfirmActionDialog.jsx";
 import ManagerFloorZones from "../../components/manager/ManagerFloorZones.jsx";
 import "../../assets/css/ManagerFloorZones.css";
+import {
+  canDeactivateFloor,
+  cleanName,
+  deactivateFloorRequest,
+  deleteTableRequest,
+  deleteZoneRequest,
+  floorRequest,
+  tableRequest,
+  zoneRequest,
+} from "../../lib/floorRequests.js";
 
 const statusLabels = {
   available: "Available",
@@ -29,26 +41,72 @@ export default function ManagerFloorsPage() {
   const [loading, setLoading] = useState(true);
   const [
     {
-      floors, floorFilter, statusFilter, tableQuery, capacityFilter, typeFilter,
-      tableSort, form, name, floorNumber, description, floorId, number, seats,
-      reservationFee, extraHourFee, gridRow, gridCol, shape, tableStatus,
-      editingTable, editingFloor, error, notice, saving, pendingConfirmation,
-      zoneFilter, zoneId, zoneName, zoneFloorId, editingZone, floorZoneNames,
+      floors,
+      floorFilter,
+      statusFilter,
+      tableQuery,
+      capacityFilter,
+      typeFilter,
+      tableSort,
+      form,
+      name,
+      floorNumber,
+      description,
+      floorId,
+      number,
+      seats,
+      reservationFee,
+      extraHourFee,
+      gridRow,
+      gridCol,
+      shape,
+      tableStatus,
+      editingTable,
+      editingFloor,
+      error,
+      notice,
+      saving,
+      pendingConfirmation,
+      zoneFilter,
+      zoneId,
+      zoneName,
+      zoneFloorId,
+      editingZone,
+      floorZoneNames,
     },
     {
-      floors: setFloors, floorFilter: setFloorFilter,
-      statusFilter: setStatusFilter, tableQuery: setTableQuery,
-      capacityFilter: setCapacityFilter, typeFilter: setTypeFilter,
-      tableSort: setTableSort, form: setForm, name: setName,
-      floorNumber: setFloorNumber, description: setDescription,
-      floorId: setFloorId, number: setNumber, seats: setSeats,
-      reservationFee: setReservationFee, extraHourFee: setExtraHourFee,
-      gridRow: setGridRow, gridCol: setGridCol, shape: setShape,
-      tableStatus: setTableStatus, editingTable: setEditingTable,
-      editingFloor: setEditingFloor, error: setError, notice: setNotice,
-      saving: setSaving, pendingConfirmation: setPendingConfirmation,
-      zoneFilter: setZoneFilter, zoneId: setZoneId, zoneName: setZoneName,
-      zoneFloorId: setZoneFloorId, editingZone: setEditingZone, floorZoneNames: setFloorZoneNames,
+      floors: setFloors,
+      floorFilter: setFloorFilter,
+      statusFilter: setStatusFilter,
+      tableQuery: setTableQuery,
+      capacityFilter: setCapacityFilter,
+      typeFilter: setTypeFilter,
+      tableSort: setTableSort,
+      form: setForm,
+      name: setName,
+      floorNumber: setFloorNumber,
+      description: setDescription,
+      floorId: setFloorId,
+      number: setNumber,
+      seats: setSeats,
+      reservationFee: setReservationFee,
+      extraHourFee: setExtraHourFee,
+      gridRow: setGridRow,
+      gridCol: setGridCol,
+      shape: setShape,
+      tableStatus: setTableStatus,
+      editingTable: setEditingTable,
+      editingFloor: setEditingFloor,
+      error: setError,
+      notice: setNotice,
+      saving: setSaving,
+      pendingConfirmation: setPendingConfirmation,
+      zoneFilter: setZoneFilter,
+      zoneId: setZoneId,
+      zoneName: setZoneName,
+      zoneFloorId: setZoneFloorId,
+      editingZone: setEditingZone,
+      floorZoneNames: setFloorZoneNames,
     },
   ] = usePageState("ManagerFloorsPage", () => ({
     floors: [],
@@ -77,22 +135,24 @@ export default function ManagerFloorsPage() {
     notice: "",
     saving: false,
     pendingConfirmation: null,
-    zoneFilter: "all", zoneId: "", zoneName: "", zoneFloorId: "", editingZone: null, floorZoneNames: "",
+    zoneFilter: "all",
+    zoneId: "",
+    zoneName: "",
+    zoneFloorId: "",
+    editingZone: null,
+    floorZoneNames: "",
   }));
-  const load = useCallback(
-    () => {
-      setLoading(true);
-      setError("");
-      return requestJson("/api/manager/floors")
-        .then((data) => {
-          setFloors(data);
-          setFloorId((current) => current || data[0]?.id || "");
-        })
-        .catch((e) => setError(e.message))
-        .finally(() => setLoading(false));
-    },
-    [],
-  );
+  const load = useCallback(() => {
+    setLoading(true);
+    setError("");
+    return requestJson("/api/manager/floors")
+      .then((data) => {
+        setFloors(data);
+        setFloorId((current) => current || data[0]?.id || "");
+      })
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, []);
   useEffect(() => {
     load();
   }, [load]);
@@ -108,8 +168,12 @@ export default function ManagerFloorsPage() {
     [floors],
   );
   const scopedTables = allTables.filter(
-    (table) => (floorFilter === "all" || table.floorId === floorFilter) &&
-      (zoneFilter === "all" || (zoneFilter === "general" ? !table.zone_id : table.zone_id === zoneFilter)),
+    (table) =>
+      (floorFilter === "all" || table.floorId === floorFilter) &&
+      (zoneFilter === "all" ||
+        (zoneFilter === "general"
+          ? !table.zone_id
+          : table.zone_id === zoneFilter)),
   );
   const counts = scopedTables.reduce((result, table) => {
     result[table.status] = (result[table.status] || 0) + 1;
@@ -118,13 +182,20 @@ export default function ManagerFloorsPage() {
   const scopedFloors = floors.filter(
     (floor) => floorFilter === "all" || floor.id === floorFilter,
   );
-  const shownFloors = scopedFloors.filter((floor) => zoneFilter === "all" || zoneFilter === "general" ||
-    (floor.zones || []).some((zone) => zone.id === zoneFilter));
+  const shownFloors = scopedFloors.filter(
+    (floor) =>
+      zoneFilter === "all" ||
+      zoneFilter === "general" ||
+      (floor.zones || []).some((zone) => zone.id === zoneFilter),
+  );
   const visibleTables = (floor) =>
     floor.tables
       .filter(
         (table) =>
-          (zoneFilter === "all" || (zoneFilter === "general" ? !table.zone_id : table.zone_id === zoneFilter)) &&
+          (zoneFilter === "all" ||
+            (zoneFilter === "general"
+              ? !table.zone_id
+              : table.zone_id === zoneFilter)) &&
           (statusFilter === "all" || table.status === statusFilter) &&
           (capacityFilter === "all" ||
             (capacityFilter === "8+"
@@ -153,28 +224,20 @@ export default function ManagerFloorsPage() {
   async function addFloor(event) {
     event.preventDefault();
     setError("");
-    const cleanName = name.trim().replace(/\s+/g, " ");
-    if (!cleanName) {
+    if (!cleanName(name)) {
       setError("Enter a floor name.");
       return;
     }
     setSaving(true);
     try {
-      const payload = {
-        floor_number: Number(floorNumber),
-        floor_name: cleanName,
-        description: description.trim() || null,
-        ...(!editingFloor && { zones: floorZoneNames.split("\n").map((value) => value.trim()).filter(Boolean) }),
-      };
-      const created = editingFloor
-        ? await requestJson(`/api/manager/floors/${editingFloor.id}`, {
-            method: "PATCH",
-            body: JSON.stringify(payload),
-          })
-        : await requestJson("/api/manager/floors", {
-            method: "POST",
-            body: JSON.stringify(payload),
-          });
+      const request = floorRequest({
+        editingFloorId: editingFloor?.id,
+        floorNumber,
+        name,
+        description,
+        zoneNames: floorZoneNames,
+      });
+      const created = await requestJson(request.path, request.options);
       setFloors((current) => {
         const next = editingFloor
           ? current.map((floor) =>
@@ -209,27 +272,22 @@ export default function ManagerFloorsPage() {
     setError("");
     setSaving(true);
     try {
-      const payload = {
-        floor_id: floorId,
-        zone_id: zoneId || null,
-        table_number: number.trim(),
-        capacity: Number(seats),
-        reservation_fee: Number(reservationFee),
-        extra_hour_fee: Number(extraHourFee),
-        grid_row: Number(gridRow),
-        grid_col: Number(gridCol),
-        table_type: shape,
-        status: tableStatus,
-      };
-      await requestJson(
-        editingTable
-          ? `/api/manager/tables/${editingTable.id}`
-          : "/api/manager/tables",
-        {
-          method: editingTable ? "PATCH" : "POST",
-          body: JSON.stringify(payload),
+      const request = tableRequest({
+        editingTableId: editingTable?.id,
+        form: {
+          floorId,
+          zoneId,
+          number,
+          seats,
+          reservationFee,
+          extraHourFee,
+          gridRow,
+          gridCol,
+          shape,
+          tableStatus,
         },
-      );
+      });
+      await requestJson(request.path, request.options);
       setNumber("");
       setEditingTable(null);
       setForm("");
@@ -241,10 +299,20 @@ export default function ManagerFloorsPage() {
     }
   }
   function openAddTable() {
-    const selectedZoneFloor = floors.find((floor) => (floor.zones || []).some((zone) => zone.id === zoneFilter));
-    const targetFloor = selectedZoneFloor?.id || (floorFilter !== "all" ? floorFilter : floors[0]?.id || "");
+    const selectedZoneFloor = floors.find((floor) =>
+      (floor.zones || []).some((zone) => zone.id === zoneFilter),
+    );
+    const targetFloor =
+      selectedZoneFloor?.id ||
+      (floorFilter !== "all" ? floorFilter : floors[0]?.id || "");
     setFloorId(targetFloor);
-    setZoneId((floors.find((floor) => floor.id === targetFloor)?.zones || []).some((zone) => zone.id === zoneFilter) ? zoneFilter : "");
+    setZoneId(
+      (floors.find((floor) => floor.id === targetFloor)?.zones || []).some(
+        (zone) => zone.id === zoneFilter,
+      )
+        ? zoneFilter
+        : "",
+    );
     setNumber("");
     setSeats("4");
     setReservationFee("250");
@@ -310,34 +378,51 @@ export default function ManagerFloorsPage() {
     setSaving(true);
     setError("");
     try {
-      await requestJson(`/api/manager/floors/${zoneFloorId}/zones${editingZone ? `/${editingZone.id}` : ""}`, {
-        method: editingZone ? "PATCH" : "POST", body: JSON.stringify({ name: zoneName.trim() }),
+      const request = zoneRequest({
+        floorId: zoneFloorId,
+        zoneId: editingZone?.id,
+        name: zoneName,
       });
+      await requestJson(request.path, request.options);
       setForm("");
-      setNotice(editingZone ? "Zone updated." : "Zone added. Assign tables to it when adding or editing a table.");
+      setNotice(
+        editingZone
+          ? "Zone updated."
+          : "Zone added. Assign tables to it when adding or editing a table.",
+      );
       await load();
-    } catch (reason) { setError(reason.message); }
-    finally { setSaving(false); }
+    } catch (reason) {
+      setError(reason.message);
+    } finally {
+      setSaving(false);
+    }
   }
   async function removeZone(zone) {
     setSaving(true);
     setError("");
     try {
-      await requestJson(`/api/manager/floors/${zone.floor_id}/zones/${zone.id}`, { method: "DELETE" });
+      const request = deleteZoneRequest({
+        floorId: zone.floor_id,
+        zoneId: zone.id,
+      });
+      await requestJson(request.path, request.options);
       if (zoneFilter === zone.id) setZoneFilter("all");
       setPendingConfirmation(null);
       await load();
       return true;
-    } catch (reason) { setError(reason.message); return false; }
-    finally { setSaving(false); }
+    } catch (reason) {
+      setError(reason.message);
+      return false;
+    } finally {
+      setSaving(false);
+    }
   }
   async function removeTable() {
     if (!editingTable) return false;
     setSaving(true);
     try {
-      await requestJson(`/api/manager/tables/${editingTable.id}`, {
-        method: "DELETE",
-      });
+      const request = deleteTableRequest(editingTable.id);
+      await requestJson(request.path, request.options);
       setEditingTable(null);
       setForm("");
       await load();
@@ -351,18 +436,18 @@ export default function ManagerFloorsPage() {
     }
   }
   async function deactivateFloor(floor) {
-    if (floor.tables.some((table) => table.status !== "inactive")) {
+    if (!canDeactivateFloor(floor)) {
       setError(
         "Move or delete the tables on this floor before deactivating it.",
       );
       return false;
     }
     try {
-      await requestJson(`/api/manager/floors/${floor.id}`, {
-        method: "DELETE",
-      });
+      const request = deactivateFloorRequest(floor.id);
+      await requestJson(request.path, request.options);
       if (floorFilter === floor.id) selectFloor("all");
-      else if ((floor.zones || []).some((zone) => zone.id === zoneFilter)) setZoneFilter("all");
+      else if ((floor.zones || []).some((zone) => zone.id === zoneFilter))
+        setZoneFilter("all");
       await load();
       setPendingConfirmation(null);
       return true;
@@ -372,12 +457,18 @@ export default function ManagerFloorsPage() {
     }
   }
 
-  if (loading && !floors.length && !error) return <ManagerLayout title="Tables & floors"><div className="manager-dashboard-content"><LoadingState variant="calendar" label="Loading floors and tables…" /></div></ManagerLayout>;
+  if (loading && !floors.length && !error)
+    return (
+      <ManagerLayout title="Tables & floors">
+        <div className="manager-dashboard-content">
+          <LoadingState variant="calendar" label="Loading floors and tables…" />
+        </div>
+      </ManagerLayout>
+    );
 
   return (
     <ManagerLayout title="Table Layout & Live Seating">
       <div className="manager-dashboard-content table-layout-page">
-
         {notice && (
           <div className="table-layout-notice" role="status">
             {notice}
@@ -504,11 +595,22 @@ export default function ManagerFloorsPage() {
           </label>
           <label className="table-layout-select">
             <span className="sr-only">Choose zone</span>
-            <select value={zoneFilter} onChange={(event) => setZoneFilter(event.target.value)}>
+            <select
+              value={zoneFilter}
+              onChange={(event) => setZoneFilter(event.target.value)}
+            >
               <option value="all">All Zones</option>
               <option value="general">General seating</option>
-              {scopedFloors.flatMap((floor) => (floor.zones || []).map((zone) =>
-                <option key={zone.id} value={zone.id}>{floorFilter === "all" ? `${floor.floor_name || floor.name} · ` : ""}{zone.name}</option>))}
+              {scopedFloors.flatMap((floor) =>
+                (floor.zones || []).map((zone) => (
+                  <option key={zone.id} value={zone.id}>
+                    {floorFilter === "all"
+                      ? `${floor.floor_name || floor.name} · `
+                      : ""}
+                    {zone.name}
+                  </option>
+                )),
+              )}
             </select>
             <ChevronDown size={15} />
           </label>
@@ -545,7 +647,9 @@ export default function ManagerFloorsPage() {
               <h2 id="add-floor-title">
                 {editingFloor ? "Edit Floor" : "Add Floor"}
               </h2>
-              <p>Set up a floor, then divide its seating into optional zones.</p>
+              <p>
+                Set up a floor, then divide its seating into optional zones.
+              </p>
               <label>
                 Floor Number <b>*</b>
                 <input
@@ -577,12 +681,21 @@ export default function ManagerFloorsPage() {
                   maxLength={1000}
                 />
               </label>
-              {!editingFloor && <label>
-                Zones (optional)
-                <textarea rows={3} value={floorZoneNames} onChange={(event) => setFloorZoneNames(event.target.value)}
-                  placeholder={"Main Dining\nWindow Seats\nTerrace"} maxLength={5000} />
-                <small>Enter one zone per line. You can add more zones later.</small>
-              </label>}
+              {!editingFloor && (
+                <label>
+                  Zones (optional)
+                  <textarea
+                    rows={3}
+                    value={floorZoneNames}
+                    onChange={(event) => setFloorZoneNames(event.target.value)}
+                    placeholder={"Main Dining\nWindow Seats\nTerrace"}
+                    maxLength={5000}
+                  />
+                  <small>
+                    Enter one zone per line. You can add more zones later.
+                  </small>
+                </label>
+              )}
               {error && (
                 <div className="table-layout-error" role="alert">
                   {error}
@@ -613,19 +726,75 @@ export default function ManagerFloorsPage() {
           </div>
         )}
 
-        {form === "zone" && <div className="table-modal-backdrop" onMouseDown={(event) => {
-          if (event.target === event.currentTarget && !saving) setForm("");
-        }}>
-          <CustomForm className="table-entry-modal floor-zone-modal" role="dialog" aria-modal="true" aria-labelledby="zone-title" onSubmit={saveZone}>
-            <button className="table-modal-close" type="button" aria-label="Close" disabled={saving} onClick={() => setForm("")}><X size={20} /></button>
-            <h2 id="zone-title">{editingZone ? "Edit Zone" : "Add Zone"}</h2>
-            <p>{floors.find((floor) => floor.id === zoneFloorId)?.floor_name || "Selected floor"} · Keep tables organised by seating area.</p>
-            <label>Zone Name <b>*</b><input autoFocus required maxLength={100} value={zoneName} onChange={(event) => setZoneName(event.target.value)} placeholder="e.g. Window Seats" /></label>
-            {error && <p role="alert" className="table-layout-error">{error}</p>}
-            <footer><button className="table-modal-secondary" type="button" disabled={saving} onClick={() => setForm("")}>Cancel</button>
-              <button className="table-layout-primary" type="submit" disabled={saving}>{saving ? "Saving…" : editingZone ? "Save Changes" : "Add Zone"}</button></footer>
-          </CustomForm>
-        </div>}
+        {form === "zone" && (
+          <div
+            className="table-modal-backdrop"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget && !saving) setForm("");
+            }}
+          >
+            <CustomForm
+              className="table-entry-modal floor-zone-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="zone-title"
+              onSubmit={saveZone}
+            >
+              <button
+                className="table-modal-close"
+                type="button"
+                aria-label="Close"
+                disabled={saving}
+                onClick={() => setForm("")}
+              >
+                <X size={20} />
+              </button>
+              <h2 id="zone-title">{editingZone ? "Edit Zone" : "Add Zone"}</h2>
+              <p>
+                {floors.find((floor) => floor.id === zoneFloorId)?.floor_name ||
+                  "Selected floor"}{" "}
+                · Keep tables organised by seating area.
+              </p>
+              <label>
+                Zone Name <b>*</b>
+                <input
+                  autoFocus
+                  required
+                  maxLength={100}
+                  value={zoneName}
+                  onChange={(event) => setZoneName(event.target.value)}
+                  placeholder="e.g. Window Seats"
+                />
+              </label>
+              {error && (
+                <p role="alert" className="table-layout-error">
+                  {error}
+                </p>
+              )}
+              <footer>
+                <button
+                  className="table-modal-secondary"
+                  type="button"
+                  disabled={saving}
+                  onClick={() => setForm("")}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="table-layout-primary"
+                  type="submit"
+                  disabled={saving}
+                >
+                  {saving
+                    ? "Saving…"
+                    : editingZone
+                      ? "Save Changes"
+                      : "Add Zone"}
+                </button>
+              </footer>
+            </CustomForm>
+          </div>
+        )}
 
         {form === "table" && (
           <div
@@ -710,23 +879,43 @@ export default function ManagerFloorsPage() {
                       onChange={(event) => setExtraHourFee(event.target.value)}
                       required
                     />
-                    <small>Charged for each started hour after the first. Set 0 for no extra charge.</small>
+                    <small>
+                      Charged for each started hour after the first. Set 0 for
+                      no extra charge.
+                    </small>
                   </label>
                   <label>
                     Layout row (starts at 0) <b>*</b>
-                    <input type="number" min="0" max="100" step="1" required
-                      value={gridRow} onChange={(event) => setGridRow(event.target.value)} />
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="1"
+                      required
+                      value={gridRow}
+                      onChange={(event) => setGridRow(event.target.value)}
+                    />
                   </label>
                   <label>
                     Layout column (starts at 0) <b>*</b>
-                    <input type="number" min="0" max="100" step="1" required
-                      value={gridCol} onChange={(event) => setGridCol(event.target.value)} />
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="1"
+                      required
+                      value={gridCol}
+                      onChange={(event) => setGridCol(event.target.value)}
+                    />
                   </label>
                   <label>
                     Floor <b>*</b>
                     <select
                       value={floorId}
-                      onChange={(e) => { setFloorId(e.target.value); setZoneId(""); }}
+                      onChange={(e) => {
+                        setFloorId(e.target.value);
+                        setZoneId("");
+                      }}
                       required
                     >
                       {floors.map((floor) => (
@@ -738,9 +927,19 @@ export default function ManagerFloorsPage() {
                   </label>
                   <label>
                     Zone (optional)
-                    <select value={zoneId} onChange={(event) => setZoneId(event.target.value)}>
+                    <select
+                      value={zoneId}
+                      onChange={(event) => setZoneId(event.target.value)}
+                    >
                       <option value="">General seating</option>
-                      {(floors.find((floor) => floor.id === floorId)?.zones || []).map((zone) => <option key={zone.id} value={zone.id}>{zone.name}</option>)}
+                      {(
+                        floors.find((floor) => floor.id === floorId)?.zones ||
+                        []
+                      ).map((zone) => (
+                        <option key={zone.id} value={zone.id}>
+                          {zone.name}
+                        </option>
+                      ))}
                     </select>
                     <small>Zones belong to the selected floor.</small>
                   </label>
@@ -858,8 +1057,17 @@ export default function ManagerFloorsPage() {
                 const tables = visibleTables(floor);
                 return (
                   <div className="live-floor" key={floor.id}>
-                    <ManagerFloorZones floor={floor} tables={tables} zoneFilter={zoneFilter} onAddZone={openZone}
-                      onEditZone={openZone} onDeleteZone={(zone) => setPendingConfirmation({ type: "zone", item: zone })} onEditTable={openEditTable} />
+                    <ManagerFloorZones
+                      floor={floor}
+                      tables={tables}
+                      zoneFilter={zoneFilter}
+                      onAddZone={openZone}
+                      onEditZone={openZone}
+                      onDeleteZone={(zone) =>
+                        setPendingConfirmation({ type: "zone", item: zone })
+                      }
+                      onEditTable={openEditTable}
+                    />
                   </div>
                 );
               })}
@@ -912,7 +1120,10 @@ export default function ManagerFloorsPage() {
                     <span className={free ? "available" : "maintenance"}>
                       {free ? `${free} Available` : "No Availability"}
                     </span>
-                    <small>{floor.tables.length} tables · {floor.zones?.length || 0} zones</small>
+                    <small>
+                      {floor.tables.length} tables · {floor.zones?.length || 0}{" "}
+                      zones
+                    </small>
                   </button>
                   <div className="floor-row-actions">
                     <button
@@ -949,7 +1160,11 @@ export default function ManagerFloorsPage() {
         <ConfirmActionDialog
           action={pendingConfirmation.type === "zone" ? "delete" : "deactivate"}
           resourceType={
-            pendingConfirmation.type === "table" ? "dining table" : pendingConfirmation.type === "zone" ? "zone" : "floor"
+            pendingConfirmation.type === "table"
+              ? "dining table"
+              : pendingConfirmation.type === "zone"
+                ? "zone"
+                : "floor"
           }
           resourceName={
             pendingConfirmation.type === "table"
@@ -960,12 +1175,16 @@ export default function ManagerFloorsPage() {
           title={
             pendingConfirmation.type === "table"
               ? "Deactivate this table?"
-              : pendingConfirmation.type === "zone" ? "Delete this zone?" : "Deactivate this floor?"
+              : pendingConfirmation.type === "zone"
+                ? "Delete this zone?"
+                : "Deactivate this floor?"
           }
           description={
             pendingConfirmation.type === "table"
               ? "This table will be removed from new reservations. Existing reservations and table history will be preserved. You can reactivate it by editing its status."
-              : pendingConfirmation.type === "zone" ? "Only empty zones can be deleted. Move assigned tables to another zone or general seating first." : "This floor will be hidden from active floor lists. Floor records and reservation history will be preserved."
+              : pendingConfirmation.type === "zone"
+                ? "Only empty zones can be deleted. Move assigned tables to another zone or general seating first."
+                : "This floor will be hidden from active floor lists. Floor records and reservation history will be preserved."
           }
           busy={saving}
           onCancel={() => {
@@ -974,7 +1193,9 @@ export default function ManagerFloorsPage() {
           onConfirm={() =>
             pendingConfirmation.type === "table"
               ? removeTable()
-              : pendingConfirmation.type === "zone" ? removeZone(pendingConfirmation.item) : deactivateFloor(pendingConfirmation.item)
+              : pendingConfirmation.type === "zone"
+                ? removeZone(pendingConfirmation.item)
+                : deactivateFloor(pendingConfirmation.item)
           }
         />
       )}

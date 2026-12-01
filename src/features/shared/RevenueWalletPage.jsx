@@ -140,8 +140,12 @@ export function ManagerRevenuePage() {
   const [
     { data, wallet, topupAmount, error, notice, walletBusy },
     {
-      data: setData, wallet: setWallet, topupAmount: setTopupAmount,
-      error: setError, notice: setNotice, walletBusy: setWalletBusy,
+      data: setData,
+      wallet: setWallet,
+      topupAmount: setTopupAmount,
+      error: setError,
+      notice: setNotice,
+      walletBusy: setWalletBusy,
     },
   ] = usePageState("ManagerRevenuePage", () => ({
     data: null,
@@ -236,9 +240,14 @@ export function ManagerRevenuePage() {
     setError("");
     setNotice("");
     try {
-      const result = await requestJson("/api/manager/revenue/commission-payouts", { method: "POST" });
+      const result = await requestJson(
+        "/api/manager/revenue/commission-payouts",
+        { method: "POST" },
+      );
       await refresh();
-      setNotice(`${money(result.amount)} in outstanding commission settled to the admin wallet.`);
+      setNotice(
+        `${money(result.amount)} in outstanding commission settled to the admin wallet.`,
+      );
     } catch (reason) {
       setError(reason.message);
     } finally {
@@ -260,8 +269,9 @@ export function ManagerRevenuePage() {
             <p>
               {Number(data.commission_percent).toFixed(2)}% of each confirmed
               reservation fee, preorder, and food order is recorded as platform
-              commission. Digital purchases settle automatically. Pay-at-restaurant
-              commission stays outstanding until you settle it from your wallet.
+              commission. Digital purchases settle automatically.
+              Pay-at-restaurant commission stays outstanding until you settle it
+              from your wallet.
             </p>
           </div>
           <div className="commission-due">
@@ -270,8 +280,16 @@ export function ManagerRevenuePage() {
           </div>
           {Number(data.admin_commission_outstanding) > 0 && (
             <div>
-              <p>Commission awaiting settlement: {money(data.admin_commission_outstanding)}</p>
-              <button className="wallet-topup-button" type="button" disabled={walletBusy} onClick={settleCommission}>
+              <p>
+                Commission awaiting settlement:{" "}
+                {money(data.admin_commission_outstanding)}
+              </p>
+              <button
+                className="wallet-topup-button"
+                type="button"
+                disabled={walletBusy}
+                onClick={settleCommission}
+              >
                 {walletBusy ? "Please wait…" : "Settle outstanding commission"}
               </button>
             </div>
@@ -348,9 +366,7 @@ export function ManagerRevenuePage() {
                     <tbody>
                       {wallet.transactions.slice(0, 5).map((transaction) => (
                         <tr key={transaction.id}>
-                          <td>
-                            {formatLocalDateTime(transaction.created_at)}
-                          </td>
+                          <td>{formatLocalDateTime(transaction.created_at)}</td>
                           <td>
                             {transaction.description || "Wallet activity"}
                           </td>
@@ -385,8 +401,12 @@ export function AdminRevenuePage() {
   const [
     { data, wallet, rate, error, notice, saving },
     {
-      data: setData, wallet: setWallet, rate: setRate, error: setError,
-      notice: setNotice, saving: setSaving,
+      data: setData,
+      wallet: setWallet,
+      rate: setRate,
+      error: setError,
+      notice: setNotice,
+      saving: setSaving,
     },
   ] = usePageState("AdminRevenuePage", () => ({
     data: null,
@@ -445,9 +465,9 @@ export function AdminRevenuePage() {
           <div>
             <h2>Commission activity</h2>
             <p>
-              Digital-purchase commission settles automatically. Pay-at-restaurant
-              commission remains receivable until the manager settles it.
-              Refund reversals are reflected in the net amount.
+              Digital-purchase commission settles automatically.
+              Pay-at-restaurant commission remains receivable until the manager
+              settles it. Refund reversals are reflected in the net amount.
             </p>
           </div>
           <CommissionActivity data={data} />
@@ -655,9 +675,7 @@ function WalletTopUpPanel({ role, wallet, onRefresh }) {
               <tbody>
                 {wallet.transactions.slice(0, 5).map((transaction) => (
                   <tr key={transaction.id}>
-                    <td>
-                      {formatLocalDateTime(transaction.created_at)}
-                    </td>
+                    <td>{formatLocalDateTime(transaction.created_at)}</td>
                     <td>{transaction.description || "Wallet activity"}</td>
                     <td>{String(transaction.type || "—").toLowerCase()}</td>
                     <td
@@ -706,9 +724,7 @@ function CommissionActivity({ data }) {
               <tbody>
                 {payouts.map((row) => (
                   <tr key={row.id}>
-                    <td>
-                      {formatLocalDateTime(row.created_at)}
-                    </td>
+                    <td>{formatLocalDateTime(row.created_at)}</td>
                     <td>
                       {data.role === "ADMIN"
                         ? row.manager_name || "Manager"

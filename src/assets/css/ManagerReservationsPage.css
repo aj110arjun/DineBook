@@ -1193,7 +1193,12 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(19 14 16 / 12%) 0%, rgb(19 14 16 / 58%) 42%, rgb(19 14 16 / 97%) 100%);
+  background: linear-gradient(
+    180deg,
+    rgb(19 14 16 / 12%) 0%,
+    rgb(19 14 16 / 58%) 42%,
+    rgb(19 14 16 / 97%) 100%
+  );
 }
 .desk-order-dish-media img {
   position: absolute;
@@ -1255,7 +1260,8 @@
   align-items: center;
   gap: 4px;
   padding: 4px 7px;
-  border: 1px solid color-mix(in srgb, var(--db-status-success-text) 20%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--db-status-success-text) 20%, transparent);
   border-radius: 6px;
   background: var(--db-status-success-bg);
   color: var(--db-status-success-text);
@@ -1293,7 +1299,8 @@
 }
 .desk-order-quantity {
   justify-content: space-between;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
   background: rgb(35 19 24 / 84%);
   color: #f2d5a2;
 }
@@ -1354,7 +1361,9 @@
     grid-template-columns: 1fr;
     gap: 5px;
   }
-  .desk-order-picker-heading > span { white-space: normal; }
+  .desk-order-picker-heading > span {
+    white-space: normal;
+  }
 }
 .reservation-standalone-orders {
   display: grid;
@@ -1569,10 +1578,13 @@
   max-width: 100%;
 }
 
-
 /* Reservation workspace: a date ribbon above the guest list and visit details. */
 .reservation-page {
-  --reservation-tint: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  --reservation-tint: color-mix(
+    in srgb,
+    var(--color-primary) 6%,
+    var(--color-surface)
+  );
   background: var(--color-background);
   color: var(--color-text-primary);
 }
@@ -1725,7 +1737,8 @@
   display: inline-grid;
   gap: 2px;
   padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
   border-radius: 7px;
   background: var(--reservation-tint);
   color: var(--color-primary);
@@ -1845,7 +1858,8 @@
 }
 .reservation-detail-hero {
   padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+  border: 1px solid
+    color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
   border-radius: 13px;
   background: var(--reservation-tint);
 }
@@ -1902,7 +1916,8 @@
   gap: 7px;
   margin-top: 20px;
   padding-top: 14px;
-  border-top: 1px solid color-mix(in srgb, var(--color-primary) 12%, var(--color-border));
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-primary) 12%, var(--color-border));
   color: var(--color-text-secondary);
   font-size: 0.8125rem;
 }
@@ -1960,7 +1975,11 @@
   overflow-wrap: anywhere;
 }
 .reservation-code-information {
-  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border)) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 35%,
+    var(--color-border)
+  ) !important;
   background: var(--reservation-tint) !important;
 }
 .reservation-page .reservation-expanded-details {
@@ -2019,7 +2038,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.reservation-page .reservation-expanded-details .reservation-visit-actions button {
+.reservation-page
+  .reservation-expanded-details
+  .reservation-visit-actions
+  button {
   min-height: 40px;
   padding: 9px 12px;
   border: 1px solid var(--color-border);
@@ -2029,7 +2051,10 @@
   font: inherit;
   font-weight: 600;
 }
-.reservation-page .reservation-expanded-details .reservation-visit-actions button:first-child {
+.reservation-page
+  .reservation-expanded-details
+  .reservation-visit-actions
+  button:first-child {
   border-color: #641b2b;
   background: #641b2b;
   color: #fff;

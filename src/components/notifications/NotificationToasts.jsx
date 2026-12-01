@@ -4,8 +4,15 @@ import { Bell, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRealtimeEvents } from "../../lib/useRealtimeEvents.js";
 import { createNotificationDelivery } from "../../lib/notificationDelivery.js";
-import { notificationTags, notificationsApi } from "../../state/notificationsApi.js";
-import { clearToasts, dismissToast, enqueueToast } from "../../state/notificationToasts.js";
+import {
+  notificationTags,
+  notificationsApi,
+} from "../../state/notificationsApi.js";
+import {
+  clearToasts,
+  dismissToast,
+  enqueueToast,
+} from "../../state/notificationToasts.js";
 import "../../assets/css/notifications.css";
 import useAnimatedDismiss from "../../hooks/useAnimatedDismiss.js";
 
@@ -63,10 +70,12 @@ export default function NotificationToasts({ scope }) {
 
   useEffect(() => {
     async function fetchNotification(endpoint, args, signal) {
-      const query = dispatch(endpoint.initiate(args, {
-        subscribe: false,
-        forceRefetch: true,
-      }));
+      const query = dispatch(
+        endpoint.initiate(args, {
+          subscribe: false,
+          forceRefetch: true,
+        }),
+      );
       const abort = () => query.abort();
       signal.addEventListener("abort", abort, { once: true });
       try {
@@ -77,12 +86,18 @@ export default function NotificationToasts({ scope }) {
     }
 
     const session = createNotificationDelivery({
-      loadRecent: (signal) => fetchNotification(
-        notificationsApi.endpoints.getNotifications, { scope, unread: false }, signal,
-      ),
-      loadNotification: (id, signal) => fetchNotification(
-        notificationsApi.endpoints.getNotification, { scope, id }, signal,
-      ),
+      loadRecent: (signal) =>
+        fetchNotification(
+          notificationsApi.endpoints.getNotifications,
+          { scope, unread: false },
+          signal,
+        ),
+      loadNotification: (id, signal) =>
+        fetchNotification(
+          notificationsApi.endpoints.getNotification,
+          { scope, id },
+          signal,
+        ),
       onNotification: (notification) => {
         dispatch(enqueueToast({ scope, item: notification }));
         scheduleRefresh();
@@ -124,9 +139,12 @@ export default function NotificationToasts({ scope }) {
     return () => window.clearInterval(timer);
   }, [realtimeStatus]);
 
-  const dismiss = useCallback((id) => {
-    dispatch(dismissToast({ scope, id }));
-  }, [dispatch, scope]);
+  const dismiss = useCallback(
+    (id) => {
+      dispatch(dismissToast({ scope, id }));
+    },
+    [dispatch, scope],
+  );
 
   return createPortal(
     <div

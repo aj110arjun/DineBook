@@ -38,7 +38,10 @@ test("relative timestamps cover recent, minute, hour, day, future, and invalid v
   assert.equal(formatTimeAgo("2026-11-25T02:30:00Z", { now }), "1 day ago");
   assert.equal(formatTimeAgo("2026-11-27T02:30:00Z", { now }), "Just now");
   assert.equal(formatTimeAgo("invalid", { now }), "");
-  assert.equal(formatTimeAgo("2026-11-26T02:28:00Z", { compact: true, now }), "2m ago");
+  assert.equal(
+    formatTimeAgo("2026-11-26T02:28:00Z", { compact: true, now }),
+    "2m ago",
+  );
 });
 
 test("month navigation stores a timestamp for the first local day of the month", () => {

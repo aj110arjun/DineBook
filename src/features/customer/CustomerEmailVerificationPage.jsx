@@ -18,7 +18,9 @@ export default function CustomerEmailVerificationPage() {
   const [
     { error, notice, busy, secondsLeft },
     {
-      error: setError, notice: setNotice, busy: setBusy,
+      error: setError,
+      notice: setNotice,
+      busy: setBusy,
       secondsLeft: setSecondsLeft,
     },
   ] = usePageState("CustomerEmailVerificationPage", () => ({

@@ -8,7 +8,10 @@ export default function useAnimatedDismiss(onDismiss) {
   useEffect(() => () => window.clearTimeout(timer.current), []);
   function dismiss() {
     if (timer.current !== null) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { latest.current?.(); return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      latest.current?.();
+      return;
+    }
     setClosing(true);
     // This timer is solely the dismiss animation, never an artificial loading delay.
     timer.current = window.setTimeout(() => latest.current?.(), 140);

@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { useEffect, useMemo } from "react";
 import { Heart, Search } from "lucide-react";
@@ -18,13 +20,26 @@ export default function CustomerSavedRestaurantsPage() {
   const navigate = useNavigate();
   const [
     {
-      user, restaurants, savedIds, query, cuisine, sort, loading, error,
+      user,
+      restaurants,
+      savedIds,
+      query,
+      cuisine,
+      sort,
+      loading,
+      error,
       reloadKey,
     },
     {
-      user: setUser, restaurants: setRestaurants, savedIds: setSavedIds,
-      query: setQuery, cuisine: setCuisine, sort: setSort, loading: setLoading,
-      error: setError, reloadKey: setReloadKey,
+      user: setUser,
+      restaurants: setRestaurants,
+      savedIds: setSavedIds,
+      query: setQuery,
+      cuisine: setCuisine,
+      sort: setSort,
+      loading: setLoading,
+      error: setError,
+      reloadKey: setReloadKey,
     },
   ] = usePageState("CustomerSavedRestaurantsPage", () => ({
     user: null,
@@ -38,7 +53,11 @@ export default function CustomerSavedRestaurantsPage() {
     reloadKey: 0,
   }));
 
-  const { initialLoading, refreshing } = useLoadingPhase(loading, restaurants.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    restaurants.length,
+    error,
+  );
 
   useEffect(
     () =>
@@ -172,7 +191,10 @@ export default function CustomerSavedRestaurantsPage() {
         )}
         {refreshing && <RefreshIndicator active />}
         {initialLoading ? (
-          <LoadingState variant="cards" label="Loading your saved restaurants…" />
+          <LoadingState
+            variant="cards"
+            label="Loading your saved restaurants…"
+          />
         ) : error ? (
           <div className="saved-restaurants-message error" role="alert">
             <p>{error}</p>

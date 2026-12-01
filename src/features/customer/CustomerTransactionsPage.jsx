@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDateTime } from "../../lib/localDate.js";
 import { useEffect } from "react";
@@ -26,13 +28,31 @@ export default function CustomerTransactionsPage() {
   const navigate = useNavigate();
   const [
     {
-      user, transactions, total, query, type, status, dateFrom, dateTo, page,
-      pageSize, busy, error,
+      user,
+      transactions,
+      total,
+      query,
+      type,
+      status,
+      dateFrom,
+      dateTo,
+      page,
+      pageSize,
+      busy,
+      error,
     },
     {
-      user: setUser, transactions: setTransactions, total: setTotal,
-      query: setQuery, type: setType, status: setStatus, dateFrom: setDateFrom,
-      dateTo: setDateTo, page: setPage, pageSize: setPageSize, busy: setBusy,
+      user: setUser,
+      transactions: setTransactions,
+      total: setTotal,
+      query: setQuery,
+      type: setType,
+      status: setStatus,
+      dateFrom: setDateFrom,
+      dateTo: setDateTo,
+      page: setPage,
+      pageSize: setPageSize,
+      busy: setBusy,
       error: setError,
     },
   ] = usePageState("CustomerTransactionsPage", () => ({
@@ -50,7 +70,11 @@ export default function CustomerTransactionsPage() {
     error: "",
   }));
 
-  const { initialLoading, refreshing } = useLoadingPhase(busy, transactions.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    busy,
+    transactions.length,
+    error,
+  );
 
   useEffect(() => {
     let alive = true;

@@ -11,8 +11,6 @@ import {
   Menu,
   MessageCircle,
   Clock3,
-  Star,
-  Store,
   Settings,
   Table2,
   Tag,
@@ -22,7 +20,12 @@ import {
   X,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useOutletContext } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from "react-router-dom";
 import { requestJson } from "../../lib/authApi.js";
 import NotificationBell from "../notifications/NotificationBell.jsx";
 import ManagerAiWidget from "./ManagerAiWidget.jsx";
@@ -152,12 +155,14 @@ export function ManagerFrame({
           ))}
         </nav>
         <div className="manager-sidebar-bottom">
-          {managerId && <ManagerAiWidget
-            key={managerId}
-            userId={managerId}
-            onOpen={() => setSidebarOpen(false)}
-            returnFocusRef={menuButton}
-          />}
+          {managerId && (
+            <ManagerAiWidget
+              key={managerId}
+              userId={managerId}
+              onOpen={() => setSidebarOpen(false)}
+              returnFocusRef={menuButton}
+            />
+          )}
           <Link
             to="/manager/profile"
             className={`manager-nav-item ${pathname === "/manager/profile" ? "active" : ""}`}

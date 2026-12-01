@@ -298,7 +298,10 @@ export function createTransactionInvoicePdf(invoice = {}) {
         : null,
     ],
     ["Refund reference", invoice.refundReference],
-    ["Refund date", invoice.refundDate ? formatLocalDateTime(invoice.refundDate) : null],
+    [
+      "Refund date",
+      invoice.refundDate ? formatLocalDateTime(invoice.refundDate) : null,
+    ],
     ["Original payment reference", invoice.originalPaymentReference],
     ...(invoice.paymentBreakdown || []).map(({ label, value }) => [
       label,

@@ -223,9 +223,7 @@
         "item_count": 0,
         "tables": [],
         "customer_note": null,
-        "allowed_actions": [
-          "SERVED"
-        ]
+        "allowed_actions": ["SERVED"]
       },
       {
         "id": "01a08e0c-49ad-4843-a001-a2c1cef1858a",
@@ -253,9 +251,7 @@
           }
         ],
         "customer_note": "No peanuts",
-        "allowed_actions": [
-          "PREPARING"
-        ]
+        "allowed_actions": ["PREPARING"]
       },
       {
         "id": "1777d9e1-c321-4784-b067-1a2a5b434a30",
@@ -277,9 +273,7 @@
         "item_count": 1,
         "tables": [],
         "customer_note": null,
-        "allowed_actions": [
-          "READY"
-        ]
+        "allowed_actions": ["READY"]
       }
     ],
     "total": 4,

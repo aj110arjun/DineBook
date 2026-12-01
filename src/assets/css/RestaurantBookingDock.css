@@ -1,5 +1,8 @@
 .restaurant-details-home {
-  padding-bottom: calc(var(--restaurant-booking-dock-height, 88px) + 40px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(
+    var(--restaurant-booking-dock-height, 88px) + 40px +
+      env(safe-area-inset-bottom, 0px)
+  );
 }
 
 body:has(.restaurant-booking-dock) .theme-toggle {
@@ -23,15 +26,18 @@ body:has(.restaurant-booking-dock) .theme-toggle {
   white-space: nowrap;
   cursor: pointer;
 }
-.restaurant-details-home .restaurant-detail-availability-link:hover:not(:disabled) {
+.restaurant-details-home
+  .restaurant-detail-availability-link:hover:not(:disabled) {
   background: var(--wine);
   color: #fff;
 }
 .restaurant-details-home .restaurant-detail-availability-link:disabled {
-  opacity: .6;
+  opacity: 0.6;
   cursor: not-allowed;
 }
-:root[data-theme="dark"] .restaurant-details-home .restaurant-detail-availability-link {
+:root[data-theme="dark"]
+  .restaurant-details-home
+  .restaurant-detail-availability-link {
   border-color: #e6b7bf;
   color: #e6b7bf;
 }
@@ -86,7 +92,9 @@ body:has(.restaurant-booking-dock) .theme-toggle {
   min-width: 0;
 }
 
-.restaurant-booking-dock-copy strong { font-size: 16px; }
+.restaurant-booking-dock-copy strong {
+  font-size: 16px;
+}
 .restaurant-booking-dock-copy > span {
   color: var(--booking-muted);
   font-size: 12px;
@@ -107,13 +115,17 @@ body:has(.restaurant-booking-dock) .theme-toggle {
   cursor: pointer;
 }
 
-.restaurant-booking-dock-action:hover { background: #60232d; }
+.restaurant-booking-dock-action:hover {
+  background: #60232d;
+}
 .restaurant-booking-dock-action:disabled {
   background: #766b6d;
   color: #fff;
   cursor: not-allowed;
 }
-.restaurant-booking-dock-action:disabled:hover { background: #766b6d; }
+.restaurant-booking-dock-action:disabled:hover {
+  background: #766b6d;
+}
 .restaurant-booking-dock-copy > .reservation-status-error {
   color: var(--booking-accent);
 }
@@ -136,7 +148,9 @@ body:has(.restaurant-booking-dock) .theme-toggle {
   border-radius: 20px;
 }
 
-.restaurant-booking-dialog::backdrop { background: #21131666; }
+.restaurant-booking-dialog::backdrop {
+  background: #21131666;
+}
 .restaurant-booking-dialog-heading {
   display: flex;
   align-items: flex-start;
@@ -148,9 +162,12 @@ body:has(.restaurant-booking-dock) .theme-toggle {
   color: var(--booking-accent);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
 }
-.restaurant-booking-dialog h2 { margin: 0; font-size: 24px; }
+.restaurant-booking-dialog h2 {
+  margin: 0;
+  font-size: 24px;
+}
 .restaurant-booking-close {
   display: grid;
   flex: none;
@@ -163,7 +180,10 @@ body:has(.restaurant-booking-dock) .theme-toggle {
   color: var(--booking-text);
   cursor: pointer;
 }
-.restaurant-booking-restaurant { margin: 16px 0 5px; font-weight: 650; }
+.restaurant-booking-restaurant {
+  margin: 16px 0 5px;
+  font-weight: 650;
+}
 .restaurant-booking-description {
   margin: 0;
   color: var(--booking-muted);
@@ -176,8 +196,14 @@ body:has(.restaurant-booking-dock) .theme-toggle {
   font-size: 12px;
   font-weight: 700;
 }
-.restaurant-booking-continue { width: 100%; margin-top: 24px; }
-.restaurant-booking-next { margin-top: 12px; text-align: center; }
+.restaurant-booking-continue {
+  width: 100%;
+  margin-top: 24px;
+}
+.restaurant-booking-next {
+  margin-top: 12px;
+  text-align: center;
+}
 
 /* Keep expanded controls in the panel's scroll flow on short screens. */
 .restaurant-booking-dialog .custom-date-popover,
@@ -211,10 +237,19 @@ body:has(.restaurant-booking-dock) .theme-toggle {
     padding: 12px;
     border-radius: 15px;
   }
-  .restaurant-booking-dock-icon { display: none; }
-  .restaurant-booking-dock-copy strong { font-size: 14px; }
-  .restaurant-booking-dock-copy > span { font-size: 11px; }
-  .restaurant-booking-dock-action { padding-inline: 12px; font-size: 12px; }
+  .restaurant-booking-dock-icon {
+    display: none;
+  }
+  .restaurant-booking-dock-copy strong {
+    font-size: 14px;
+  }
+  .restaurant-booking-dock-copy > span {
+    font-size: 11px;
+  }
+  .restaurant-booking-dock-action {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
   .restaurant-booking-dialog {
     inset: auto 0 0;
     width: 100%;

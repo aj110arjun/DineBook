@@ -1,5 +1,7 @@
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
-import LoadingState, { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
+import LoadingState, {
+  RefreshIndicator,
+} from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { useEffect, useMemo } from "react";
 import { ArrowLeft, Search, Utensils } from "lucide-react";
@@ -13,8 +15,11 @@ export default function ChefMenuPage() {
   const [
     { categories, query, categoryFilter, loading, error },
     {
-      categories: setCategories, query: setQuery,
-      categoryFilter: setCategoryFilter, loading: setLoading, error: setError,
+      categories: setCategories,
+      query: setQuery,
+      categoryFilter: setCategoryFilter,
+      loading: setLoading,
+      error: setError,
     },
   ] = usePageState("ChefMenuPage", () => ({
     categories: [],
@@ -24,7 +29,11 @@ export default function ChefMenuPage() {
     error: "",
   }));
 
-  const { initialLoading, refreshing } = useLoadingPhase(loading, categories.length, error);
+  const { initialLoading, refreshing } = useLoadingPhase(
+    loading,
+    categories.length,
+    error,
+  );
 
   useEffect(() => {
     let active = true;
@@ -76,7 +85,10 @@ export default function ChefMenuPage() {
   }, [categories, query, categoryFilter]);
 
   return (
-    <ChefLayout breadcrumbLabel={selectedFood?.name} title={foodId ? selectedFood?.name || "Menu item" : "Menu"}>
+    <ChefLayout
+      breadcrumbLabel={selectedFood?.name}
+      title={foodId ? selectedFood?.name || "Menu item" : "Menu"}
+    >
       <main className="chef-menu-page">
         <header className="chef-menu-page-heading">
           <div>

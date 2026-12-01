@@ -11,7 +11,7 @@ export default function ChefReviewsPage() {
   ] = usePageState("ChefReviewsPage", () => ({
     data: {
       items: [],
-      total: 0
+      total: 0,
     },
     rating: "",
     page: 0,

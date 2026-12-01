@@ -1,10 +1,19 @@
 import { requestJson } from "../../../lib/authApi.js";
+import { queryKeys } from "../../../services/queryKeys.js";
 
 export const adminDashboardKeys = {
-  all: ["dashboard", "admin"],
-  resource: (resource, filters = {}) => [...adminDashboardKeys.all, resource, filters],
+  all: queryKeys.dashboards.all("admin"),
+  resource: (resource, filters = {}) =>
+    queryKeys.dashboards.admin(resource, filters),
 };
 
-export function getAdminDashboard(resource, filters) {
-  return requestJson(`/api/admin/dashboard/${resource}?${new URLSearchParams(filters)}`);
+export function getAdminDashboard(resource, filters, { signal } = {}) {
+  return requestJson(
+    `/api/admin/dashboard/${encodeURIComponent(resource)}?${new URLSearchParams(filters)}`,
+    {
+      signal,
+      fallbackMessage:
+        "This dashboard section could not be loaded. Please try again.",
+    },
+  );
 }

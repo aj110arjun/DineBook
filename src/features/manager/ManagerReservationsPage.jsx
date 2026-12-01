@@ -2,7 +2,14 @@ import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatWallTime, shiftLocalMonth } from "../../lib/localDate.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -24,15 +31,28 @@ import {
   X,
 } from "lucide-react";
 import ReservationDateStrip from "../../components/manager/ReservationDateStrip.jsx";
-import { buildCalendarActivities, ManagerCalendarOrderCard, ManagerCalendarOrderDetails } from "../../components/manager/ManagerCalendarOrders.jsx";
+import {
+  buildCalendarActivities,
+  ManagerCalendarOrderCard,
+  ManagerCalendarOrderDetails,
+} from "../../components/manager/ManagerCalendarOrders.jsx";
 import ManagerOrderItems from "../../components/manager/ManagerOrderItems.jsx";
 import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import ConfirmActionDialog from "../../components/ConfirmActionDialog.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import { useRealtimeEvents } from "../../lib/useRealtimeEvents.js";
-import { displayOffersForFood, isCoupon, offerSavingLabel } from "../../lib/foodOffers.js";
+import {
+  displayOffersForFood,
+  isCoupon,
+  offerSavingLabel,
+} from "../../lib/foodOffers.js";
 import jsQR from "jsqr";
 import "../../assets/css/ManagerReservationsPage.css";
+import {
+  cancellationNotice as formatCancellationNotice,
+  managerReservationActionRequest,
+  managerReservationStatusRequest,
+} from "../../lib/reservationRequests.js";
 
 const statusClass = {
   CONFIRMED: "confirmed",
@@ -72,20 +92,41 @@ const reservationLookupPrefix = (value) => {
     .replace(/^res-/i, "")
     .replaceAll("-", "")
     .toLowerCase();
-  return normalized.length >= 6 && [...normalized].every((char) => "0123456789abcdef".includes(char))
+  return normalized.length >= 6 &&
+    [...normalized].every((char) => "0123456789abcdef".includes(char))
     ? normalized
     : null;
 };
 const reservationCode = (reservation) =>
-  reservation?.reservation_code || `RES-${reservation?.id?.replaceAll("-", "").slice(0, 8).toUpperCase() || ""}`;
-const initials = (name) => name?.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "G";
+  reservation?.reservation_code ||
+  `RES-${reservation?.id?.replaceAll("-", "").slice(0, 8).toUpperCase() || ""}`;
+const initials = (name) =>
+  name
+    ?.split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase() || "G";
 
 function ReservationAvatar({ name, url, detail = false }) {
   const [failedUrl, setFailedUrl] = useState("");
   const showImage = Boolean(url && url !== failedUrl);
-  return <span className={`reservation-avatar${detail ? " reservation-avatar-detail" : ""}`}>
-    {showImage ? <img src={url} alt="" loading="lazy" onError={() => setFailedUrl(url)} /> : initials(name)}
-  </span>;
+  return (
+    <span
+      className={`reservation-avatar${detail ? " reservation-avatar-detail" : ""}`}
+    >
+      {showImage ? (
+        <img
+          src={url}
+          alt=""
+          loading="lazy"
+          onError={() => setFailedUrl(url)}
+        />
+      ) : (
+        initials(name)
+      )}
+    </span>
+  );
 }
 const orderTone = (status) =>
   ({
@@ -130,40 +171,96 @@ export default function ManagerReservationsPage() {
   const [loadingNextPage, setLoadingNextPage] = useState(false);
   const [
     {
-      items, orders, calendarDays, tables, reservationTotal,
-      reservationGuestCount, ordersTotal, calendarLoading, workingDays,
-      selectedDate, monthTime, tableFilter, statusFilter, guestFilter,
-      reservationSort, listPage, orderPage, listPageSize, query, debouncedQuery,
-      expandedId, error, cancellationNotice, busyId, pendingAction,
-      pendingOrderRemoval, actionReason, scannerOpen, scanValue, scanBusy,
-      scanError, foodReservation, deskOrderReservation, deskOrderKey,
-      deskOrderLines, deskOrderOffers, deskOrderSearch, deskOrderSearchLoading, reservationOrders, ordersLoadingId, menu, menuBusy,
-      variantId, foodQuantity, cameraActive,
+      items,
+      orders,
+      calendarDays,
+      tables,
+      reservationTotal,
+      reservationGuestCount,
+      ordersTotal,
+      calendarLoading,
+      workingDays,
+      selectedDate,
+      monthTime,
+      tableFilter,
+      statusFilter,
+      guestFilter,
+      reservationSort,
+      listPage,
+      orderPage,
+      listPageSize,
+      query,
+      debouncedQuery,
+      expandedId,
+      error,
+      cancellationNotice,
+      busyId,
+      pendingAction,
+      pendingOrderRemoval,
+      actionReason,
+      scannerOpen,
+      scanValue,
+      scanBusy,
+      scanError,
+      foodReservation,
+      deskOrderReservation,
+      deskOrderKey,
+      deskOrderLines,
+      deskOrderOffers,
+      deskOrderSearch,
+      deskOrderSearchLoading,
+      reservationOrders,
+      ordersLoadingId,
+      menu,
+      menuBusy,
+      variantId,
+      foodQuantity,
+      cameraActive,
     },
     {
-      items: setItems, orders: setOrders, calendarDays: setCalendarDays,
-      tables: setTables, reservationTotal: setReservationTotal,
+      items: setItems,
+      orders: setOrders,
+      calendarDays: setCalendarDays,
+      tables: setTables,
+      reservationTotal: setReservationTotal,
       reservationGuestCount: setReservationGuestCount,
-      ordersTotal: setOrdersTotal, calendarLoading: setCalendarLoading,
-      workingDays: setWorkingDays, selectedDate: setSelectedDate,
-      monthTime: setMonthTime, tableFilter: setTableFilter,
-      statusFilter: setStatusFilter, guestFilter: setGuestFilter,
-      reservationSort: setReservationSort, listPage: setListPage,
-      orderPage: setOrderPage, listPageSize: setListPageSize, query: setQuery,
-      debouncedQuery: setDebouncedQuery, expandedId: setExpandedId,
-      error: setError, cancellationNotice: setCancellationNotice,
-      busyId: setBusyId, pendingAction: setPendingAction,
-      pendingOrderRemoval: setPendingOrderRemoval, actionReason: setActionReason,
-      scannerOpen: setScannerOpen, scanValue: setScanValue, scanBusy: setScanBusy,
-      scanError: setScanError, foodReservation: setFoodReservation,
+      ordersTotal: setOrdersTotal,
+      calendarLoading: setCalendarLoading,
+      workingDays: setWorkingDays,
+      selectedDate: setSelectedDate,
+      monthTime: setMonthTime,
+      tableFilter: setTableFilter,
+      statusFilter: setStatusFilter,
+      guestFilter: setGuestFilter,
+      reservationSort: setReservationSort,
+      listPage: setListPage,
+      orderPage: setOrderPage,
+      query: setQuery,
+      debouncedQuery: setDebouncedQuery,
+      expandedId: setExpandedId,
+      error: setError,
+      cancellationNotice: setCancellationNotice,
+      busyId: setBusyId,
+      pendingAction: setPendingAction,
+      pendingOrderRemoval: setPendingOrderRemoval,
+      actionReason: setActionReason,
+      scannerOpen: setScannerOpen,
+      scanValue: setScanValue,
+      scanBusy: setScanBusy,
+      scanError: setScanError,
+      foodReservation: setFoodReservation,
       deskOrderReservation: setDeskOrderReservation,
-      deskOrderKey: setDeskOrderKey, deskOrderLines: setDeskOrderLines,
+      deskOrderKey: setDeskOrderKey,
+      deskOrderLines: setDeskOrderLines,
       deskOrderOffers: setDeskOrderOffers,
       deskOrderSearch: setDeskOrderSearch,
       deskOrderSearchLoading: setDeskOrderSearchLoading,
       reservationOrders: setReservationOrders,
-      ordersLoadingId: setOrdersLoadingId, menu: setMenu, menuBusy: setMenuBusy,
-      variantId: setVariantId, foodQuantity: setFoodQuantity,
+      ordersLoadingId: setOrdersLoadingId,
+      menu: setMenu,
+      menuBusy: setMenuBusy,
+      variantId: setVariantId,
+      foodQuantity: setFoodQuantity,
       cameraActive: setCameraActive,
     },
   ] = usePageState("ManagerReservationsPage", () => ({
@@ -185,8 +282,10 @@ export default function ManagerReservationsPage() {
     listPage: 1,
     orderPage: 1,
     listPageSize: 10,
-    query: new URLSearchParams(window.location.search).get("reservationId") || "",
-    debouncedQuery: new URLSearchParams(window.location.search).get("reservationId") || "",
+    query:
+      new URLSearchParams(window.location.search).get("reservationId") || "",
+    debouncedQuery:
+      new URLSearchParams(window.location.search).get("reservationId") || "",
     expandedId: "",
     error: "",
     cancellationNotice: "",
@@ -263,24 +362,27 @@ export default function ManagerReservationsPage() {
     return () => window.clearTimeout(timer);
   }, [query]);
 
-  const loadCalendarSummary = useCallback(async (signal) => {
-    const startDate = dayKey(
-      new Date(month.getFullYear(), month.getMonth(), 1),
-    );
-    const endDate = dayKey(
-      new Date(month.getFullYear(), month.getMonth() + 1, 0),
-    );
-    try {
-      const result = await requestJson(
-        `/api/manager/calendar/summary?${new URLSearchParams({ start_date: startDate, end_date: endDate })}`,
-        { signal },
+  const loadCalendarSummary = useCallback(
+    async (signal) => {
+      const startDate = dayKey(
+        new Date(month.getFullYear(), month.getMonth(), 1),
       );
-      setCalendarDays(result.days || {});
-      setTables(result.tables || []);
-    } catch (e) {
-      if (!signal?.aborted) setError(e.message);
-    }
-  }, [month]);
+      const endDate = dayKey(
+        new Date(month.getFullYear(), month.getMonth() + 1, 0),
+      );
+      try {
+        const result = await requestJson(
+          `/api/manager/calendar/summary?${new URLSearchParams({ start_date: startDate, end_date: endDate })}`,
+          { signal },
+        );
+        setCalendarDays(result.days || {});
+        setTables(result.tables || []);
+      } catch (e) {
+        if (!signal?.aborted) setError(e.message);
+      }
+    },
+    [month],
+  );
 
   const loadCalendarActivities = useCallback(
     async (signal) => {
@@ -306,7 +408,8 @@ export default function ManagerReservationsPage() {
         setReservationTotal(result.reservations.total || 0);
         setReservationGuestCount(result.reservations.guest_count || 0);
         setOrdersTotal(result.orders.total || 0);
-        const lookupDate = result.reservation_lookup_date || result.order_lookup_date;
+        const lookupDate =
+          result.reservation_lookup_date || result.order_lookup_date;
         if (isCalendarDate(lookupDate)) {
           setSelectedDate(lookupDate);
           setMonthTime(new Date(`${lookupDate}T12:00:00`).getTime());
@@ -342,8 +445,7 @@ export default function ManagerReservationsPage() {
   const loadNextCalendarPage = useCallback(async () => {
     if (
       loadingNextPageRef.current ||
-      items.length >= reservationTotal &&
-      orders.length >= ordersTotal
+      (items.length >= reservationTotal && orders.length >= ordersTotal)
     ) {
       return;
     }
@@ -375,15 +477,13 @@ export default function ManagerReservationsPage() {
       setItems((current) => [
         ...current,
         ...nextReservations.filter(
-          (entry) =>
-            !current.some((existing) => existing.id === entry.id),
+          (entry) => !current.some((existing) => existing.id === entry.id),
         ),
       ]);
       setOrders((current) => [
         ...current,
         ...nextOrders.filter(
-          (entry) =>
-            !current.some((existing) => existing.id === entry.id),
+          (entry) => !current.some((existing) => existing.id === entry.id),
         ),
       ]);
       setReservationTotal(result.reservations.total || reservationTotal);
@@ -469,12 +569,7 @@ export default function ManagerReservationsPage() {
     const controller = new AbortController();
     loadCalendarActivities(controller.signal);
     return () => controller.abort();
-  }, [
-    calendarFilterKey,
-    loadCalendarActivities,
-    setListPage,
-    setOrderPage,
-  ]);
+  }, [calendarFilterKey, loadCalendarActivities, setListPage, setOrderPage]);
   useEffect(() => {
     requestJson("/api/auth/manager/me")
       .then((manager) =>
@@ -500,7 +595,10 @@ export default function ManagerReservationsPage() {
   const isReservationIdLookup = Boolean(reservationLookupPrefix(query));
   const selectedItems = items;
   const selectedStandaloneOrders = orders;
-  const visibleActivities = buildCalendarActivities(selectedItems, selectedStandaloneOrders);
+  const visibleActivities = buildCalendarActivities(
+    selectedItems,
+    selectedStandaloneOrders,
+  );
   const visibleReservations = visibleActivities.filter(
     ({ type }) => type === "reservation",
   );
@@ -509,29 +607,24 @@ export default function ManagerReservationsPage() {
   );
   const dayGuestCount = reservationGuestCount;
 
-  const selectedActivity = visibleActivities.find((entry) => entry.selectionId === expandedId) || visibleActivities[0] || null;
-  const selectedReservation = selectedActivity?.type === "reservation" ? selectedActivity.item : null;
-  const selectedOrder = selectedActivity?.type === "order" ? selectedActivity.item : null;
+  const selectedActivity =
+    visibleActivities.find((entry) => entry.selectionId === expandedId) ||
+    visibleActivities[0] ||
+    null;
+  const selectedReservation =
+    selectedActivity?.type === "reservation" ? selectedActivity.item : null;
+  const selectedOrder =
+    selectedActivity?.type === "order" ? selectedActivity.item : null;
 
   async function update(item, action, reason = "") {
     setBusyId(item.id);
     setCancellationNotice("");
     setError("");
     try {
-      const result = await requestJson(`/api/manager/reservations/${item.id}/${action}`, {
-        method: "POST",
-        ...(action === "cancel"
-          ? { body: JSON.stringify({ reason: reason.trim() || null }) }
-          : {}),
-      });
-      if (action === "cancel") {
-        const refund = Number(result.wallet_refund || 0);
-        setCancellationNotice(
-          refund > 0
-            ? `Reservation cancelled. ₹${refund.toFixed(2)} refunded to the customer’s wallet.`
-            : "Reservation cancelled.",
-        );
-      }
+      const request = managerReservationActionRequest(item.id, action, reason);
+      const result = await requestJson(request.path, request.options);
+      if (action === "cancel")
+        setCancellationNotice(formatCancellationNotice(result));
       await Promise.all([loadCalendarActivities(), loadCalendarSummary()]);
       return true;
     } catch (e) {
@@ -545,10 +638,8 @@ export default function ManagerReservationsPage() {
   async function updateReservationStatus(item, status, reason = "") {
     setBusyId(item.id);
     try {
-      await requestJson(`/api/manager/reservations/${item.id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status, reason: reason.trim() || null }),
-      });
+      const request = managerReservationStatusRequest(item.id, status, reason);
+      await requestJson(request.path, request.options);
       const refreshes = [loadCalendarActivities(), loadCalendarSummary()];
       if (status === "SEATED") refreshes.push(loadReservationOrders(item.id));
       await Promise.all(refreshes);
@@ -572,13 +663,18 @@ export default function ManagerReservationsPage() {
       // Some passes may contain the reservation ID as plain text.
     }
     const normalized = reservationLookupPrefix(id);
-    const match = items.find((reservation) =>
-      normalized && reservation.id.replaceAll("-", "").toLowerCase().startsWith(normalized),
+    const match = items.find(
+      (reservation) =>
+        normalized &&
+        reservation.id.replaceAll("-", "").toLowerCase().startsWith(normalized),
     );
     if (match) id = match.id;
     // A printed RES code contains only the UUID prefix. Let the calendar
     // lookup resolve it instead of sending an incomplete UUID to detail API.
-    if (normalized && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(String(id))) {
+    if (
+      normalized &&
+      !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(String(id))
+    ) {
       setQuery(`RES-${normalized.toUpperCase()}`);
       setScannerOpen(false);
       setScanValue("");
@@ -593,7 +689,9 @@ export default function ManagerReservationsPage() {
       setQuery(reservation.reservation_code || reservation.id);
       if (isCalendarDate(reservation.reservation_date_iso)) {
         setSelectedDate(reservation.reservation_date_iso);
-        setMonthTime(shiftLocalMonth(`${reservation.reservation_date_iso}T12:00:00`));
+        setMonthTime(
+          shiftLocalMonth(`${reservation.reservation_date_iso}T12:00:00`),
+        );
       }
       setExpandedId(reservation.id);
       loadReservationOrders(reservation.id);
@@ -661,7 +759,9 @@ export default function ManagerReservationsPage() {
     } catch (e) {
       setError(e.message);
     } finally {
-      setOrdersLoadingId((current) => current === reservationId ? "" : current);
+      setOrdersLoadingId((current) =>
+        current === reservationId ? "" : current,
+      );
     }
   }, []);
 
@@ -707,7 +807,9 @@ export default function ManagerReservationsPage() {
     setVariantId("");
     setFoodQuantity(1);
     try {
-      const offerData = await requestJson("/api/manager/orders/offers?status=ACTIVE&limit=200");
+      const offerData = await requestJson(
+        "/api/manager/orders/offers?status=ACTIVE&limit=200",
+      );
       setDeskOrderOffers(offerData.items || []);
     } catch {
       // Menu selection remains available if offer badges cannot be loaded.
@@ -801,33 +903,39 @@ export default function ManagerReservationsPage() {
     0,
   );
   const deskOrderTotal = deskOrderLines.reduce((total, line) => {
-    const variant = availableVariants.find((item) => item.id === line.variant_id);
+    const variant = availableVariants.find(
+      (item) => item.id === line.variant_id,
+    );
     return total + Number(variant?.price || 0) * Number(line.quantity || 0);
   }, 0);
   const normalizedDeskOrderSearch = deskOrderSearch.trim().toLowerCase();
   const visibleDeskOrderVariants = normalizedDeskOrderSearch
-    ? availableVariants.filter((variant) => [
-      variant.foodName,
-      variant.name,
-      variant.foodDescription,
-    ].some((value) => value?.toLowerCase().includes(normalizedDeskOrderSearch)))
+    ? availableVariants.filter((variant) =>
+        [variant.foodName, variant.name, variant.foodDescription].some(
+          (value) => value?.toLowerCase().includes(normalizedDeskOrderSearch),
+        ),
+      )
     : availableVariants;
 
   function setDeskOrderQuantity(variantId, quantity) {
     setDeskOrderLines((current) => {
       const existing = current.find((line) => line.variant_id === variantId);
-      if (quantity < 1) return current.filter((line) => line.variant_id !== variantId);
+      if (quantity < 1)
+        return current.filter((line) => line.variant_id !== variantId);
       if (existing) {
         return current.map((line) =>
           line.variant_id === variantId ? { ...line, quantity } : line,
         );
       }
       if (current.length >= 50) return current;
-      return [...current, {
-        key: window.crypto.randomUUID(),
-        variant_id: variantId,
-        quantity,
-      }];
+      return [
+        ...current,
+        {
+          key: window.crypto.randomUUID(),
+          variant_id: variantId,
+          quantity,
+        },
+      ];
     });
   }
 
@@ -835,20 +943,26 @@ export default function ManagerReservationsPage() {
     if (!deskOrderReservation) return undefined;
     const controller = new AbortController();
     const query = deskOrderSearch.trim();
-    const delay = window.setTimeout(async () => {
-      setDeskOrderSearchLoading(true);
-      try {
-        const params = new URLSearchParams();
-        if (query) params.set("search", query);
-        const path = params.size ? `/api/manager/menu?${params}` : "/api/manager/menu";
-        const result = await requestJson(path, { signal: controller.signal });
-        if (!controller.signal.aborted) setMenu(result);
-      } catch (e) {
-        if (!controller.signal.aborted && e.name !== "AbortError") setError(e.message);
-      } finally {
-        if (!controller.signal.aborted) setDeskOrderSearchLoading(false);
-      }
-    }, query ? 250 : 0);
+    const delay = window.setTimeout(
+      async () => {
+        setDeskOrderSearchLoading(true);
+        try {
+          const params = new URLSearchParams();
+          if (query) params.set("search", query);
+          const path = params.size
+            ? `/api/manager/menu?${params}`
+            : "/api/manager/menu";
+          const result = await requestJson(path, { signal: controller.signal });
+          if (!controller.signal.aborted) setMenu(result);
+        } catch (e) {
+          if (!controller.signal.aborted && e.name !== "AbortError")
+            setError(e.message);
+        } finally {
+          if (!controller.signal.aborted) setDeskOrderSearchLoading(false);
+        }
+      },
+      query ? 250 : 0,
+    );
     return () => {
       window.clearTimeout(delay);
       controller.abort();
@@ -856,7 +970,8 @@ export default function ManagerReservationsPage() {
   }, [deskOrderReservation?.id, deskOrderSearch]);
 
   useEffect(() => {
-    if (selectedReservation?.id && !calendarLoading) loadReservationOrders(selectedReservation.id);
+    if (selectedReservation?.id && !calendarLoading)
+      loadReservationOrders(selectedReservation.id);
   }, [selectedReservation?.id, calendarLoading, loadReservationOrders]);
 
   function selectDate(value) {
@@ -869,7 +984,9 @@ export default function ManagerReservationsPage() {
     setExpandedId(id);
     if (window.matchMedia("(max-width: 760px)").matches) {
       document.getElementById("reservation-detail-panel")?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
         block: "start",
       });
     }
@@ -879,7 +996,11 @@ export default function ManagerReservationsPage() {
     const nextMonth = shiftLocalMonth(monthTime, direction);
     setMonthTime(nextMonth);
     const today = new Date();
-    selectDate(dayKey(shiftLocalMonth(today) === nextMonth ? today : new Date(nextMonth)));
+    selectDate(
+      dayKey(
+        shiftLocalMonth(today) === nextMonth ? today : new Date(nextMonth),
+      ),
+    );
   }
 
   function goToToday() {
@@ -887,75 +1008,202 @@ export default function ManagerReservationsPage() {
     selectDate(dayKey(new Date()));
   }
 
-  const selectedLabel = new Date(`${selectedDate}T12:00:00`).toLocaleDateString("en", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const selectedLabel = new Date(`${selectedDate}T12:00:00`).toLocaleDateString(
+    "en",
+    { weekday: "short", day: "numeric", month: "short", year: "numeric" },
+  );
   function renderReservationDetails(item) {
-    return <>
-      <header className="reservation-detail-heading">
-        <span className="reservation-eyebrow">RESERVATION DETAILS</span>
-        <span className="reservation-detail-code"><small>Reservation code</small><code>{reservationCode(item)}</code></span>
-      </header>
-      <div className="reservation-detail-hero">
-        <div className="reservation-detail-tags">
-          <span className={`reservation-status ${statusClass[item.status] || "pending"}`}>{statusLabel[item.status] || item.status}</span>
-          <span>{item.fulfillment_type === "PREORDER" ? "Table + preorder" : "Table reservation"}</span>
-        </div>
-        <div className="reservation-detail-guest">
-          <ReservationAvatar name={item.customer_name} url={item.customer_avatar_url} detail />
-          <div><h3>{item.customer_name}</h3><p><Mail size={14} />{item.customer_email || "Restaurant guest"}</p></div>
-        </div>
-        <div className="reservation-detail-hero-footer"><CalendarDays size={15} /><span>{selectedLabel}</span><span className="reservation-detail-duration">{shortTime(item.start_time)} – {shortTime(item.end_time)}</span></div>
-      </div>
-      <section className="reservation-information">
-        <h3>Visit information</h3>
-        <div className="reservation-information-grid">
-          <div className="reservation-code-information"><QrCode size={20} /><span><small>Reservation code</small><strong>{reservationCode(item)}</strong></span></div>
-          <div><CalendarDays size={20} /><span><small>Reservation date</small><strong>{selectedLabel}</strong></span></div>
-          <div><Clock3 size={20} /><span><small>Arrival & departure</small><strong>{shortTime(item.start_time)} – {shortTime(item.end_time)}</strong></span></div>
-          <div><Users size={20} /><span><small>Party size</small><strong>{item.number_of_guests} {item.number_of_guests === 1 ? "guest" : "guests"}</strong></span></div>
-          <div><Table2 size={20} /><span><small>Reserved tables</small><strong>{item.tables.map((table) => `Table ${table.table_number}`).join(", ") || "Not assigned"}</strong></span></div>
-          <div><MapPin size={20} /><span><small>Floor / zone</small><strong>{[...new Set(item.tables.map((table) => table.floor_name).filter(Boolean))].join(", ") || "Not specified"}</strong></span></div>
-          <div><Utensils size={20} /><span><small>Booking type</small><strong>{item.fulfillment_type === "PREORDER" ? "Preorder included" : "Table only"}</strong></span></div>
-        </div>
-      </section>
-      <section className="reservation-information reservation-payment-information">
-        <h3>Payment information</h3>
-        <div className="reservation-information-grid">
-          <div><CreditCard size={20} /><span><small>Reservation fee · {item.payment_status?.replaceAll("_", " ").toLowerCase()}</small><strong>₹{Number(item.fee_amount || 0).toFixed(2)}</strong></span></div>
-          {item.fulfillment_type === "PREORDER" && <div><Utensils size={20} /><span><small>Preorder · {item.preorder_payment_status === "PAID" ? "paid" : "due at desk"}</small><strong>₹{Number(item.preorder_total || 0).toFixed(2)}</strong></span></div>}
-          {Number(item.preorder_due_at_desk || 0) > 0 && <div><CreditCard size={20} /><span><small>Food due at desk</small><strong>₹{Number(item.preorder_due_at_desk).toFixed(2)}</strong></span></div>}
-        </div>
-        {Number(item.extra_fee_amount) > 0 && <p className="reservation-extra-fee">Includes ₹{Number(item.extra_fee_amount).toFixed(2)} for {item.extra_hours} extra hour{item.extra_hours === 1 ? "" : "s"}.</p>}
-      </section>
-      <div className="reservation-expanded-details">
-        {item.preorder_items?.length > 0 && <section className="reservation-preorder-summary"><ManagerOrderItems items={item.preorder_items} title="Preordered items" /></section>}
-        <div className="reservation-linked-orders">
-          <strong>Food orders for this visit</strong>
-          {ordersLoadingId === item.id ? (
-            <span>Loading orders…</span>
-          ) : (reservationOrders[item.id] || []).length ===
-            0 ? (
-            <span>
-              No food orders have been sent to the kitchen
-              yet.
+    return (
+      <>
+        <header className="reservation-detail-heading">
+          <span className="reservation-eyebrow">RESERVATION DETAILS</span>
+          <span className="reservation-detail-code">
+            <small>Reservation code</small>
+            <code>{reservationCode(item)}</code>
+          </span>
+        </header>
+        <div className="reservation-detail-hero">
+          <div className="reservation-detail-tags">
+            <span
+              className={`reservation-status ${statusClass[item.status] || "pending"}`}
+            >
+              {statusLabel[item.status] || item.status}
             </span>
-          ) : (
-            (reservationOrders[item.id] || []).map(
-              (order) => {
+            <span>
+              {item.fulfillment_type === "PREORDER"
+                ? "Table + preorder"
+                : "Table reservation"}
+            </span>
+          </div>
+          <div className="reservation-detail-guest">
+            <ReservationAvatar
+              name={item.customer_name}
+              url={item.customer_avatar_url}
+              detail
+            />
+            <div>
+              <h3>{item.customer_name}</h3>
+              <p>
+                <Mail size={14} />
+                {item.customer_email || "Restaurant guest"}
+              </p>
+            </div>
+          </div>
+          <div className="reservation-detail-hero-footer">
+            <CalendarDays size={15} />
+            <span>{selectedLabel}</span>
+            <span className="reservation-detail-duration">
+              {shortTime(item.start_time)} – {shortTime(item.end_time)}
+            </span>
+          </div>
+        </div>
+        <section className="reservation-information">
+          <h3>Visit information</h3>
+          <div className="reservation-information-grid">
+            <div className="reservation-code-information">
+              <QrCode size={20} />
+              <span>
+                <small>Reservation code</small>
+                <strong>{reservationCode(item)}</strong>
+              </span>
+            </div>
+            <div>
+              <CalendarDays size={20} />
+              <span>
+                <small>Reservation date</small>
+                <strong>{selectedLabel}</strong>
+              </span>
+            </div>
+            <div>
+              <Clock3 size={20} />
+              <span>
+                <small>Arrival & departure</small>
+                <strong>
+                  {shortTime(item.start_time)} – {shortTime(item.end_time)}
+                </strong>
+              </span>
+            </div>
+            <div>
+              <Users size={20} />
+              <span>
+                <small>Party size</small>
+                <strong>
+                  {item.number_of_guests}{" "}
+                  {item.number_of_guests === 1 ? "guest" : "guests"}
+                </strong>
+              </span>
+            </div>
+            <div>
+              <Table2 size={20} />
+              <span>
+                <small>Reserved tables</small>
+                <strong>
+                  {item.tables
+                    .map((table) => `Table ${table.table_number}`)
+                    .join(", ") || "Not assigned"}
+                </strong>
+              </span>
+            </div>
+            <div>
+              <MapPin size={20} />
+              <span>
+                <small>Floor / zone</small>
+                <strong>
+                  {[
+                    ...new Set(
+                      item.tables
+                        .map((table) => table.floor_name)
+                        .filter(Boolean),
+                    ),
+                  ].join(", ") || "Not specified"}
+                </strong>
+              </span>
+            </div>
+            <div>
+              <Utensils size={20} />
+              <span>
+                <small>Booking type</small>
+                <strong>
+                  {item.fulfillment_type === "PREORDER"
+                    ? "Preorder included"
+                    : "Table only"}
+                </strong>
+              </span>
+            </div>
+          </div>
+        </section>
+        <section className="reservation-information reservation-payment-information">
+          <h3>Payment information</h3>
+          <div className="reservation-information-grid">
+            <div>
+              <CreditCard size={20} />
+              <span>
+                <small>
+                  Reservation fee ·{" "}
+                  {item.payment_status?.replaceAll("_", " ").toLowerCase()}
+                </small>
+                <strong>₹{Number(item.fee_amount || 0).toFixed(2)}</strong>
+              </span>
+            </div>
+            {item.fulfillment_type === "PREORDER" && (
+              <div>
+                <Utensils size={20} />
+                <span>
+                  <small>
+                    Preorder ·{" "}
+                    {item.preorder_payment_status === "PAID"
+                      ? "paid"
+                      : "due at desk"}
+                  </small>
+                  <strong>
+                    ₹{Number(item.preorder_total || 0).toFixed(2)}
+                  </strong>
+                </span>
+              </div>
+            )}
+            {Number(item.preorder_due_at_desk || 0) > 0 && (
+              <div>
+                <CreditCard size={20} />
+                <span>
+                  <small>Food due at desk</small>
+                  <strong>
+                    ₹{Number(item.preorder_due_at_desk).toFixed(2)}
+                  </strong>
+                </span>
+              </div>
+            )}
+          </div>
+          {Number(item.extra_fee_amount) > 0 && (
+            <p className="reservation-extra-fee">
+              Includes ₹{Number(item.extra_fee_amount).toFixed(2)} for{" "}
+              {item.extra_hours} extra hour{item.extra_hours === 1 ? "" : "s"}.
+            </p>
+          )}
+        </section>
+        <div className="reservation-expanded-details">
+          {item.preorder_items?.length > 0 && (
+            <section className="reservation-preorder-summary">
+              <ManagerOrderItems
+                items={item.preorder_items}
+                title="Preordered items"
+              />
+            </section>
+          )}
+          <div className="reservation-linked-orders">
+            <strong>Food orders for this visit</strong>
+            {ordersLoadingId === item.id ? (
+              <span>Loading orders…</span>
+            ) : (reservationOrders[item.id] || []).length === 0 ? (
+              <span>No food orders have been sent to the kitchen yet.</span>
+            ) : (
+              (reservationOrders[item.id] || []).map((order) => {
                 const managerAdded =
-                  order.customer_note ===
-                  "Manager desk order";
+                  order.customer_note === "Manager desk order";
                 const canRemove =
                   managerAdded &&
-                  [
-                    "PLACED",
-                    "ACCEPTED",
-                    "PREPARING",
-                  ].includes(order.status);
+                  ["PLACED", "ACCEPTED", "PREPARING"].includes(order.status);
                 return (
-                  <article
-                    className="reservation-linked-order"
-                    key={order.id}
-                  >
+                  <article className="reservation-linked-order" key={order.id}>
                     <div className="reservation-linked-order-content">
                       <div className="reservation-linked-order-heading">
                         <strong>
@@ -974,8 +1222,7 @@ export default function ManagerReservationsPage() {
                       <ManagerOrderItems items={order.items || []} />
                       <div className="reservation-linked-order-footer">
                         <strong>
-                          Order total · ₹
-                          {Number(order.total).toFixed(2)}
+                          Order total · ₹{Number(order.total).toFixed(2)}
                         </strong>
                         <span>
                           {order.payment_status === "PAID"
@@ -985,9 +1232,7 @@ export default function ManagerReservationsPage() {
                       </div>
                     </div>
                     <div className="reservation-linked-order-actions">
-                      <Link
-                        to={`/manager/orders/${order.id}`}
-                      >
+                      <Link to={`/manager/orders/${order.id}`}>
                         View details
                       </Link>
                       {canRemove && (
@@ -1006,167 +1251,158 @@ export default function ManagerReservationsPage() {
                     </div>
                   </article>
                 );
-              },
-            )
-          )}
-          {item.status === "SEATED" &&
-            ordersLoadingId !== item.id &&
-            reservationOrders[item.id] &&
-            (reservationOrders[item.id].some(
-              (order) => order.status === "PLACED",
-            ) ||
-              (item.fulfillment_type === "PREORDER" &&
-                item.preorder_items?.length > 0 &&
-                !["REFUNDED", "CANCELLED"].includes(
-                  item.preorder_payment_status,
-                ) &&
-                !reservationOrders[item.id].some(
-                  (order) => order.is_preorder,
-                ))) && (
-              <button
-                type="button"
-                disabled={busyId === item.id}
-                onClick={() =>
-                  updateReservationStatus(item, "SEATED")
-                }
-              >
-                {busyId === item.id
-                  ? "Sending…"
-                  : "Send waiting orders to kitchen"}
-              </button>
+              })
             )}
-          {item.status === "SEATED" &&
-            !(
-              item.fulfillment_type === "PREORDER" &&
-              item.preorder_items?.length > 0
-            ) && (
-              <button
-                type="button"
-                onClick={() => openDeskOrder(item)}
-              >
-                Order at desk
-              </button>
-            )}
-        </div>
-
-        <div className="reservation-special-request">
-          {item.special_request && (
-            <p>{item.special_request}</p>
-          )}
-
-        </div>
-        {["PENDING_PAYMENT", "CONFIRMED", "SEATED"].includes(item.status) && <section className="reservation-visit-actions"><h3>Manage reservation</h3><div>
-          {["CONFIRMED", "SEATED"].includes(item.status) &&
-            item.preorder_payment_method === "PAY_AT_DESK" &&
-            item.preorder_payment_status === "PENDING" && (
-              <button
-                type="button"
-                disabled={busyId === item.id}
-                onClick={() => confirmPreorderPayment(item)}
-              >
-                {busyId === item.id
-                  ? "Recording…"
-                  : "Record preorder payment received"}
-              </button>
-            )}
-          {item.status === "PENDING_PAYMENT" && (
-            <div>
-              {item.fulfillment_type !== "PREORDER" && (
+            {item.status === "SEATED" &&
+              ordersLoadingId !== item.id &&
+              reservationOrders[item.id] &&
+              (reservationOrders[item.id].some(
+                (order) => order.status === "PLACED",
+              ) ||
+                (item.fulfillment_type === "PREORDER" &&
+                  item.preorder_items?.length > 0 &&
+                  !["REFUNDED", "CANCELLED"].includes(
+                    item.preorder_payment_status,
+                  ) &&
+                  !reservationOrders[item.id].some(
+                    (order) => order.is_preorder,
+                  ))) && (
                 <button
                   type="button"
                   disabled={busyId === item.id}
-                  onClick={() => openFoodEditor(item)}
+                  onClick={() => updateReservationStatus(item, "SEATED")}
                 >
-                  Add food before confirming
+                  {busyId === item.id
+                    ? "Sending…"
+                    : "Send waiting orders to kitchen"}
                 </button>
               )}
-              <button
-                type="button"
-                disabled={busyId === item.id}
-                onClick={() =>
-                  setPendingAction({
-                    item,
-                    action: "confirm-payment",
-                  })
-                }
-              >
-                Record payment & confirm
-              </button>
-              <button
-                type="button"
-                disabled={busyId === item.id}
-                onClick={() => {
-                  setActionReason("");
-                  setPendingAction({ item, action: "cancel" });
-                }}
-              >
-                Cancel
-              </button>
-            </div>
+            {item.status === "SEATED" &&
+              !(
+                item.fulfillment_type === "PREORDER" &&
+                item.preorder_items?.length > 0
+              ) && (
+                <button type="button" onClick={() => openDeskOrder(item)}>
+                  Order at desk
+                </button>
+              )}
+          </div>
+
+          <div className="reservation-special-request">
+            {item.special_request && <p>{item.special_request}</p>}
+          </div>
+          {["PENDING_PAYMENT", "CONFIRMED", "SEATED"].includes(item.status) && (
+            <section className="reservation-visit-actions">
+              <h3>Manage reservation</h3>
+              <div>
+                {["CONFIRMED", "SEATED"].includes(item.status) &&
+                  item.preorder_payment_method === "PAY_AT_DESK" &&
+                  item.preorder_payment_status === "PENDING" && (
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => confirmPreorderPayment(item)}
+                    >
+                      {busyId === item.id
+                        ? "Recording…"
+                        : "Record preorder payment received"}
+                    </button>
+                  )}
+                {item.status === "PENDING_PAYMENT" && (
+                  <div>
+                    {item.fulfillment_type !== "PREORDER" && (
+                      <button
+                        type="button"
+                        disabled={busyId === item.id}
+                        onClick={() => openFoodEditor(item)}
+                      >
+                        Add food before confirming
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() =>
+                        setPendingAction({
+                          item,
+                          action: "confirm-payment",
+                        })
+                      }
+                    >
+                      Record payment & confirm
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => {
+                        setActionReason("");
+                        setPendingAction({ item, action: "cancel" });
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+                {item.status === "PENDING_PAYMENT" && (
+                  <button
+                    type="button"
+                    disabled={busyId === item.id}
+                    onClick={() => {
+                      setActionReason("");
+                      setPendingAction({ item, action: "reject" });
+                    }}
+                  >
+                    Reject reservation
+                  </button>
+                )}
+                {item.status === "CONFIRMED" && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => updateReservationStatus(item, "SEATED")}
+                    >
+                      {busyId === item.id ? "Updating…" : "Mark guest seated"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => {
+                        setActionReason("");
+                        setPendingAction({ item, action: "no-show" });
+                      }}
+                    >
+                      Mark no-show
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => {
+                        setActionReason("");
+                        setPendingAction({ item, action: "cancel" });
+                      }}
+                    >
+                      Cancel reservation
+                    </button>
+                  </>
+                )}
+                {item.status === "SEATED" && (
+                  <button
+                    type="button"
+                    disabled={busyId === item.id}
+                    onClick={() => updateReservationStatus(item, "COMPLETED")}
+                  >
+                    {busyId === item.id
+                      ? "Updating…"
+                      : "Complete dining session"}
+                  </button>
+                )}
+              </div>
+            </section>
           )}
-          {item.status === "PENDING_PAYMENT" && (
-            <button
-              type="button"
-              disabled={busyId === item.id}
-              onClick={() => {
-                setActionReason("");
-                setPendingAction({ item, action: "reject" });
-              }}
-            >
-              Reject reservation
-            </button>
-          )}
-          {item.status === "CONFIRMED" && (
-            <>
-              <button
-                type="button"
-                disabled={busyId === item.id}
-                onClick={() =>
-                  updateReservationStatus(item, "SEATED")
-                }
-              >
-                {busyId === item.id
-                  ? "Updating…"
-                  : "Mark guest seated"}
-              </button>
-              <button
-                type="button"
-                disabled={busyId === item.id}
-                onClick={() => {
-                  setActionReason("");
-                  setPendingAction({ item, action: "no-show" });
-                }}
-              >
-                Mark no-show
-              </button>
-              <button
-                type="button"
-                disabled={busyId === item.id}
-                onClick={() => {
-                  setActionReason("");
-                  setPendingAction({ item, action: "cancel" });
-                }}
-              >
-                Cancel reservation
-              </button>
-            </>
-          )}
-          {item.status === "SEATED" && (
-            <button
-              type="button"
-              disabled={busyId === item.id}
-              onClick={() =>
-                updateReservationStatus(item, "COMPLETED")
-              }
-            >
-              {busyId === item.id
-                ? "Updating…"
-                : "Complete dining session"}
-            </button>
-          )}
-        </div></section>}
-      </div>
-    </>;
+        </div>
+      </>
+    );
   }
 
   return (
@@ -1174,7 +1410,9 @@ export default function ManagerReservationsPage() {
       <main className="manager-dashboard-content reservation-page">
         <div className="reservation-page-heading">
           <div>
-            <span className="reservation-eyebrow">YOUR RESTAURANT, IN SYNC</span>
+            <span className="reservation-eyebrow">
+              YOUR RESTAURANT, IN SYNC
+            </span>
             <h2>Reservations &amp; Orders</h2>
             <p>
               View reservations, preorders, and kitchen orders together by date
@@ -1281,10 +1519,22 @@ export default function ManagerReservationsPage() {
             <header className="reservation-list-summary">
               <div>
                 <span className="reservation-eyebrow">DAILY OVERVIEW</span>
-                <h3>{isReservationIdLookup ? "Reservation lookup" : "Reservations & spot orders"}</h3>
-                <p>{selectedLabel} · {dayGuestCount} {dayGuestCount === 1 ? "guest" : "guests"}</p>
+                <h3>
+                  {isReservationIdLookup
+                    ? "Reservation lookup"
+                    : "Reservations & spot orders"}
+                </h3>
+                <p>
+                  {selectedLabel} · {dayGuestCount}{" "}
+                  {dayGuestCount === 1 ? "guest" : "guests"}
+                </p>
               </div>
-              <span className="reservation-activity-total" aria-label={`${reservationTotal} reservations and ${ordersTotal} orders`}>{reservationTotal + ordersTotal}</span>
+              <span
+                className="reservation-activity-total"
+                aria-label={`${reservationTotal} reservations and ${ordersTotal} orders`}
+              >
+                {reservationTotal + ordersTotal}
+              </span>
             </header>
             <div
               ref={reservationListScrollRef}
@@ -1355,16 +1605,12 @@ export default function ManagerReservationsPage() {
                                   selectedReservation?.id === item.id
                                 }
                                 aria-controls="reservation-detail-panel"
-                                onClick={() =>
-                                  selectActivity(selectionId)
-                                }
+                                onClick={() => selectActivity(selectionId)}
                               >
                                 <div className="reservation-card-tags">
                                   <span className="reservation-card-code">
                                     <small>Reservation code</small>
-                                    <strong>
-                                      {reservationCode(item)}
-                                    </strong>
+                                    <strong>{reservationCode(item)}</strong>
                                   </span>
                                   <span>
                                     {item.fulfillment_type === "PREORDER"
@@ -1463,9 +1709,7 @@ export default function ManagerReservationsPage() {
                             <ManagerCalendarOrderCard
                               order={item}
                               selected={selectedOrder?.id === item.id}
-                              onSelect={() =>
-                                selectActivity(selectionId)
-                              }
+                              onSelect={() => selectActivity(selectionId)}
                             />
                           </Fragment>
                         ),
@@ -1498,12 +1742,34 @@ export default function ManagerReservationsPage() {
               )}
             </div>
           </aside>
-          <section id="reservation-detail-panel" className="reservation-detail-panel" aria-label={selectedOrder ? "Order details" : "Reservation details"} aria-busy={calendarLoading}>
-            {calendarLoading ? <LoadingState variant="cards" label="Loading reservation and order details…" /> : selectedOrder ? <ManagerCalendarOrderDetails order={selectedOrder} dateLabel={selectedLabel} /> : selectedReservation ? renderReservationDetails(selectedReservation) : (
+          <section
+            id="reservation-detail-panel"
+            className="reservation-detail-panel"
+            aria-label={selectedOrder ? "Order details" : "Reservation details"}
+            aria-busy={calendarLoading}
+          >
+            {calendarLoading ? (
+              <LoadingState
+                variant="cards"
+                label="Loading reservation and order details…"
+              />
+            ) : selectedOrder ? (
+              <ManagerCalendarOrderDetails
+                order={selectedOrder}
+                dateLabel={selectedLabel}
+              />
+            ) : selectedReservation ? (
+              renderReservationDetails(selectedReservation)
+            ) : (
               <div className="reservation-detail-empty">
-                <span><Utensils size={30} /></span>
+                <span>
+                  <Utensils size={30} />
+                </span>
                 <h3>Your service, at a glance</h3>
-                <p>Choose a date with reservations or orders to view guest information, payments, and food orders here.</p>
+                <p>
+                  Choose a date with reservations or orders to view guest
+                  information, payments, and food orders here.
+                </p>
               </div>
             )}
           </section>
@@ -1900,7 +2166,9 @@ export default function ManagerReservationsPage() {
               Add dishes to this reservation before confirming. The updated
               total will appear in reservation details.
             </p>
-            {deskOrderSearchLoading && menu.length === 0 && !deskOrderSearch.trim() ? (
+            {deskOrderSearchLoading &&
+            menu.length === 0 &&
+            !deskOrderSearch.trim() ? (
               <LoadingState variant="menu" label="Loading menu…" />
             ) : (
               <CustomForm onSubmit={addFood} className="reservation-food-form">
@@ -1997,81 +2265,202 @@ export default function ManagerReservationsPage() {
               {deskOrderReservation.customer_name}.
             </p>
             <CustomForm
-                onSubmit={createDeskOrder}
-                className="reservation-food-form desk-order-form"
+              onSubmit={createDeskOrder}
+              className="reservation-food-form desk-order-form"
+            >
+              <div className="desk-order-picker-heading">
+                <div>
+                  <h4>Choose dishes</h4>
+                  <p>
+                    Select an item to add it. Eligible automatic offers are
+                    calculated when the order is sent.
+                  </p>
+                </div>
+                <span aria-live="polite">
+                  {deskOrderItemCount}{" "}
+                  {deskOrderItemCount === 1 ? "item" : "items"} · Subtotal ₹
+                  {deskOrderTotal.toFixed(2)}
+                </span>
+                <label className="desk-order-search">
+                  <Search size={16} aria-hidden="true" />
+                  <input
+                    aria-label="Search dishes"
+                    value={deskOrderSearch}
+                    onChange={(event) => setDeskOrderSearch(event.target.value)}
+                    placeholder="Search dishes, variants, or descriptions"
+                  />
+                  {deskOrderSearchLoading && (
+                    <span className="desk-order-search-status" role="status">
+                      Searching…
+                    </span>
+                  )}
+                  {deskOrderSearch && (
+                    <button
+                      type="button"
+                      className="desk-order-search-clear"
+                      onClick={() => setDeskOrderSearch("")}
+                      aria-label="Clear dish search"
+                    >
+                      <X size={15} />
+                    </button>
+                  )}
+                </label>
+              </div>
+              <div
+                className="desk-order-menu"
+                role="list"
+                aria-label="Available dishes"
               >
-                <div className="desk-order-picker-heading">
-                  <div><h4>Choose dishes</h4><p>Select an item to add it. Eligible automatic offers are calculated when the order is sent.</p></div>
-                  <span aria-live="polite">{deskOrderItemCount} {deskOrderItemCount === 1 ? "item" : "items"} · Subtotal ₹{deskOrderTotal.toFixed(2)}</span>
-                  <label className="desk-order-search">
-                    <Search size={16} aria-hidden="true" />
-                    <input aria-label="Search dishes" value={deskOrderSearch} onChange={(event) => setDeskOrderSearch(event.target.value)} placeholder="Search dishes, variants, or descriptions" />
-                    {deskOrderSearchLoading && <span className="desk-order-search-status" role="status">Searching…</span>}
-                    {deskOrderSearch && <button type="button" className="desk-order-search-clear" onClick={() => setDeskOrderSearch("")} aria-label="Clear dish search"><X size={15} /></button>}
-                  </label>
-                </div>
-                <div className="desk-order-menu" role="list" aria-label="Available dishes">
-                  {visibleDeskOrderVariants.length === 0 ? <p className="desk-order-menu-empty" role="status">{menuBusy || deskOrderSearchLoading ? deskOrderSearch.trim() ? "Searching dishes…" : "Loading menu…" : deskOrderSearch.trim() ? `No available dishes match “${deskOrderSearch.trim()}”.` : "No available menu items right now."}</p> : visibleDeskOrderVariants.map((variant) => {
-                    const line = deskOrderLines.find((entry) => entry.variant_id === variant.id);
+                {visibleDeskOrderVariants.length === 0 ? (
+                  <p className="desk-order-menu-empty" role="status">
+                    {menuBusy || deskOrderSearchLoading
+                      ? deskOrderSearch.trim()
+                        ? "Searching dishes…"
+                        : "Loading menu…"
+                      : deskOrderSearch.trim()
+                        ? `No available dishes match “${deskOrderSearch.trim()}”.`
+                        : "No available menu items right now."}
+                  </p>
+                ) : (
+                  visibleDeskOrderVariants.map((variant) => {
+                    const line = deskOrderLines.find(
+                      (entry) => entry.variant_id === variant.id,
+                    );
                     const quantity = Number(line?.quantity || 0);
-                    const offers = displayOffersForFood(deskOrderOffers, {
-                      id: variant.foodId,
-                      category_id: variant.categoryId,
-                      is_available: true,
-                      variants: [variant],
-                    }, variant.categoryId);
-                    return <article className={`desk-order-dish${quantity ? " is-selected" : ""}`} role="listitem" key={variant.id}>
-                      <div className="desk-order-dish-media" aria-hidden="true"><Utensils size={22} />
-                        {variant.image_url && <img src={variant.image_url} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true; }} />}
-                      </div>
-                      {offers.length > 0 && <div className="desk-order-dish-offers" aria-label={`Offers for ${variant.foodName}`}>
-                        {offers.map((offer) => <span key={offer.id}><Tag size={12} aria-hidden="true" />{offerSavingLabel(offer)}{isCoupon(offer) && " · Coupon"}</span>)}
-                      </div>}
-                      <div className="desk-order-dish-copy">
-                        <h5>{variant.foodName}</h5>
-                        {variant.name && <span>{variant.name}</span>}
-                        {variant.foodDescription && <p>{variant.foodDescription}</p>}
-                        <strong>₹{Number(variant.price).toFixed(2)}</strong>
-                      </div>
-                      {quantity ? <div className="desk-order-quantity" aria-label={`${variant.foodName} quantity`}>
-                        <button type="button" onClick={() => setDeskOrderQuantity(variant.id, quantity - 1)} aria-label={`Remove one ${variant.foodName}`}><Minus size={15} /></button>
-                        <output aria-label={`${quantity} ${variant.foodName}`}>{quantity}</output>
-                        <button type="button" onClick={() => setDeskOrderQuantity(variant.id, Math.min(99, quantity + 1))} disabled={quantity >= 99} aria-label={`Add one ${variant.foodName}`}><Plus size={15} /></button>
-                      </div> : <button type="button" className="desk-order-select" disabled={deskOrderLines.length >= 50} onClick={() => setDeskOrderQuantity(variant.id, 1)}><Plus size={15} /> Add</button>}
-                    </article>;
-                  })}
-                </div>
-                <div className="manager-reservation-confirm-actions">
-                  <button
-                    type="button"
-                    className="confirm-dismiss"
-                    onClick={() => setDeskOrderReservation(null)}
-                  >
-                    Go back
-                  </button>
-                  <button
-                    type="submit"
-                    className="confirm-success"
-                    disabled={
-                      deskOrderLines.length === 0 || deskOrderLines.some(
-                        (line) =>
-                          !line.variant_id ||
-                          !Number.isInteger(Number(line.quantity)) ||
-                          Number(line.quantity) < 1 ||
-                          Number(line.quantity) > 99,
-                      ) ||
-                      consolidateDeskOrderLines(deskOrderLines).some(
-                        (line) => line.quantity > 99,
-                      ) ||
-                      busyId === deskOrderReservation.id
-                    }
-                  >
-                    {busyId === deskOrderReservation.id
-                      ? "Sending…"
-                      : "Send order to kitchen"}
-                  </button>
-                </div>
-              </CustomForm>
+                    const offers = displayOffersForFood(
+                      deskOrderOffers,
+                      {
+                        id: variant.foodId,
+                        category_id: variant.categoryId,
+                        is_available: true,
+                        variants: [variant],
+                      },
+                      variant.categoryId,
+                    );
+                    return (
+                      <article
+                        className={`desk-order-dish${quantity ? " is-selected" : ""}`}
+                        role="listitem"
+                        key={variant.id}
+                      >
+                        <div
+                          className="desk-order-dish-media"
+                          aria-hidden="true"
+                        >
+                          <Utensils size={22} />
+                          {variant.image_url && (
+                            <img
+                              src={variant.image_url}
+                              alt=""
+                              loading="lazy"
+                              onError={(event) => {
+                                event.currentTarget.hidden = true;
+                              }}
+                            />
+                          )}
+                        </div>
+                        {offers.length > 0 && (
+                          <div
+                            className="desk-order-dish-offers"
+                            aria-label={`Offers for ${variant.foodName}`}
+                          >
+                            {offers.map((offer) => (
+                              <span key={offer.id}>
+                                <Tag size={12} aria-hidden="true" />
+                                {offerSavingLabel(offer)}
+                                {isCoupon(offer) && " · Coupon"}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <div className="desk-order-dish-copy">
+                          <h5>{variant.foodName}</h5>
+                          {variant.name && <span>{variant.name}</span>}
+                          {variant.foodDescription && (
+                            <p>{variant.foodDescription}</p>
+                          )}
+                          <strong>₹{Number(variant.price).toFixed(2)}</strong>
+                        </div>
+                        {quantity ? (
+                          <div
+                            className="desk-order-quantity"
+                            aria-label={`${variant.foodName} quantity`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeskOrderQuantity(variant.id, quantity - 1)
+                              }
+                              aria-label={`Remove one ${variant.foodName}`}
+                            >
+                              <Minus size={15} />
+                            </button>
+                            <output
+                              aria-label={`${quantity} ${variant.foodName}`}
+                            >
+                              {quantity}
+                            </output>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeskOrderQuantity(
+                                  variant.id,
+                                  Math.min(99, quantity + 1),
+                                )
+                              }
+                              disabled={quantity >= 99}
+                              aria-label={`Add one ${variant.foodName}`}
+                            >
+                              <Plus size={15} />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="desk-order-select"
+                            disabled={deskOrderLines.length >= 50}
+                            onClick={() => setDeskOrderQuantity(variant.id, 1)}
+                          >
+                            <Plus size={15} /> Add
+                          </button>
+                        )}
+                      </article>
+                    );
+                  })
+                )}
+              </div>
+              <div className="manager-reservation-confirm-actions">
+                <button
+                  type="button"
+                  className="confirm-dismiss"
+                  onClick={() => setDeskOrderReservation(null)}
+                >
+                  Go back
+                </button>
+                <button
+                  type="submit"
+                  className="confirm-success"
+                  disabled={
+                    deskOrderLines.length === 0 ||
+                    deskOrderLines.some(
+                      (line) =>
+                        !line.variant_id ||
+                        !Number.isInteger(Number(line.quantity)) ||
+                        Number(line.quantity) < 1 ||
+                        Number(line.quantity) > 99,
+                    ) ||
+                    consolidateDeskOrderLines(deskOrderLines).some(
+                      (line) => line.quantity > 99,
+                    ) ||
+                    busyId === deskOrderReservation.id
+                  }
+                >
+                  {busyId === deskOrderReservation.id
+                    ? "Sending…"
+                    : "Send order to kitchen"}
+                </button>
+              </div>
+            </CustomForm>
           </section>
         </div>
       )}

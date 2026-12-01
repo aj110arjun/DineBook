@@ -5,7 +5,7 @@ import {
 } from "../../lib/serviceConfig.js";
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
-import { API_BASE } from "../../lib/authApi.js";
+import { requestJson } from "../../lib/authApi.js";
 import {
   ArrowRight,
   FileText,
@@ -275,10 +275,7 @@ export default function ManagerRegisterPage() {
   const emailRequestRef = useRef(null);
   const [
     { emailCodeSent, emailBusy },
-    {
-      emailCodeSent: setEmailCodeSent,
-      emailBusy: setEmailBusy,
-    },
+    { emailCodeSent: setEmailCodeSent, emailBusy: setEmailBusy },
   ] = usePageState("ManagerRegisterPage", () => ({
     emailCodeSent: false,
     emailBusy: false,
@@ -297,11 +294,14 @@ export default function ManagerRegisterPage() {
   useEffect(() => () => emailRequestRef.current?.abort(), []);
   useEffect(() => {
     if (!emailVerification) return;
-    const timeout = window.setTimeout(() => {
-      invalidateEmailVerification(
-        "Your email verification has expired. Verify your email again to continue.",
-      );
-    }, Math.max(0, Date.parse(emailVerification.expires_at) - Date.now()));
+    const timeout = window.setTimeout(
+      () => {
+        invalidateEmailVerification(
+          "Your email verification has expired. Verify your email again to continue.",
+        );
+      },
+      Math.max(0, Date.parse(emailVerification.expires_at) - Date.now()),
+    );
     return () => window.clearTimeout(timeout);
   }, [emailVerification]);
 
@@ -961,19 +961,13 @@ export default function ManagerRegisterPage() {
     setEmailBusy(true);
     setError("");
     try {
-      const response = await axios.request({
-        url: `${API_BASE}/api/auth/manager/send-verification`,
-        validateStatus: () => true,
+      await requestJson("/api/auth/manager/send-verification", {
         method: "POST",
-        withCredentials: true,
         signal: controller.signal,
-        headers: { "Content-Type": "application/json" },
-        data: JSON.stringify({ email }),
+        body: { email },
+        fallbackMessage: "Unable to send a confirmation code.",
       });
       if (controller.signal.aborted) return;
-      const data = response.data;
-      if (response.status < 200 || response.status >= 300)
-        throw new Error(data?.detail || "Unable to send a confirmation code.");
       setEmailCodeSent(true);
       setEmailCode("");
     } catch (reason) {
@@ -994,22 +988,13 @@ export default function ManagerRegisterPage() {
     setEmailBusy(true);
     setError("");
     try {
-      const response = await axios.request({
-        url: `${API_BASE}/api/auth/manager/verify-email`,
-        validateStatus: () => true,
+      const data = await requestJson("/api/auth/manager/verify-email", {
         method: "POST",
-        withCredentials: true,
         signal: controller.signal,
-        headers: { "Content-Type": "application/json" },
-        data: JSON.stringify({
-          email,
-          code: emailCode,
-        }),
+        body: { email, code: emailCode },
+        fallbackMessage: "Unable to verify this email.",
       });
       if (controller.signal.aborted) return;
-      const data = response.data;
-      if (response.status < 200 || response.status >= 300)
-        throw new Error(data?.detail || "Unable to verify this email.");
       if (!isManagerEmailVerified(email, data)) {
         throw new Error(
           "Email confirmation could not be completed. Request a new code.",
@@ -1194,27 +1179,20 @@ export default function ManagerRegisterPage() {
         formData.append("interior_media", interiorMedia);
       }
 
-      const response = await axios.request({
-        url: `${API_BASE}/api/auth/manager/register`,
-        validateStatus: () => true,
-        method: "POST",
-        data: formData,
-        withCredentials: true,
-      });
-
-      const data = response.data;
-
-      if (response.status < 200 || response.status >= 300) {
-        if (data?.detail?.code === "email_verification_required") {
-          invalidateEmailVerification(data.detail.message);
+      try {
+        await requestJson("/api/auth/manager/register", {
+          method: "POST",
+          body: formData,
+          fallbackMessage: "Unable to submit manager registration.",
+        });
+      } catch (reason) {
+        // The backend asks for a fresh email confirmation when the token expired.
+        if (reason.detail?.code === "email_verification_required") {
+          invalidateEmailVerification(reason.detail.message);
           return;
         }
-        throw new Error(
-          data?.detail || "Unable to submit manager registration.",
-        );
+        throw reason;
       }
-
-      console.log("Manager application submitted:", data);
 
       // Go to waiting for admin approval page
       setEmailVerification(null);

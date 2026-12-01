@@ -5,7 +5,10 @@ import { runInNewContext } from "node:vm";
 
 // Run the actual hook's effects with lightweight React/EventSource doubles.
 // This exercises the shared connection without requiring a browser or DOM.
-const source = readFileSync(new URL("./useRealtimeEvents.js", import.meta.url), "utf8")
+const source = readFileSync(
+  new URL("./useRealtimeEvents.js", import.meta.url),
+  "utf8",
+)
   .replace(/^import .*;\n/gm, "")
   .replace(/^export /gm, "");
 
@@ -14,25 +17,53 @@ function setup() {
   const cleanups = [];
   const statuses = [];
   class EventSource {
-    constructor(url, options) { this.url = url; this.options = options; this.listeners = new Map(); this.closed = false; connections.push(this); }
-    addEventListener(type, fn) { this.listeners.set(type, fn); }
-    close() { this.closed = true; }
-    emit(type, event = {}) { this.listeners.get(type)?.(event); }
+    constructor(url, options) {
+      this.url = url;
+      this.options = options;
+      this.listeners = new Map();
+      this.closed = false;
+      connections.push(this);
+    }
+    addEventListener(type, fn) {
+      this.listeners.set(type, fn);
+    }
+    close() {
+      this.closed = true;
+    }
+    emit(type, event = {}) {
+      this.listeners.get(type)?.(event);
+    }
   }
-  const api = runInNewContext(`${source}\n({ useRealtimeEvents, refreshRealtimeSession })`, {
-    API_BASE: "", URL, EventSource,
-    window: { location: { href: "http://localhost/admin/settings" }, clearTimeout() {}, setTimeout() {} },
-    useRef: (current) => ({ current }),
-    useState: (initial) => [initial, (status) => statuses.push(status)],
-    useEffect: (effect) => { const cleanup = effect(); if (cleanup) cleanups.push(cleanup); },
-  });
+  const api = runInNewContext(
+    `${source}\n({ useRealtimeEvents, refreshRealtimeSession })`,
+    {
+      API_BASE: "",
+      URL,
+      EventSource,
+      window: {
+        location: { href: "http://localhost/admin/settings" },
+        clearTimeout() {},
+        setTimeout() {},
+      },
+      useRef: (current) => ({ current }),
+      useState: (initial) => [initial, (status) => statuses.push(status)],
+      useEffect: (effect) => {
+        const cleanup = effect();
+        if (cleanup) cleanups.push(cleanup);
+      },
+    },
+  );
   return { api, connections, cleanups, statuses };
 }
 
 test("renewed credentials replace the live stream and ignore the old session's expiry event", () => {
   const { api, connections, cleanups } = setup();
   let refreshes = 0;
-  api.useRealtimeEvents({ onReady: () => { refreshes++; } });
+  api.useRealtimeEvents({
+    onReady: () => {
+      refreshes++;
+    },
+  });
   const previous = connections[0];
   previous.emit("stream.ready", { lastEventId: "old-cursor" });
   api.refreshRealtimeSession();

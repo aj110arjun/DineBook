@@ -6,12 +6,32 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 const sourceFiles = ["src/**/*.{js,jsx}"];
-const testFiles = ["src/**/*.{test,spec}.{js,jsx}", "tests/**/*.{js,jsx}"];
+const previewFiles = ["tests/**/*.{js,jsx}"];
+const testFiles = ["src/**/*.{test,spec}.{js,jsx}", ...previewFiles];
+
+const sharedRules = {
+  // JavaScript files do not have a runtime prop-type system. Component
+  // contracts are progressively documented through focused tests instead.
+  "react/prop-types": "off",
+  // `_name` marks a deliberately unused binding; rest siblings are how this
+  // codebase omits keys from objects (`const { id, ...rest } = item`).
+  "no-unused-vars": [
+    "error",
+    {
+      argsIgnorePattern: "^_",
+      varsIgnorePattern: "^_",
+      caughtErrorsIgnorePattern: "^_",
+      destructuredArrayIgnorePattern: "^_",
+      ignoreRestSiblings: true,
+    },
+  ],
+};
 
 export default defineConfig([
-  globalIgnores(["dist", "node_modules"]),
+  globalIgnores(["dist", "node_modules", "coverage"]),
   {
-    files: sourceFiles,
+    // Application code and the browser-only visual previews in tests/.
+    files: [...sourceFiles, ...previewFiles],
     extends: [
       js.configs.recommended,
       react.configs.flat.recommended,
@@ -23,16 +43,7 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     settings: { react: { version: "detect" } },
-    rules: {
-      // JavaScript files do not have a runtime prop-type system. Component
-      // contracts are progressively documented through focused tests instead.
-      "react/prop-types": "off",
-    },
-  },
-  {
-    files: testFiles,
-    languageOptions: { globals: { ...globals.browser, ...globals.node } },
-    rules: { "react-refresh/only-export-components": "off" },
+    rules: sharedRules,
   },
   {
     files: sourceFiles,
@@ -40,7 +51,12 @@ export default defineConfig([
     rules: { "react-refresh/only-export-components": "warn" },
   },
   {
-    files: ["vite.config.js"],
+    files: testFiles,
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
+    files: ["*.config.js"],
     languageOptions: { globals: globals.node },
   },
 ]);

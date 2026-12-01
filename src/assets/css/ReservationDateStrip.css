@@ -118,7 +118,9 @@
   background: var(--color-surface-raised);
   color: var(--color-text-secondary);
   scroll-snap-align: center;
-  transition: background 150ms, border-color 150ms;
+  transition:
+    background 150ms,
+    border-color 150ms;
 }
 .reservation-date-tile > span {
   font-size: 0.8125rem;
@@ -222,10 +224,13 @@
   }
 }
 .reservation-date-strip {
-  --reservation-tint: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  --reservation-tint: color-mix(
+    in srgb,
+    var(--color-primary) 6%,
+    var(--color-surface)
+  );
 }
 .reservation-date-strip button:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
-
