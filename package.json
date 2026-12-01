@@ -15,7 +15,7 @@
     "test:auth": "node --test src/lib/authApi.test.js src/lib/sessionGuard.test.js src/lib/routeGuards.test.js src/state/customerSession.test.js src/lib/passwordChange.test.js",
     "test:api": "node --test src/lib/authApi.test.js src/lib/dashboardQueries.test.js src/lib/managerDashboardApi.test.js",
     "test:reservations": "node --test src/lib/reservationRequests.test.js src/lib/reservationPricing.test.js src/lib/preorderMenu.test.js src/lib/useCartOffer.test.js",
-    "test:floors": "node --test src/lib/floorRequests.test.js src/lib/tableFloorLayout.test.js src/lib/floorZones.render.test.js",
+    "test:floors": "node --test src/lib/floorRequests.test.js src/lib/tableFloorLayout.test.js src/lib/floorMatrix.test.js src/lib/floorZones.render.test.js src/lib/tableFloorPicker.render.test.js",
     "test:state": "node --test src/state/pages.test.js src/state/customerSession.test.js",
     "test:lint-guards": "node --test src/lib/customerPages.lint.test.js",
     "test:invoice": "node --test src/lib/transactionInvoicePdf.test.js",

@@ -1916,6 +1916,9 @@ export default function CustomerReservationPage() {
                         setSelectedTableIds(ids);
                       }}
                       guests={guests}
+                      recommendations={
+                        selectedAvailability.recommendations || []
+                      }
                     />
                     <button
                       type="button"
