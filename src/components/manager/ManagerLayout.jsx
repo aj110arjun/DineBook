@@ -7,6 +7,7 @@ import {
   CircleDollarSign,
   ClipboardList,
   Grid2X2,
+  ListOrdered,
   LogOut,
   Megaphone,
   Menu,
@@ -40,6 +41,11 @@ const navigationGroups = [
         label: "Reservations",
         icon: CalendarDays,
         to: "/manager/reservations",
+      },
+      {
+        label: "Seating & queue",
+        icon: ListOrdered,
+        to: "/manager/table-queue",
       },
       {
         label: "New walk-in order",

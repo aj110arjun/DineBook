@@ -1,0 +1,429 @@
+/* Seating allocation outcome, Table Queue and reservation timeline. */
+.reservation-outcome {
+  --outcome-bg: var(--db-status-info-bg);
+  --outcome-text: var(--db-status-info-text);
+  margin: var(--space-4) 0;
+  padding: var(--space-5);
+  border: 1px solid var(--db-status-border);
+  border-left: 4px solid var(--outcome-text);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.reservation-outcome--success {
+  --outcome-bg: var(--db-status-success-bg);
+  --outcome-text: var(--db-status-success-text);
+}
+
+.reservation-outcome--warning {
+  --outcome-bg: var(--db-status-warning-bg);
+  --outcome-text: var(--db-status-warning-text);
+}
+
+.reservation-outcome--danger {
+  --outcome-bg: var(--db-status-danger-bg);
+  --outcome-text: var(--db-status-danger-text);
+}
+
+.reservation-outcome__header {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.reservation-outcome__header h3 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+}
+
+.reservation-outcome__icon {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--outcome-bg);
+  color: var(--outcome-text);
+}
+
+.reservation-outcome__badge,
+.seating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--outcome-bg, var(--db-status-info-bg));
+  color: var(--outcome-text, var(--db-status-info-text));
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.seating-badge--success {
+  --outcome-bg: var(--db-status-success-bg);
+  --outcome-text: var(--db-status-success-text);
+}
+
+.seating-badge--info {
+  --outcome-bg: var(--db-status-info-bg);
+  --outcome-text: var(--db-status-info-text);
+}
+
+.seating-badge--warning {
+  --outcome-bg: var(--db-status-warning-bg);
+  --outcome-text: var(--db-status-warning-text);
+}
+
+.seating-badge--danger {
+  --outcome-bg: var(--db-status-danger-bg);
+  --outcome-text: var(--db-status-danger-text);
+}
+
+.seating-badge--neutral {
+  --outcome-bg: var(--db-status-neutral-bg);
+  --outcome-text: var(--db-status-neutral-text);
+}
+
+.reservation-outcome__body,
+.reservation-outcome__note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+}
+
+.reservation-outcome__note {
+  font-size: 0.85rem;
+}
+
+.reservation-outcome__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+.reservation-outcome__facts div {
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+}
+
+.reservation-outcome__facts dt {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.reservation-outcome__facts dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+
+.reservation-outcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-4);
+}
+
+.reservation-outcome__primary,
+.table-queue__primary {
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reservation-outcome__primary:hover,
+.table-queue__primary:hover {
+  background: var(--color-primary-strong);
+}
+
+.reservation-outcome__primary:disabled,
+.table-queue__primary:disabled,
+.table-queue__secondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.reservation-outcome__primary:focus-visible,
+.table-queue__primary:focus-visible,
+.table-queue__secondary:focus-visible,
+.reservation-outcome__suggestions button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.reservation-outcome__error {
+  margin: var(--space-3) 0 0;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.reservation-outcome__joined {
+  margin: 0;
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.reservation-outcome__suggestions {
+  margin-top: var(--space-4);
+}
+
+.reservation-outcome__suggestions > span {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.reservation-outcome__suggestions div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.reservation-outcome__suggestions button {
+  display: grid;
+  min-width: 92px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reservation-outcome__suggestions button small {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+/* Timeline */
+.reservation-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reservation-timeline__item {
+  --dot: var(--db-status-info-text);
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-4) 0;
+}
+
+.reservation-timeline__item:not(:last-child)::before {
+  position: absolute;
+  top: 16px;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: var(--color-border);
+  content: "";
+}
+
+.reservation-timeline__item--success {
+  --dot: var(--db-status-success-text);
+}
+
+.reservation-timeline__item--danger {
+  --dot: var(--db-status-danger-text);
+}
+
+.reservation-timeline__item--neutral {
+  --dot: var(--db-status-neutral-text);
+}
+
+.reservation-timeline__dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.reservation-timeline__item strong {
+  display: block;
+}
+
+.reservation-timeline__item time,
+.reservation-timeline__item p,
+.reservation-timeline__empty {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+/* Table Queue (customer) */
+.table-queue {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, 920px);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+.table-queue__heading h1 {
+  margin: 0;
+  font-family: var(--font-display);
+}
+
+.table-queue__heading p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.table-queue__tabs {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.table-queue__tabs button,
+.table-queue__secondary {
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.table-queue__tabs button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.table-queue__card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.table-queue__card--offer {
+  border-color: var(--db-status-info-text);
+}
+
+.table-queue__card header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.table-queue__card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.table-queue__meta {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+}
+
+.table-queue__position {
+  display: grid;
+  min-width: 96px;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--db-status-warning-bg);
+  color: var(--db-status-warning-text);
+  text-align: center;
+}
+
+.table-queue__position strong {
+  font-size: 1.6rem;
+}
+
+.table-queue__offer {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--db-status-info-bg);
+  color: var(--db-status-info-text);
+}
+
+.table-queue__countdown {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.table-queue__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.table-queue__prefs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+.table-queue__prefs label {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.table-queue__empty {
+  padding: var(--space-8);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .reservation-outcome {
+    padding: var(--space-4);
+  }
+
+  .table-queue__card header {
+    flex-direction: column;
+  }
+
+  .table-queue__actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+.reservation-detail-history {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.reservation-detail-history h4 {
+  margin: 0 0 var(--space-3);
+}
+
+.reservation-detail-tags .seating-badge {
+  align-self: center;
+}
+
+.table-queue__offer > strong {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}

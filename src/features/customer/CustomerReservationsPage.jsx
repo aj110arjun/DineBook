@@ -515,10 +515,15 @@ export default function CustomerReservationsPage() {
                       </span>
                       <span>
                         <Users size={14} />
-                        {item.number_of_guests} guests · Tables{" "}
-                        {item.tables
-                          ?.map((table) => table.table_number)
-                          .join(", ") || "—"}
+                        {item.number_of_guests} guests ·{" "}
+                        {item.allocation_type === "FLEXI" &&
+                        !item.tables?.length
+                          ? "Flexi Seating"
+                          : `Tables ${
+                              item.tables
+                                ?.map((table) => table.table_number)
+                                .join(", ") || "—"
+                            }`}
                       </span>
                       {item.food_orders?.map((order) => (
                         <span

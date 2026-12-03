@@ -1,0 +1,172 @@
+/* Manager "Seating & queue" page. */
+.seating-admin {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.seating-admin__panel {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.seating-admin__panel h3 {
+  margin: 0 0 var(--space-4);
+}
+
+.seating-admin__panel h4 {
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+.seating-admin__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.seating-admin__form fieldset,
+.seating-admin__assign {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.seating-admin__form legend,
+.seating-admin__assign legend {
+  padding: 0 var(--space-2);
+  font-weight: 700;
+}
+
+.seating-admin__form label,
+.seating-admin__toolbar label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+.seating-admin__form input[type="number"],
+.seating-admin__form select,
+.seating-admin__toolbar input,
+.seating-admin__table input {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: inherit;
+}
+
+.seating-admin__switch {
+  display: flex !important;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--color-text-primary) !important;
+  font-weight: 600;
+}
+
+.seating-admin__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.seating-admin__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: end;
+  justify-content: space-between;
+}
+
+.seating-admin__table-wrap {
+  overflow-x: auto;
+}
+
+.seating-admin__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.seating-admin__table th,
+.seating-admin__table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.seating-admin__table thead th {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.seating-admin__table input {
+  width: 72px;
+}
+
+.seating-admin__row-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.seating-admin__list,
+.seating-admin__history {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seating-admin__list > li {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.seating-admin__list > li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.seating-admin__assign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.seating-admin__assign label {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.seating-admin__history li p {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .seating-admin__panel {
+    padding: var(--space-4);
+  }
+}
+
+.seating-admin__form > button[type="submit"] {
+  grid-column: 1 / -1;
+  justify-self: start;
+}

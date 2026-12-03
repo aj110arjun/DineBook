@@ -61,6 +61,7 @@ export default function ManagerFloorsPage() {
       gridCol,
       shape,
       tableStatus,
+      reservedForFlexi,
       editingTable,
       editingFloor,
       error,
@@ -95,6 +96,7 @@ export default function ManagerFloorsPage() {
       gridCol: setGridCol,
       shape: setShape,
       tableStatus: setTableStatus,
+      reservedForFlexi: setReservedForFlexi,
       editingTable: setEditingTable,
       editingFloor: setEditingFloor,
       error: setError,
@@ -129,6 +131,7 @@ export default function ManagerFloorsPage() {
     gridCol: "",
     shape: "round",
     tableStatus: "available",
+    reservedForFlexi: false,
     editingTable: null,
     editingFloor: null,
     error: "",
@@ -285,6 +288,7 @@ export default function ManagerFloorsPage() {
           gridCol,
           shape,
           tableStatus,
+          reservedForFlexi,
         },
       });
       await requestJson(request.path, request.options);
@@ -321,6 +325,7 @@ export default function ManagerFloorsPage() {
     setGridCol("");
     setShape("round");
     setTableStatus("available");
+    setReservedForFlexi(false);
     setEditingTable(null);
     setError("");
     setForm("table");
@@ -359,6 +364,7 @@ export default function ManagerFloorsPage() {
     setGridCol(table.grid_col == null ? "" : String(table.grid_col));
     setShape(table.table_type || "round");
     setTableStatus(table.status);
+    setReservedForFlexi(Boolean(table.reserved_for_flexi));
     setError("");
     setForm("table");
   }
@@ -882,6 +888,23 @@ export default function ManagerFloorsPage() {
                     <small>
                       Charged for each started hour after the first. Set 0 for
                       no extra charge.
+                    </small>
+                  </label>
+                  <label className="manager-flexi-toggle">
+                    <span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(reservedForFlexi)}
+                        onChange={(event) =>
+                          setReservedForFlexi(event.target.checked)
+                        }
+                      />{" "}
+                      Hold for Flexi Seating
+                    </span>
+                    <small>
+                      While Flexi Seating is on (Seating &amp; queue), guests
+                      cannot pick this table; DineBook uses it to guarantee
+                      Flexi Seating bookings and you assign it.
                     </small>
                   </label>
                   <label>

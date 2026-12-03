@@ -2,8 +2,8 @@ import { useRef, useState } from "react";
 import "../assets/css/TableFloorPicker.css";
 import { hasTablePosition } from "../lib/tableFloorLayout.js";
 import {
-  TABLE_STATES,
   TABLE_STATE_LABELS,
+  legendStates,
   buildFloorMatrix,
   matchingRecommendation,
   nextTablePosition,
@@ -342,7 +342,7 @@ export default function TableFloorPicker({
       )}
 
       <div className="floor-picker__legend">
-        {TABLE_STATES.map((state) => (
+        {legendStates(tables).map((state) => (
           <span key={state}>
             <i className={`floor-picker__swatch--${state}`} />{" "}
             {TABLE_STATE_LABELS[state]}
