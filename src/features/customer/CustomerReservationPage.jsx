@@ -28,6 +28,10 @@ import { saveReservation } from "../../data/customerReservations.js";
 import "../../assets/css/CustomerReservationPage.css";
 import BookingProgress from "../../components/BookingProgress.jsx";
 import TableFloorPicker from "../../components/TableFloorPicker.jsx";
+import HoldCheckoutPanel from "../../components/HoldCheckoutPanel.jsx";
+import { loadRazorpayCheckout } from "../../lib/razorpayCheckout.js";
+import CampaignBookingOffer from "../../components/campaigns/CampaignBookingOffer.jsx";
+import { reservationCampaignFields } from "../../lib/campaignRequests.js";
 import {
   sumReservationFees,
   tableBookingFee,
@@ -35,10 +39,20 @@ import {
 import {
   availabilityPath,
   availabilityQuery,
+  bookingRequestHeaders,
   createReservationPayload,
   customerCancelReservationRequest,
+  holdStatusPath,
   isValidDuration,
+  resumeCheckoutRequest,
 } from "../../lib/reservationRequests.js";
+import {
+  forgetActiveHold,
+  holdClockOffset,
+  newBookingRequestKey,
+  readActiveHold,
+  rememberActiveHold,
+} from "../../lib/reservationHold.js";
 
 const MAX_VARIANT_COUNT = 5;
 
@@ -51,21 +65,6 @@ const weekDays = [
   "friday",
   "saturday",
 ];
-function loadRazorpayCheckout() {
-  if (window.Razorpay) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    let script = document.querySelector("script[data-razorpay-checkout]");
-    if (!script) {
-      script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.async = true;
-      script.dataset.razorpayCheckout = "true";
-      document.body.appendChild(script);
-    }
-    script.addEventListener("load", resolve, { once: true });
-    script.addEventListener("error", reject, { once: true });
-  });
-}
 const isoDate = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const todayInRestaurantTimezone = () => {
@@ -250,6 +249,8 @@ function makePassImage(qrData, reservation, restaurant) {
 
 export default function CustomerReservationPage() {
   const { restaurantId } = useParams();
+  // Server-quoted campaign discount on the reservation fee (preview only; the API re-prices it).
+  const [appliedCampaign, setAppliedCampaign] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
   const [
@@ -388,6 +389,11 @@ export default function CustomerReservationPage() {
     error: "",
   }));
   const [qrCode, setQrCode] = useState("");
+  // Server-minus-device clock offset for the hold countdown, and the notice
+  // shown when the payment sheet is closed while the hold is still running.
+  const [holdOffsetMs, setHoldOffsetMs] = useState(0);
+  const [holdNotice, setHoldNotice] = useState("");
+  const bookingRequestKey = useRef(null);
   const [passDownload, setPassDownload] = useState("");
   const [{ qrError }, { qrError: setQrError }] = usePageState(
     "CustomerReservationPage",
@@ -671,6 +677,45 @@ export default function CustomerReservationPage() {
     };
   }, [availabilityParams, availabilityKey]);
 
+  // After a refresh, bring back an online booking whose table hold is still
+  // running, with its server-timed countdown (the timer never restarts).
+  useEffect(() => {
+    const saved = readActiveHold(restaurantId);
+    if (!saved || reservation?.id === saved.reservationId) return undefined;
+    let active = true;
+    (async () => {
+      try {
+        const startedAt = Date.now();
+        const hold = await requestJson(holdStatusPath(saved.reservationId));
+        if (!active) return;
+        if (!hold.hold_active) {
+          forgetActiveHold();
+          return;
+        }
+        setHoldOffsetMs(holdClockOffset(hold, startedAt, Date.now()));
+        const latest = await requestJson(
+          `/api/customer/reservations/${saved.reservationId}`,
+        );
+        if (!active) return;
+        setFulfillmentType(latest.fulfillment_type || "TABLE_ONLY");
+        setReservation(latest);
+        setHoldNotice(
+          "You have an unfinished booking. Complete payment before the timer ends or release the tables.",
+        );
+        const restoredResultStep =
+          latest.fulfillment_type === "PREORDER" ? 5 : 4;
+        setStep(restoredResultStep);
+      } catch {
+        if (active) forgetActiveHold();
+      }
+    })();
+    return () => {
+      active = false;
+    };
+    // Only on entering the page for this restaurant.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restaurantId]);
+
   useEffect(() => {
     if (
       step !== resultStep ||
@@ -757,7 +802,12 @@ export default function CustomerReservationPage() {
   const reservationPaymentFailed =
     Boolean(paymentFailureMessage) ||
     reservation?.status === "CANCELLED" ||
+    reservation?.status === "EXPIRED" ||
     reservation?.payment_status === "FAILED";
+  const holdWasLost =
+    reservation?.status === "EXPIRED" ||
+    paymentFailureMessage.toLowerCase().includes("hold expired") ||
+    paymentFailureMessage.toLowerCase().includes("released the tables");
   const paymentWasCancelled = paymentFailureMessage
     .toLowerCase()
     .includes("cancelled");
@@ -832,8 +882,14 @@ export default function CustomerReservationPage() {
         ? lowestPricedTable
         : selectedTable;
   const quotedFee = feeQuote ? tableBookingFee(feeQuote) : 0;
+  const campaignDiscount =
+    step < resultStep && appliedCampaign?.valid
+      ? Math.min(quotedFee, Number(appliedCampaign.discount_amount || 0))
+      : 0;
   const checkoutTotal =
-    quotedFee + (fulfillmentType === "PREORDER" ? preorderTotalWithTax : 0);
+    quotedFee -
+    campaignDiscount +
+    (fulfillmentType === "PREORDER" ? preorderTotalWithTax : 0);
   const summaryCheckoutTotal =
     step === resultStep && reservation
       ? Number(reservation.fee_amount || 0) +
@@ -865,7 +921,7 @@ export default function CustomerReservationPage() {
         : 0
       : dueAtRestaurant;
   const walletRequired =
-    (paymentMethod === "WALLET" ? quotedFee : 0) +
+    (paymentMethod === "WALLET" ? quotedFee - campaignDiscount : 0) +
     (fulfillmentType === "PREORDER" && preorderPaymentMethod === "WALLET"
       ? preorderTotalWithTax
       : 0);
@@ -1041,137 +1097,248 @@ export default function CustomerReservationPage() {
     }
   }
 
+  function rememberReservation(value) {
+    setReservation(value);
+    saveReservation(user?.email, {
+      ...value,
+      restaurant_name: restaurant?.name,
+      restaurant_location: restaurant?.location || restaurant?.address,
+    });
+  }
+
+  /** Request helper that also records the server clock offset for the hold timer. */
+  async function timedRequest(path, options) {
+    const startedAt = Date.now();
+    const result = await requestJson(path, options);
+    if (result?.server_now)
+      setHoldOffsetMs(holdClockOffset(result, startedAt, Date.now()));
+    return result;
+  }
+
+  async function refreshReservation(reservationId) {
+    const latest = await timedRequest(
+      `/api/customer/reservations/${reservationId}`,
+    );
+    rememberReservation(latest);
+    return latest;
+  }
+
+  /**
+   * Open Razorpay for a held booking. Closing the sheet keeps the hold: the
+   * guest can pay again (same order) or release the tables until the timer
+   * ends. A failed payment still cancels, matching the backend's
+   * payment.failed policy.
+   */
+  async function openRazorpayCheckout(heldReservation, checkoutConfig) {
+    await loadRazorpayCheckout();
+    let paymentHandled = false;
+    let cancellationStarted = false;
+    const cancelFailedPayment = async (message) => {
+      if (paymentHandled || cancellationStarted) return;
+      cancellationStarted = true;
+      setPaymentFailureMessage(message);
+      try {
+        const cancellation = customerCancelReservationRequest(
+          heldReservation.id,
+        );
+        await requestJson(cancellation.path, cancellation.options);
+      } catch {
+        // A webhook or the payment callback may already have completed the state change.
+      }
+      try {
+        await refreshReservation(heldReservation.id);
+      } catch {
+        // The reservation is still cancelled server-side when the cancel request succeeded.
+      }
+      forgetActiveHold();
+      setError("");
+      setStep(resultStep);
+      setBusy(false);
+    };
+    const checkout = new window.Razorpay({
+      key: checkoutConfig.key_id,
+      amount: checkoutConfig.amount,
+      currency: checkoutConfig.currency,
+      name: checkoutConfig.name,
+      description: checkoutConfig.description,
+      order_id: checkoutConfig.order_id,
+      prefill: { name: user?.name || "", email: user?.email || "" },
+      theme: { color: "#641d2c" },
+      retry: { enabled: true },
+      handler: async (payment) => {
+        paymentHandled = true;
+        setBusy(true);
+        try {
+          const verified = await timedRequest(
+            `/api/customer/reservations/${heldReservation.id}/payment/verify`,
+            { method: "POST", body: payment },
+          );
+          rememberReservation(verified);
+          setPaymentFailureMessage("");
+          setHoldNotice("");
+          forgetActiveHold();
+          setError("");
+        } catch (reason) {
+          setError(
+            reason.message ||
+              "Payment is still being confirmed. Refresh the reservation status shortly.",
+          );
+          try {
+            await refreshReservation(heldReservation.id);
+          } catch {
+            // Keep the last known state; the webhook will settle the payment.
+          }
+        } finally {
+          setStep(resultStep);
+          setBusy(false);
+        }
+      },
+      modal: {
+        ondismiss: () => {
+          if (paymentHandled || cancellationStarted) return;
+          setHoldNotice(
+            "Payment was not completed. Your tables stay held until the timer ends — pay now or release them.",
+          );
+          setStep(resultStep);
+          setBusy(false);
+        },
+      },
+    });
+    checkout.on("payment.failed", () => {
+      const cancellation = cancelFailedPayment(
+        "Payment failed. Your tables were released. Please try again.",
+      );
+      checkout.close();
+      void cancellation;
+    });
+    checkout.open();
+  }
+
   async function submitReservation() {
     if (!selectedTable) return;
     setBusy(true);
     setError("");
     setPaymentFailureMessage("");
+    setHoldNotice("");
+    // One key per booking attempt: a double click or network retry replays
+    // the same booking instead of creating (or 409-ing) a second one.
+    if (!bookingRequestKey.current)
+      bookingRequestKey.current = newBookingRequestKey();
     try {
       if (paymentMethod === "RAZORPAY") await loadRazorpayCheckout();
-      const result = await requestJson("/api/customer/reservations", {
+      const result = await timedRequest("/api/customer/reservations", {
         method: "POST",
-        body: createReservationPayload({
-          restaurantId,
-          date,
-          time,
-          durationMinutes,
-          quotedFee,
-          guests,
-          tableIds: selectedTable.table_ids,
-          fulfillmentType,
-          paymentMethod,
-          preorderPaymentMethod,
-          preorderItems: preorderCart,
-          preorderNote: preorderCustomerNote,
-          offerCode,
-          offerValid: offerPreview?.valid,
-        }),
+        headers: bookingRequestHeaders(bookingRequestKey.current),
+        body: {
+          ...createReservationPayload({
+            restaurantId,
+            date,
+            time,
+            durationMinutes,
+            quotedFee,
+            guests,
+            tableIds: selectedTable.table_ids,
+            fulfillmentType,
+            paymentMethod,
+            preorderPaymentMethod,
+            preorderItems: preorderCart,
+            preorderNote: preorderCustomerNote,
+            offerCode,
+            offerValid: offerPreview?.valid,
+          }),
+          ...reservationCampaignFields(appliedCampaign),
+        },
       });
-      setReservation(result);
-      saveReservation(user?.email, {
-        ...result,
-        restaurant_name: restaurant?.name,
-        restaurant_location: restaurant?.location || restaurant?.address,
-      });
+      bookingRequestKey.current = null;
+      rememberReservation(result);
       if (result.payment_checkout) {
-        let paymentHandled = false;
-        let cancellationStarted = false;
-        const cancelPendingCheckout = async (message) => {
-          if (paymentHandled || cancellationStarted) return;
-          cancellationStarted = true;
-          setPaymentFailureMessage(message);
-          try {
-            const cancellation = customerCancelReservationRequest(result.id);
-            await requestJson(cancellation.path, cancellation.options);
-          } catch {
-            // A webhook or the payment callback may already have completed the state change.
-          }
-          try {
-            const latest = await requestJson(
-              `/api/customer/reservations/${result.id}`,
-            );
-            setReservation(latest);
-            saveReservation(user?.email, {
-              ...latest,
-              restaurant_name: restaurant?.name,
-              restaurant_location: restaurant?.location || restaurant?.address,
-            });
-          } catch {
-            // The reservation is still cancelled server-side when the cancel request succeeded.
-          }
-          setError("");
-          setStep(resultStep);
-          setBusy(false);
-        };
-        const checkout = new window.Razorpay({
-          key: result.payment_checkout.key_id,
-          amount: result.payment_checkout.amount,
-          currency: result.payment_checkout.currency,
-          name: result.payment_checkout.name,
-          description: result.payment_checkout.description,
-          order_id: result.payment_checkout.order_id,
-          prefill: { name: user?.name || "", email: user?.email || "" },
-          theme: { color: "#641d2c" },
-          retry: { enabled: true },
-          handler: async (payment) => {
-            paymentHandled = true;
-            try {
-              const verified = await requestJson(
-                `/api/customer/reservations/${result.id}/payment/verify`,
-                {
-                  method: "POST",
-                  body: JSON.stringify(payment),
-                },
-              );
-              setReservation(verified);
-              setPaymentFailureMessage("");
-              saveReservation(user?.email, {
-                ...verified,
-                restaurant_name: restaurant?.name,
-                restaurant_location:
-                  restaurant?.location || restaurant?.address,
-              });
-              setError("");
-            } catch (reason) {
-              setError(
-                reason.message ||
-                  "Payment is still being confirmed. Refresh the reservation status shortly.",
-              );
-            } finally {
-              setStep(resultStep);
-              setBusy(false);
-            }
-          },
-          modal: {
-            ondismiss: () => {
-              if (!paymentHandled)
-                void cancelPendingCheckout(
-                  "Payment was cancelled before completion. Your reservation was not confirmed. Please try again.",
-                );
-            },
-          },
-        });
-        checkout.on("payment.failed", () => {
-          const cancellation = cancelPendingCheckout(
-            "Payment failed. Please try again later.",
-          );
-          checkout.close();
-          void cancellation;
-        });
-        checkout.open();
+        rememberActiveHold({ reservationId: result.id, restaurantId });
+        await openRazorpayCheckout(result, result.payment_checkout);
         return;
       }
       setStep(resultStep);
     } catch (reason) {
-      setError(reason.message);
+      // A definitive answer (4xx) ends this attempt; a network error keeps the
+      // key so retrying cannot create a duplicate booking.
+      if (reason?.status) bookingRequestKey.current = null;
+      setError(
+        reason?.message || "The booking could not be completed. Try again.",
+      );
+      const message = String(reason?.message || "").toLowerCase();
       if (
-        reason.message.toLowerCase().includes("no longer available") ||
-        reason.message.toLowerCase().includes("no suitable table")
-      )
-        setStep(1);
+        message.includes("no longer available") ||
+        message.includes("no suitable table")
+      ) {
+        setSelectedTableIds([]);
+        setAvailabilityRefreshKey((current) => current + 1);
+        setStep(tableStep);
+      }
     } finally {
       setBusy(false);
     }
+  }
+
+  async function resumeHeldPayment() {
+    if (!reservation?.id) return;
+    setBusy(true);
+    setError("");
+    setHoldNotice("");
+    try {
+      const resume = resumeCheckoutRequest(reservation.id);
+      const checkoutConfig = await timedRequest(resume.path, resume.options);
+      await openRazorpayCheckout(reservation, checkoutConfig);
+    } catch (reason) {
+      setError(reason.message);
+      setBusy(false);
+      try {
+        await refreshReservation(reservation.id);
+      } catch {
+        // Keep the current view.
+      }
+    }
+  }
+
+  async function releaseHeldTables() {
+    if (!reservation?.id) return;
+    setBusy(true);
+    setError("");
+    try {
+      const cancellation = customerCancelReservationRequest(reservation.id);
+      await requestJson(cancellation.path, cancellation.options);
+      setPaymentFailureMessage(
+        "You released the tables. The reservation was not confirmed.",
+      );
+      forgetActiveHold();
+      setHoldNotice("");
+      setAvailabilityRefreshKey((current) => current + 1);
+      await refreshReservation(reservation.id);
+    } catch (reason) {
+      setError(reason.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleHoldExpired() {
+    if (!reservation?.id) return;
+    let latest = reservation;
+    try {
+      // A webhook may have confirmed the payment at the last moment.
+      latest = await refreshReservation(reservation.id);
+    } catch {
+      // Fall back to the local view; the server has released the tables anyway.
+    }
+    if (latest.status === "CONFIRMED" || latest.payment_status === "PAID") {
+      forgetActiveHold();
+      return;
+    }
+    forgetActiveHold();
+    setHoldNotice("");
+    setPaymentFailureMessage(
+      "Your table hold expired and the tables were released. Choose your tables again to book.",
+    );
+    setSelectedTableIds([]);
+    setAvailabilityRefreshKey((current) => current + 1);
   }
 
   const selectedDateLabel = formatLocalDate(date);
@@ -2130,7 +2297,7 @@ export default function CustomerReservationPage() {
                               : "Secure checkout hosted by Razorpay"}
                           </small>
                         </div>
-                        <b>₹{quotedFee.toFixed(2)}</b>
+                        <b>₹{(quotedFee - campaignDiscount).toFixed(2)}</b>
                       </div>
                       {walletRequired > 0 &&
                         !walletLoading &&
@@ -2141,6 +2308,15 @@ export default function CustomerReservationPage() {
                             payments.
                           </p>
                         )}
+                      <CampaignBookingOffer
+                        restaurantId={restaurantId}
+                        tableIds={selectedTable?.table_ids || []}
+                        durationMinutes={durationMinutes}
+                        initialCampaignId={new URLSearchParams(
+                          location.search,
+                        ).get("campaign")}
+                        onChange={setAppliedCampaign}
+                      />
                     </section>
                     <section
                       className="booking-checkout-summary"
@@ -2193,6 +2369,15 @@ export default function CustomerReservationPage() {
                           <span>Table reservation fee</span>
                           <strong>₹{quotedFee.toFixed(2)}</strong>
                         </div>
+                        {campaignDiscount > 0 && (
+                          <div className="booking-checkout-cost-line">
+                            <span>
+                              Offer ·{" "}
+                              {appliedCampaign.campaign?.title || "Campaign"}
+                            </span>
+                            <strong>−₹{campaignDiscount.toFixed(2)}</strong>
+                          </div>
+                        )}
                         {isPreorder &&
                           (preorderCart.length > 0 || step === resultStep) && (
                             <>
@@ -2286,16 +2471,24 @@ export default function CustomerReservationPage() {
                       >
                         ×
                       </div>
-                      <h2>Reservation cancelled</h2>
+                      <h2>
+                        {holdWasLost
+                          ? "Tables released"
+                          : "Reservation cancelled"}
+                      </h2>
                       <p>
                         {paymentFailureMessage ||
-                          "Payment failed. Please try again later."}
+                          (reservation.status === "EXPIRED"
+                            ? "Your table hold expired before payment was completed. Choose your tables again to book."
+                            : "Payment failed. Please try again later.")}
                       </p>
                       <div className="booking-payment-note">
                         <strong>
-                          {paymentWasCancelled
-                            ? "Payment cancelled"
-                            : "Payment failed"}
+                          {holdWasLost
+                            ? "No payment was taken"
+                            : paymentWasCancelled
+                              ? "Payment cancelled"
+                              : "Payment failed"}
                         </strong>
                         <p>
                           No reservation pass was issued. Please try again or
@@ -2338,13 +2531,42 @@ export default function CustomerReservationPage() {
                       <h2>
                         {reservation.status === "CONFIRMED"
                           ? "Reservation Confirmed"
-                          : "Reservation Request Received"}
+                          : reservation.status === "PENDING_PAYMENT" &&
+                              reservation.hold_active
+                            ? "Your tables are on hold"
+                            : "Reservation Request Received"}
                       </h2>
-                      <p>
-                        {reservation.status === "CONFIRMED"
-                          ? "Your reservation fee is paid. Show this QR pass at the restaurant when you arrive. Food orders are handled by the manager at reception."
-                          : "Payment is awaiting confirmation. Use Check payment status below, or open your reservation details. Check the status before paying again."}
-                      </p>
+                      {reservation.status === "PENDING_PAYMENT" &&
+                      reservation.payment_method === "RAZORPAY" &&
+                      reservation.payment_status !== "PAID" &&
+                      reservation.hold_expires_at ? (
+                        <HoldCheckoutPanel
+                          reservation={reservation}
+                          clockOffsetMs={holdOffsetMs}
+                          amountDue={
+                            Number(reservation.fee_amount || 0) +
+                            (reservation.preorder_payment_method === "RAZORPAY"
+                              ? Number(reservation.preorder_total || 0)
+                              : 0)
+                          }
+                          busy={busy}
+                          notice={holdNotice}
+                          onPay={resumeHeldPayment}
+                          onRelease={releaseHeldTables}
+                          onExpire={handleHoldExpired}
+                        />
+                      ) : (
+                        <p>
+                          {reservation.status === "CONFIRMED"
+                            ? "Your reservation fee is paid. Show this QR pass at the restaurant when you arrive. Food orders are handled by the manager at reception."
+                            : "Payment is awaiting confirmation. Use Check payment status below, or open your reservation details. Check the status before paying again."}
+                        </p>
+                      )}
+                      {error && reservation.status === "PENDING_PAYMENT" && (
+                        <p className="reservation-page-error" role="alert">
+                          {error}
+                        </p>
+                      )}
                       {reservation.status === "CONFIRMED" && (
                         <>
                           <div className="booking-pass-layout">
@@ -2537,6 +2759,19 @@ export default function CustomerReservationPage() {
                             : "Choose tables"
                       }
                     />
+                    {campaignDiscount > 0 && (
+                      <ReviewLine
+                        label={`Offer · ${appliedCampaign.campaign?.title || "Campaign"}`}
+                        value={`−₹${campaignDiscount.toFixed(2)}`}
+                      />
+                    )}
+                    {step === resultStep &&
+                      Number(reservation?.campaign_discount_amount) > 0 && (
+                        <ReviewLine
+                          label={`Offer savings · ${reservation.campaign_code || reservation.campaign_title || "Campaign"}`}
+                          value={`−₹${Number(reservation.campaign_discount_amount).toFixed(2)} (included)`}
+                        />
+                      )}
                     {feeQuote && Number(feeQuote.extra_hours) > 0 && (
                       <>
                         <ReviewLine

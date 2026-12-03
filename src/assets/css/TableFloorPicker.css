@@ -4,6 +4,7 @@
   --floor-cell-size: 110px;
   --floor-gap: 24px;
   --state-reserved: #c6a15b;
+  --state-held: #d97a2b;
   --state-occupied: #8f4b5a;
   --state-maintenance: #6b7a8f;
   color: inherit;
@@ -139,6 +140,11 @@
   background: color-mix(in srgb, var(--state-reserved) 18%, transparent);
 }
 
+.floor-picker__table--held[aria-disabled="true"] {
+  border-color: var(--state-held);
+  background: color-mix(in srgb, var(--state-held) 16%, transparent);
+}
+
 .floor-picker__table--occupied[aria-disabled="true"] {
   border-color: var(--state-occupied);
   background: color-mix(in srgb, var(--state-occupied) 22%, transparent);
@@ -196,6 +202,11 @@
 .floor-picker__swatch--reserved {
   border: 1px dashed var(--state-reserved);
   background: color-mix(in srgb, var(--state-reserved) 30%, transparent);
+}
+
+.floor-picker__swatch--held {
+  border: 1px dashed var(--state-held);
+  background: color-mix(in srgb, var(--state-held) 30%, transparent);
 }
 
 .floor-picker__swatch--occupied {
@@ -298,6 +309,64 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+}
+
+.floor-picker__reasons {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  opacity: 0.85;
+}
+
+.floor-picker__nearby {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px dashed var(--table-border);
+  border-radius: 12px;
+}
+
+.floor-picker__nearby h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.floor-picker__nearby ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.floor-picker__nearby button {
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+  padding: 10px 14px;
+  border: 1px solid var(--table-border);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.floor-picker__nearby button:hover {
+  border-color: var(--table-accent);
+}
+
+.floor-picker__nearby button:focus-visible {
+  outline: 3px solid #d3ae55;
+  outline-offset: 3px;
+}
+
+.floor-picker__nearby small {
+  font-size: 12px;
+  opacity: 0.8;
 }
 
 @media (max-width: 900px) {

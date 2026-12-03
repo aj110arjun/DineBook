@@ -166,3 +166,21 @@ test("cancellation notices mention wallet refunds", () => {
   );
   assert.equal(cancellationNotice(undefined), "Reservation cancelled.");
 });
+
+test("hold status, resume checkout and idempotency builders", async () => {
+  const { bookingRequestHeaders, holdStatusPath, resumeCheckoutRequest } =
+    await import("./reservationRequests.js");
+  assert.equal(
+    holdStatusPath("res 1"),
+    "/api/customer/reservations/res%201/hold",
+  );
+  assert.deepEqual(resumeCheckoutRequest("res-1"), {
+    path: "/api/customer/reservations/res-1/payment/checkout",
+    options: { method: "POST" },
+  });
+  assert.throws(() => holdStatusPath(""), /reservation ID is required/);
+  assert.deepEqual(bookingRequestHeaders("booking-abc12345"), {
+    "Idempotency-Key": "booking-abc12345",
+  });
+  assert.deepEqual(bookingRequestHeaders(null), {});
+});

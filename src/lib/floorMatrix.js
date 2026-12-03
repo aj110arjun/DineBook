@@ -10,6 +10,7 @@ import { displayTableLayout } from "./tableFloorLayout.js";
 export const TABLE_STATES = [
   "available",
   "selected",
+  "held",
   "reserved",
   "occupied",
   "maintenance",
@@ -19,6 +20,8 @@ export const TABLE_STATES = [
 export const TABLE_STATE_LABELS = {
   available: "Available",
   selected: "Selected",
+  // Another guest is completing payment; frees up if their hold expires.
+  held: "On hold",
   reserved: "Reserved",
   occupied: "Occupied",
   maintenance: "Maintenance",

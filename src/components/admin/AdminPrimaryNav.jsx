@@ -1,6 +1,7 @@
 import {
   FileText,
   LayoutDashboard,
+  Megaphone,
   Settings,
   SlidersHorizontal,
   Store,
@@ -26,6 +27,7 @@ const groups = [
         path: "/admin/requests",
       },
       { label: "Reviews & reports", icon: FileText, path: "/admin/reviews" },
+      { label: "Campaigns", icon: Megaphone, path: "/admin/campaigns" },
     ],
   },
   {

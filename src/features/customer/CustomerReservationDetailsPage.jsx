@@ -17,7 +17,7 @@ import {
 } from "../../lib/localDate.js";
 import { confirmAction } from "../../lib/confirmDialog.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   CalendarDays,
@@ -41,7 +41,16 @@ import { demoCustomer } from "../../data/demoCustomer.js";
 import { ProfileFrame } from "./CustomerReservationsPage.jsx";
 import "../../assets/css/CustomerProfilePage.css";
 import { isDemoCustomerSession } from "../../lib/demoSession.js";
-import { customerCancelReservationRequest } from "../../lib/reservationRequests.js";
+import {
+  customerCancelReservationRequest,
+  resumeCheckoutRequest,
+} from "../../lib/reservationRequests.js";
+import HoldCheckoutPanel from "../../components/HoldCheckoutPanel.jsx";
+import { loadRazorpayCheckout } from "../../lib/razorpayCheckout.js";
+import {
+  forgetActiveHold,
+  holdClockOffset,
+} from "../../lib/reservationHold.js";
 
 const timeText = (value) => formatWallTime(value);
 const title = (value) =>
@@ -207,6 +216,8 @@ function reservationInvoice(reservation) {
 
 export default function CustomerReservationDetailsPage() {
   const { reservationId } = useParams();
+  // Server-minus-device clock offset for the hold countdown.
+  const [holdOffsetMs, setHoldOffsetMs] = useState(0);
   const navigate = useNavigate();
   const [
     {
@@ -304,10 +315,13 @@ export default function CustomerReservationDetailsPage() {
     setLoading(true);
     setError("");
     try {
+      const startedAt = Date.now();
       const data = await requestJson(
         `/api/customer/reservations/${reservationId}`,
         { signal },
       );
+      if (data?.server_now)
+        setHoldOffsetMs(holdClockOffset(data, startedAt, Date.now()));
       if (!data || typeof data !== "object" || !data.id)
         throw new Error(
           "The reservation details could not be loaded. Please try again.",
@@ -400,6 +414,69 @@ export default function CustomerReservationDetailsPage() {
       controller.abort();
     };
   }, [reservationId, navigate, reloadKey]);
+
+  /** Re-read the booking without the full-page loading state (keeps the view mounted). */
+  async function refreshQuietly() {
+    try {
+      const startedAt = Date.now();
+      const data = await requestJson(
+        `/api/customer/reservations/${reservationId}`,
+      );
+      if (data?.server_now)
+        setHoldOffsetMs(holdClockOffset(data, startedAt, Date.now()));
+      if (data?.id) setReservation(data);
+    } catch {
+      // Keep showing the expired hold; the next manual refresh will update it.
+    }
+  }
+
+  /** Reopen Razorpay for this booking's still-active table hold (same order). */
+  async function payHeldReservation() {
+    setBusy(true);
+    setNotice("");
+    try {
+      const resume = resumeCheckoutRequest(reservationId);
+      const startedAt = Date.now();
+      const checkout = await requestJson(resume.path, resume.options);
+      setHoldOffsetMs(holdClockOffset(checkout, startedAt, Date.now()));
+      await loadRazorpayCheckout();
+      const razorpay = new window.Razorpay({
+        key: checkout.key_id,
+        amount: checkout.amount,
+        currency: checkout.currency,
+        name: checkout.name,
+        description: checkout.description,
+        order_id: checkout.order_id,
+        prefill: { name: user?.name || "", email: user?.email || "" },
+        theme: { color: "#641d2c" },
+        retry: { enabled: true },
+        handler: async (payment) => {
+          try {
+            await requestJson(
+              `/api/customer/reservations/${reservationId}/payment/verify`,
+              { method: "POST", body: payment },
+            );
+            forgetActiveHold();
+            setNotice("Payment received. Your reservation is confirmed.");
+          } catch (reason) {
+            setNotice(
+              reason.message ||
+                "Payment is still being confirmed. Refresh shortly.",
+            );
+          } finally {
+            setBusy(false);
+            await load();
+          }
+        },
+        modal: { ondismiss: () => setBusy(false) },
+      });
+      razorpay.open();
+    } catch (reason) {
+      setNotice(reason.message);
+      setBusy(false);
+      await load();
+    }
+  }
 
   async function cancel() {
     setBusy(true);
@@ -1470,6 +1547,28 @@ export default function CustomerReservationDetailsPage() {
               <p>{reservation.special_request}</p>
             </section>
           )}
+          {reservation.status === "PENDING_PAYMENT" &&
+            reservation.payment_method === "RAZORPAY" &&
+            reservation.payment_status !== "PAID" &&
+            reservation.hold_expires_at && (
+              <HoldCheckoutPanel
+                reservation={reservation}
+                clockOffsetMs={holdOffsetMs}
+                amountDue={
+                  Number(reservation.fee_amount || 0) +
+                  (reservation.preorder_payment_method === "RAZORPAY"
+                    ? Number(reservation.preorder_total || 0)
+                    : 0)
+                }
+                busy={busy}
+                onPay={payHeldReservation}
+                onRelease={() => setConfirmCancellation(true)}
+                onExpire={() => {
+                  forgetActiveHold();
+                  void refreshQuietly();
+                }}
+              />
+            )}
           <div className="reservation-detail-actions">
             <Link to={`/customer/restaurants/${reservation.restaurant_id}`}>
               View restaurant

@@ -38,6 +38,7 @@ const tables = [
     zone_id: "window",
     zone_name: "Window",
     table_type: "round",
+    status: "held",
   }),
   table("w2", 1, 5, { zone_id: "window", zone_name: "Window", capacity: 2 }),
   table("u1", 0, 0, {
@@ -72,6 +73,12 @@ const rec = (
   excess_capacity: excess,
   table_count: ids.length,
   score,
+  reasons: [
+    ids.length === 1
+      ? "One table seats everyone, so nothing has to be joined."
+      : `${ids.length} neighbouring tables in ${floor[2] || floor[1]} that the restaurant allows to be joined.`,
+    excess ? `Only ${excess} spare seats.` : "Exact fit for 6 guests.",
+  ],
 });
 
 const recommendations = [

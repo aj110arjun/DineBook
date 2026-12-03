@@ -16,6 +16,11 @@ export const queryKeys = {
     detail: (id) => ["orders", "detail", id],
   },
   customer: { profile: ["customer", "profile"] },
+  campaigns: {
+    all: ["campaigns"],
+    list: (filters = {}) => ["campaigns", "list", filters],
+    managed: (scope, filters = {}) => ["campaigns", "managed", scope, filters],
+  },
   reviews: {
     all: ["reviews"],
     restaurant: (id, filters = {}) => ["reviews", "restaurant", id, filters],

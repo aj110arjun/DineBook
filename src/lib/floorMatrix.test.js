@@ -139,3 +139,13 @@ test("recommendation summary states seats and spare seats", () => {
     "1 table · 8 seats · 2 spare seats",
   );
 });
+
+test("a table held by another guest has its own state and label", async () => {
+  const { TABLE_STATES, TABLE_STATE_LABELS } = await import("./floorMatrix.js");
+  assert.ok(TABLE_STATES.includes("held"));
+  assert.equal(TABLE_STATE_LABELS.held, "On hold");
+  assert.equal(
+    tableVisualState(t("H", 0, 0, { status: "held" }), ["H"]),
+    "held",
+  );
+});

@@ -39,5 +39,17 @@ export function reservationFeeLineItems(reservation) {
       amount: extra,
     });
   }
+  // fee_amount is the charged fee; a campaign discount brings the gross lines down to it.
+  const campaignDiscount = Number(reservation.campaign_discount_amount || 0);
+  if (campaignDiscount > 0) {
+    const label =
+      reservation.campaign_code || reservation.campaign_title || "Campaign";
+    lines.push({
+      description: `Campaign discount · ${label}`,
+      quantity: 1,
+      unitPrice: -campaignDiscount,
+      amount: -campaignDiscount,
+    });
+  }
   return lines;
 }
