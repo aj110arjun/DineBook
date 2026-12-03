@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Grid2X2,
   LogOut,
+  Megaphone,
   Menu,
   MessageCircle,
   Clock3,
@@ -60,6 +61,7 @@ const navigationGroups = [
     label: "Grow your business",
     items: [
       { label: "Offers", icon: Tag, to: "/manager/offers" },
+      { label: "Campaigns", icon: Megaphone, to: "/manager/campaigns" },
       { label: "Reviews", icon: MessageCircle, to: "/manager/reviews" },
       {
         label: "Revenue & wallet",

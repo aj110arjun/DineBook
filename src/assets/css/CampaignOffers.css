@@ -1,0 +1,663 @@
+/* Promotional campaigns: dashboard hero, offer cards, countdown and details dialog. */
+
+.campaign-section {
+  --campaign-wine-deep: #3b0e19;
+  --campaign-wine: #641b2b;
+  --campaign-gold: #d1ad67;
+  --campaign-gold-soft: #f1dcae;
+  display: grid;
+  gap: var(--space-5);
+}
+.campaign-section .section-heading {
+  margin-bottom: 0;
+}
+
+/* ---- shared card ---------------------------------------------------------------------- */
+
+.campaign-card {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  transition:
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}
+.campaign-card-body,
+.campaign-card-aside {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+}
+.campaign-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.campaign-phase,
+.campaign-audience {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.campaign-phase--active {
+  background: var(--db-status-success-bg);
+  color: var(--db-status-success-text);
+}
+.campaign-phase--upcoming {
+  background: var(--db-status-info-bg);
+  color: var(--db-status-info-text);
+}
+.campaign-phase--expired,
+.campaign-phase--unknown {
+  background: var(--db-status-neutral-bg);
+  color: var(--db-status-neutral-text);
+}
+.campaign-audience {
+  padding: 0;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 600;
+  font-size: 12px;
+}
+.campaign-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.8vw, 23px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.campaign-card-description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.campaign-card-discount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+}
+.campaign-card-discount strong {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1;
+  color: var(--color-primary);
+}
+.campaign-card-discount span {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.campaign-code {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  margin: 0;
+  padding: 4px 4px 4px 12px;
+  border: 1px dashed color-mix(in srgb, var(--color-accent) 70%, transparent);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.campaign-code code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-text-primary);
+}
+.campaign-code button {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.campaign-code button:hover {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+/* ---- countdown ---------------------------------------------------------------------------- */
+
+.campaign-countdown {
+  display: grid;
+  gap: var(--space-2);
+}
+.campaign-countdown-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.campaign-countdown-units {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.campaign-countdown-units li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 4px 8px;
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+.campaign-countdown-units strong {
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums; /* digits keep their width: no jitter each second */
+  color: var(--color-text-primary);
+}
+.campaign-countdown-units span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.campaign-countdown.is-compact .campaign-countdown-units li {
+  padding: 7px 2px 6px;
+}
+.campaign-countdown.is-compact .campaign-countdown-units strong {
+  font-size: 18px;
+}
+.campaign-countdown[data-phase="expired"] .campaign-countdown-label {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+/* ---- actions ------------------------------------------------------------------------------ */
+
+.campaign-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.campaign-cta,
+.campaign-details-button,
+.campaign-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--control-height);
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.campaign-cta {
+  background: var(--color-primary);
+  color: #fff;
+  border: 1px solid var(--color-primary);
+}
+.campaign-cta:hover {
+  background: var(--color-primary-strong);
+}
+.campaign-cta.is-disabled {
+  background: var(--db-status-neutral-bg);
+  border-color: transparent;
+  color: var(--db-status-neutral-text);
+  cursor: default;
+}
+.campaign-details-button,
+.campaign-secondary {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+.campaign-details-button:hover,
+.campaign-secondary:hover {
+  border-color: var(--color-accent);
+}
+.campaign-card :focus-visible,
+.campaign-dialog :focus-visible,
+.campaign-more:focus-visible,
+.campaign-error button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---- phases ------------------------------------------------------------------------------ */
+
+.campaign-card[data-phase="upcoming"] {
+  border-style: dashed;
+}
+.campaign-card[data-phase="upcoming"] .campaign-card-discount strong {
+  color: var(--color-info);
+}
+.campaign-card[data-phase="expired"] {
+  opacity: 0.72;
+  filter: grayscale(0.85);
+}
+
+/* ---- hero -------------------------------------------------------------------------------- */
+
+.campaign-card--hero {
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  padding: clamp(24px, 4vw, 44px);
+  border: 0;
+  border-radius: var(--radius-panel);
+  color: #fff;
+  /* Fixed brand colours (not theme tokens) keep AA contrast in light and dark themes. */
+  background:
+    linear-gradient(
+      115deg,
+      rgb(59 14 25 / 96%) 0%,
+      rgb(100 27 43 / 88%) 55%,
+      rgb(100 27 43 / 62%) 100%
+    ),
+    var(--campaign-banner, none) center / cover no-repeat,
+    var(--campaign-wine);
+  box-shadow: 0 22px 50px rgb(59 14 25 / 28%);
+}
+.campaign-card--hero::after {
+  content: "";
+  position: absolute;
+  inset: auto -80px -120px auto;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(209 173 103 / 26%), transparent 70%);
+  pointer-events: none;
+}
+.campaign-card--hero .campaign-card-title {
+  font-size: clamp(26px, 3.6vw, 42px);
+  color: #fff;
+}
+.campaign-card--hero .campaign-card-description {
+  color: rgb(255 255 255 / 84%);
+  font-size: 15px;
+  max-width: 52ch;
+}
+.campaign-card--hero .campaign-card-discount strong {
+  font-size: clamp(36px, 5vw, 56px);
+  color: var(--campaign-gold);
+}
+.campaign-card--hero .campaign-card-discount span,
+.campaign-card--hero .campaign-audience,
+.campaign-card--hero .campaign-code {
+  color: rgb(255 255 255 / 80%);
+}
+.campaign-card--hero .campaign-code code {
+  color: #fff;
+}
+.campaign-card--hero .campaign-code {
+  border-color: rgb(209 173 103 / 70%);
+}
+.campaign-card--hero .campaign-phase--active {
+  background: rgb(255 255 255 / 14%);
+  color: var(--campaign-gold-soft);
+}
+.campaign-card--hero .campaign-countdown-label {
+  color: var(--campaign-gold-soft);
+}
+.campaign-card--hero .campaign-countdown-units li {
+  background: rgb(255 255 255 / 9%);
+  border-color: rgb(255 255 255 / 16%);
+  backdrop-filter: blur(4px);
+}
+.campaign-card--hero .campaign-countdown-units strong {
+  color: #fff;
+}
+.campaign-card--hero .campaign-countdown-units span {
+  color: rgb(255 255 255 / 70%);
+}
+.campaign-card--hero .campaign-cta {
+  background: var(--campaign-gold);
+  border-color: var(--campaign-gold);
+  color: #382617;
+}
+.campaign-card--hero .campaign-cta:hover {
+  background: #e0c583;
+}
+.campaign-card--hero .campaign-details-button {
+  color: #fff;
+  border-color: rgb(255 255 255 / 40%);
+}
+.campaign-card--hero .campaign-details-button:hover {
+  border-color: var(--campaign-gold);
+}
+.campaign-card--hero :focus-visible {
+  box-shadow: 0 0 0 3px rgb(241 220 174 / 70%);
+}
+
+/* ---- grid, more, loading, errors --------------------------------------------------------- */
+
+.campaign-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-4);
+}
+.campaign-more {
+  justify-self: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.campaign-skeleton {
+  min-height: 220px;
+  border-radius: var(--radius-panel);
+  background: linear-gradient(
+    100deg,
+    var(--color-surface-raised) 30%,
+    var(--color-border) 50%,
+    var(--color-surface-raised) 70%
+  );
+  background-size: 300% 100%;
+  animation: campaign-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes campaign-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.campaign-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--db-status-warning-bg);
+  color: var(--db-status-warning-text);
+  font-size: 13px;
+}
+.campaign-error button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---- details dialog ---------------------------------------------------------------------- */
+
+.campaign-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-popover);
+}
+.campaign-dialog::backdrop {
+  background: rgb(23 15 17 / 55%);
+}
+.campaign-dialog-panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+.campaign-dialog-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.campaign-dialog-panel h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+}
+.campaign-dialog-panel > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+}
+.campaign-dialog-close {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.campaign-dialog-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.campaign-dialog-facts div {
+  padding: var(--space-3);
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+}
+.campaign-dialog-facts dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.campaign-dialog-facts dd {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.campaign-terms h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.campaign-terms p {
+  margin: 0;
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+.campaign-dialog-panel footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---- responsive & motion ------------------------------------------------------------------ */
+
+@media (max-width: 860px) {
+  .campaign-card--hero {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .campaign-card {
+    padding: var(--space-4);
+  }
+  .campaign-countdown-units {
+    gap: 6px;
+  }
+  .campaign-card-actions > * {
+    flex: 1 1 auto;
+  }
+  .campaign-dialog-panel {
+    padding: var(--space-5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campaign-card,
+  .campaign-skeleton {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---- checkout: offers on the reservation fee ------------------------------------------------ */
+
+.campaign-booking {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+}
+.campaign-booking-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-primary);
+}
+.campaign-booking-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-text-primary);
+}
+.campaign-booking-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.campaign-booking-option {
+  display: grid;
+  gap: 2px;
+  min-height: var(--control-height);
+  padding: 8px 14px;
+  text-align: left;
+  border-radius: var(--radius-control);
+  border: 1px dashed color-mix(in srgb, var(--color-accent) 75%, transparent);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.campaign-booking-option strong {
+  font-size: 14px;
+  color: var(--color-primary);
+}
+.campaign-booking-option span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.campaign-booking-option.selected {
+  border-style: solid;
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+.campaign-booking-code {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px var(--space-2);
+}
+.campaign-booking-code label {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.campaign-booking-code input {
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.campaign-booking-code button {
+  min-height: var(--control-height);
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.campaign-booking-code button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.campaign-booking :focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.campaign-booking-status p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 13px;
+}
+.campaign-booking-status .is-success {
+  color: var(--color-success);
+  font-weight: 600;
+}
+.campaign-booking-status .is-success button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.campaign-booking-status .is-error {
+  color: var(--color-danger);
+}
+.campaign-booking-code input:placeholder-shown {
+  text-transform: none;
+  letter-spacing: normal;
+}

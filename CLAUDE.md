@@ -37,7 +37,7 @@ src/
   data/                   # curated landing/demo content
 tests/                    # *-preview.html/.jsx visual previews and fixtures/*.json
 ```
-Deeper docs: `docs/ARCHITECTURE.md`, `docs/AUTH_FLOW.md`, `docs/DEVELOPMENT.md` (env vars), `docs/CODING_STANDARDS.md`, `docs/CODE_QUALITY_AUDIT.md` (known debt).
+Deeper docs: `docs/ARCHITECTURE.md`, `docs/AUTH_FLOW.md`, `docs/DEVELOPMENT.md` (env vars), `docs/CODING_STANDARDS.md`, `docs/CODE_QUALITY_AUDIT.md` (known debt), `docs/TABLE_HOLDS.md` (floor plan, holds, checkout timer).
 
 ## Conventions
 - Components are function components in `PascalCase.jsx`, default-exported; helpers/hooks in `camelCase.js`. Import with explicit `.js`/`.jsx` extensions (ESM).

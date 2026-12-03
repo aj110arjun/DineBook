@@ -35,6 +35,7 @@ import AdminRestaurantDetailsPage from "./features/admin/AdminRestaurantDetailsP
 import AdminRequestsPage from "./features/admin/AdminRequestsPage.jsx";
 import AdminManagerRequestDetailsPage from "./features/admin/AdminManagerRequestDetailsPage.jsx";
 import AdminOffersPage from "./features/admin/AdminOffersPage.jsx";
+import AdminCampaignsPage from "./features/admin/AdminCampaignsPage.jsx";
 import ManagerRegisterPage from "./features/manager/ManagerRegisterPage.jsx";
 import ManagerLoginPage from "./features/manager/ManagerLoginPage.jsx";
 import ManagerDashboardPage from "./features/manager/ManagerDashboardPage.jsx";
@@ -62,6 +63,7 @@ import ManagerOrderDetailsPage from "./features/manager/ManagerOrderDetailsPage.
 import ManagerSpotOrderPage from "./features/manager/ManagerSpotOrderPage.jsx";
 import ManagerOperatingHoursPage from "./features/manager/ManagerOperatingHoursPage.jsx";
 import ManagerOffersPage from "./features/manager/ManagerOffersPage.jsx";
+import ManagerCampaignsPage from "./features/manager/ManagerCampaignsPage.jsx";
 import ChefServiceHoursPage from "./features/chef/ChefServiceHoursPage.jsx";
 import ManagerPaymentsPage from "./features/manager/ManagerPaymentsPage.jsx";
 import ManagerReviewsPage from "./features/manager/ManagerReviewsPage.jsx";
@@ -246,6 +248,7 @@ export default function App() {
               element={<Navigate to="/admin/dashboard" replace />}
             />
             <Route path="/admin/offers" element={<AdminOffersPage />} />
+            <Route path="/admin/campaigns" element={<AdminCampaignsPage />} />
             <Route
               path="/admin/transactions/:restaurantId/:transactionId"
               element={<AdminTransactionDetailsPage />}
@@ -317,6 +320,10 @@ export default function App() {
             <Route path="/manager/payments" element={<ManagerPaymentsPage />} />
             <Route path="/manager/revenue" element={<ManagerRevenuePage />} />
             <Route path="/manager/offers" element={<ManagerOffersPage />} />
+            <Route
+              path="/manager/campaigns"
+              element={<ManagerCampaignsPage />}
+            />
             <Route path="/manager/reviews" element={<ManagerReviewsPage />} />
             <Route
               path="/manager/payments/:transactionId"

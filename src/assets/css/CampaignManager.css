@@ -1,0 +1,349 @@
+/* Admin / manager campaign management (list, filters, form dialog). */
+
+.campaign-manager {
+  display: grid;
+  gap: var(--space-5);
+  padding: 28px; /* matches the other portal offer pages */
+}
+.campaign-manager-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+.campaign-manager-heading span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-accent);
+}
+.campaign-manager-heading h2 {
+  margin: 6px 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.4vw, 28px);
+}
+.campaign-manager-heading p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.campaign-manager-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.campaign-manager-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 240px;
+  padding: 0 12px;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+.campaign-manager-toolbar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+}
+.campaign-manager-toolbar select {
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+.campaign-manager-alert {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--db-status-danger-bg);
+  color: var(--db-status-danger-text);
+  font-size: 14px;
+}
+.campaign-manager-empty {
+  margin: 0;
+  padding: var(--space-8);
+  text-align: center;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text-secondary);
+}
+.campaign-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.campaign-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.campaign-table th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  background: var(--color-surface-raised);
+  border-bottom: 1px solid var(--color-border);
+}
+.campaign-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+.campaign-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.campaign-table td strong {
+  display: block;
+}
+.campaign-table td small {
+  color: var(--color-text-muted);
+  text-transform: capitalize;
+}
+.campaign-status {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.campaign-status--active {
+  background: var(--db-status-success-bg);
+  color: var(--db-status-success-text);
+}
+.campaign-status--scheduled {
+  background: var(--db-status-info-bg);
+  color: var(--db-status-info-text);
+}
+.campaign-status--expired,
+.campaign-status--inactive {
+  background: var(--db-status-neutral-bg);
+  color: var(--db-status-neutral-text);
+}
+.campaign-row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+.campaign-row-actions button {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.campaign-row-actions button[aria-pressed="true"] {
+  color: var(--color-success);
+}
+.campaign-row-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.campaign-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 14px;
+}
+.campaign-pagination button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.campaign-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.campaign-manager :focus-visible,
+.campaign-form-dialog :focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---- form dialog ---- */
+
+.campaign-form-dialog {
+  width: min(860px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-popover);
+}
+.campaign-form-dialog::backdrop {
+  background: rgb(23 15 17 / 55%);
+}
+.campaign-form {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+.campaign-form header,
+.campaign-form footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.campaign-form header {
+  justify-content: space-between;
+}
+.campaign-form header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+}
+.campaign-form footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.campaign-form footer p {
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.campaign-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.campaign-field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.campaign-field.is-wide,
+.campaign-toggle.is-wide {
+  grid-column: 1 / -1;
+}
+.campaign-field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.campaign-field input,
+.campaign-field select,
+.campaign-field textarea {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+.campaign-field [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+.campaign-field small {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.campaign-field small.is-error {
+  color: var(--color-danger);
+}
+.campaign-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+}
+.campaign-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+.campaign-banner-editor,
+.campaign-form-preview {
+  display: grid;
+  gap: var(--space-3);
+}
+.campaign-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.campaign-banner-actions small,
+.campaign-banner-editor > small {
+  color: var(--color-text-muted);
+}
+.campaign-banner-actions label {
+  position: relative;
+}
+.campaign-banner-actions label:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 720px) {
+  .campaign-manager {
+    padding: 16px;
+  }
+  .campaign-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .campaign-form {
+    padding: var(--space-4);
+  }
+  /* Stack table rows into labelled cards on small screens. */
+  .campaign-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .campaign-table tr {
+    display: grid;
+    gap: 6px;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .campaign-table td {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+  }
+  .campaign-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+  }
+  .campaign-row-actions {
+    display: flex !important;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .campaign-row-actions button {
+    margin: 0 6px 0 0;
+  }
+}

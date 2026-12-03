@@ -16,6 +16,7 @@ import HowItWorks from "../../components/landing/HowItWorks.jsx";
 import LandingFooter from "../../components/landing/LandingFooter.jsx";
 import RestaurantSection from "../../components/landing/RestaurantSection.jsx";
 import CustomerOrderTracker from "../../components/landing/CustomerOrderTracker.jsx";
+import CampaignOffersSection from "../../components/campaigns/CampaignOffersSection.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import { demoCustomer } from "../../data/demoCustomer.js";
 import { customerLandingConfig } from "../../data/customerLandingConfig.js";
@@ -213,6 +214,7 @@ export default function CustomerLandingPage() {
       <HeroBanner config={customerLandingConfig.hero} />
       <CustomerOrderTracker enabled={Boolean(user) && !isDemoSession} />
       <PageTransition as="main">
+        <CampaignOffersSection />
         <CuisineGrid
           selected={selectedCuisine}
           onSelect={selectCuisine}

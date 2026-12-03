@@ -12,6 +12,7 @@ import {
   usableRecommendations,
 } from "../lib/floorMatrix.js";
 import { tableBookingFee } from "../lib/reservationPricing.js";
+import { nearbyTableSuggestions } from "../lib/floorSpatial.js";
 
 const money = (amount) =>
   new Intl.NumberFormat("en-IN", {
@@ -75,6 +76,11 @@ export default function TableFloorPicker({
     ) / 100;
 
   const suggestions = usableRecommendations(recommendations, tables);
+  // Manual selection still short of seats: point at the closest free tables.
+  const nearby =
+    selected.length > 0 && seats < Number(guests)
+      ? nearbyTableSuggestions(tables, selectedIds, guests)
+      : [];
   const activeSuggestion = matchingRecommendation(suggestions, selectedIds);
   const tableNumberById = new Map(
     tables.map((table) => [table.id, table.table_number]),
@@ -200,6 +206,13 @@ export default function TableFloorPicker({
                     {rec.floor_name}
                     {rec.zone_name ? ` · ${rec.zone_name}` : ""}
                   </small>
+                  {Array.isArray(rec.reasons) && rec.reasons.length > 0 && (
+                    <span className="floor-picker__reasons">
+                      {rec.reasons.map((reason) => (
+                        <span key={reason}>{reason}</span>
+                      ))}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -371,6 +384,39 @@ export default function TableFloorPicker({
           Select more tables to seat all {guests} guests.{" "}
           {Number(guests) - seats} more seats needed.
         </p>
+      )}
+      {nearby.length > 0 && (
+        <section
+          className="floor-picker__nearby"
+          aria-labelledby="floor-picker-nearby-title"
+        >
+          <h3 id="floor-picker-nearby-title">
+            Free tables near your selection
+          </h3>
+          <p>
+            Closest first. Tables are booked separately and are not pushed
+            together unless the restaurant arranges it.
+          </p>
+          <ul>
+            {nearby.map(({ table, reason }) => (
+              <li key={table.id}>
+                <button
+                  type="button"
+                  aria-label={`Add table ${table.table_number}, ${table.capacity} seats. ${reason}`}
+                  onClick={() => {
+                    setActiveFloor(table.floor_id);
+                    toggle(table);
+                  }}
+                >
+                  <strong>
+                    Table {table.table_number} · {table.capacity} seats
+                  </strong>
+                  <small>{reason}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {selected.length > 0 && seats >= Number(guests) && (
         <p className="ux-capacity-complete" role="status">

@@ -1,0 +1,96 @@
+.hold-countdown {
+  --hold-accent: #2f7d5b;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--hold-accent) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hold-accent) 10%, transparent);
+  color: inherit;
+  font-size: 14px;
+}
+
+.hold-countdown--ending {
+  --hold-accent: #c2410c;
+}
+
+.hold-countdown--expired {
+  --hold-accent: #8a8a8a;
+}
+
+.hold-countdown svg {
+  color: var(--hold-accent);
+  flex-shrink: 0;
+}
+
+.hold-countdown__time {
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  color: var(--hold-accent);
+}
+
+.hold-countdown__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hold-checkout {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  border: 1px solid #8885;
+  border-radius: 14px;
+  background: #8881;
+}
+
+.hold-checkout .hold-countdown {
+  justify-self: start;
+}
+
+.hold-checkout h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.hold-checkout p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.hold-checkout__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .hold-countdown,
+  .hold-checkout .hold-countdown {
+    justify-self: stretch;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hold-checkout__actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hold-countdown--ending .hold-countdown__time {
+    animation: hold-countdown-pulse 1s ease-in-out infinite;
+  }
+}
+
+@keyframes hold-countdown-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

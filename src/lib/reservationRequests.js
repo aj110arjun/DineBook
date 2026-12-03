@@ -161,3 +161,21 @@ export function cancellationNotice(result) {
     ? `Reservation cancelled. ₹${refund.toFixed(2)} refunded to the customer’s wallet.`
     : "Reservation cancelled.";
 }
+
+/** GET: server-timed status of the caller's table hold (countdown refresh). */
+export function holdStatusPath(reservationId) {
+  return `${CUSTOMER_RESERVATIONS}/${idSegment(reservationId)}/hold`;
+}
+
+/** POST: reopen Razorpay checkout for a still-active hold (same order, same amount). */
+export function resumeCheckoutRequest(reservationId) {
+  return {
+    path: `${CUSTOMER_RESERVATIONS}/${idSegment(reservationId)}/payment/checkout`,
+    options: { method: "POST" },
+  };
+}
+
+/** Headers for POST /api/customer/reservations: one Idempotency-Key per booking attempt. */
+export function bookingRequestHeaders(requestKey) {
+  return requestKey ? { "Idempotency-Key": requestKey } : {};
+}

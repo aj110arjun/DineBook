@@ -65,3 +65,23 @@ test("legacy reservations and table responses keep their original price", () => 
   assert.equal(lines[0].amount, 250);
   assert.equal(sumReservationFees([{ reservation_fee: 0 }]).fee_amount, 0);
 });
+
+test("a campaign discount line brings the gross fee lines down to the charged fee", () => {
+  const lines = reservationFeeLineItems({
+    fee_amount: 200,
+    base_fee_amount: 250,
+    extra_fee_amount: 0,
+    campaign_discount_amount: 50,
+    campaign_code: "DIWALI20",
+  });
+  assert.deepEqual(lines.at(-1), {
+    description: "Campaign discount · DIWALI20",
+    quantity: 1,
+    unitPrice: -50,
+    amount: -50,
+  });
+  assert.equal(
+    lines.reduce((total, line) => total + line.amount, 0),
+    200,
+  );
+});
