@@ -46,6 +46,12 @@ import {
   resumeCheckoutRequest,
 } from "../../lib/reservationRequests.js";
 import HoldCheckoutPanel from "../../components/HoldCheckoutPanel.jsx";
+import ReservationTimeline from "../../components/ReservationTimeline.jsx";
+import "../../assets/css/ReservationOutcome.css";
+import {
+  allocationBadge,
+  seatingSummary,
+} from "../../lib/seatingAllocation.js";
 import { loadRazorpayCheckout } from "../../lib/razorpayCheckout.js";
 import {
   forgetActiveHold,
@@ -180,7 +186,10 @@ function reservationInvoice(reservation) {
       },
       {
         label: "Tables booked",
-        value: `${tables.length} · ${tables.map((table) => table.table_number).join(", ") || "Assignment pending"}`,
+        value:
+          reservation.allocation_type === "FLEXI" && !tables.length
+            ? "Flexi Seating · assigned by the restaurant"
+            : `${tables.length} · ${tables.map((table) => table.table_number).join(", ") || "Assignment pending"}`,
       },
       {
         label: "Reservation fee payment",
@@ -789,6 +798,13 @@ export default function CustomerReservationDetailsPage() {
                 <span className="reservation-id-chip">
                   Reservation #{reservation.id.slice(0, 8).toUpperCase()}
                 </span>
+                {allocationBadge(reservation) && (
+                  <span
+                    className={`seating-badge seating-badge--${allocationBadge(reservation).tone}`}
+                  >
+                    {allocationBadge(reservation).label}
+                  </span>
+                )}
               </div>
               <span
                 className={`reservation-status ${reservation.status?.toLowerCase()}`}
@@ -838,7 +854,9 @@ export default function CustomerReservationDetailsPage() {
                               `${table.floor_name} · Table ${table.table_number}`,
                           )
                           .join(", ")
-                      : "Not assigned"}
+                      : reservation.allocation_type === "FLEXI"
+                        ? "Assigned by the restaurant"
+                        : "Not assigned"}
                   </strong>
                 </div>
               </div>
@@ -894,6 +912,21 @@ export default function CustomerReservationDetailsPage() {
                     : ""}
                 </p>
               )}
+            </section>
+            {seatingSummary(reservation) && (
+              <p className="reservation-notice" role="note">
+                {seatingSummary(reservation)}
+              </p>
+            )}
+            <section
+              className="reservation-detail-section"
+              aria-labelledby="status-history-heading"
+            >
+              <h3 id="status-history-heading">Status history</h3>
+              <ReservationTimeline
+                reservationId={reservation.id}
+                refreshKey={`${reservation.status}:${reservation.payment_status}:${reservation.seating_status}`}
+              />
             </section>
             <section
               className="reservation-payment-section"

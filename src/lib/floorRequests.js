@@ -92,6 +92,8 @@ export function tableRequest({ editingTableId, form }) {
     table_type: form.shape,
     status: form.tableStatus,
   };
+  if (typeof form.reservedForFlexi === "boolean")
+    body.reserved_for_flexi = form.reservedForFlexi;
   return editingTableId
     ? {
         path: `/api/manager/tables/${segment(editingTableId, "table")}`,

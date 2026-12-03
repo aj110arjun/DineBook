@@ -29,6 +29,13 @@ import "../../assets/css/CustomerReservationPage.css";
 import BookingProgress from "../../components/BookingProgress.jsx";
 import TableFloorPicker from "../../components/TableFloorPicker.jsx";
 import HoldCheckoutPanel from "../../components/HoldCheckoutPanel.jsx";
+import ReservationOutcomePanel from "../../components/ReservationOutcomePanel.jsx";
+import {
+  allocationOutcome,
+  flexiSelection,
+  joinQueueRequest,
+  needsOutcomePanel,
+} from "../../lib/seatingAllocation.js";
 import { loadRazorpayCheckout } from "../../lib/razorpayCheckout.js";
 import CampaignBookingOffer from "../../components/campaigns/CampaignBookingOffer.jsx";
 import { reservationCampaignFields } from "../../lib/campaignRequests.js";
@@ -199,7 +206,10 @@ function makePassImage(qrData, reservation, restaurant) {
           "Table",
           reservation.tables
             ?.map((table) => `${table.floor_name} · ${table.table_number}`)
-            .join(", ") || "—",
+            .join(", ") ||
+            (reservation.allocation_type === "FLEXI"
+              ? "Flexi Seating (assigned by the restaurant)"
+              : "—"),
           639,
         );
         drawRow(
@@ -393,6 +403,13 @@ export default function CustomerReservationPage() {
   // shown when the payment sheet is closed while the hold is still running.
   const [holdOffsetMs, setHoldOffsetMs] = useState(0);
   const [holdNotice, setHoldNotice] = useState("");
+  // Flexi Seating: the restaurant allocates the seat (no table picked here).
+  const [flexiQuote, setFlexiQuote] = useState(null);
+  const [queueJoin, setQueueJoin] = useState({
+    busy: false,
+    entry: null,
+    error: "",
+  });
   const bookingRequestKey = useRef(null);
   const [passDownload, setPassDownload] = useState("");
   const [{ qrError }, { qrError: setQrError }] = usePageState(
@@ -620,6 +637,12 @@ export default function CustomerReservationPage() {
 
   const availabilityKey = `${availabilityRefreshKey}:${availabilityParams}`;
 
+  // A new date, time, party size or refresh invalidates a Flexi Seating choice.
+  useEffect(() => {
+    setFlexiQuote(null);
+    setQueueJoin({ busy: false, entry: null, error: "" });
+  }, [availabilityKey]);
+
   useEffect(() => {
     setAvailabilityResult(null);
     if (!availabilityParams) return;
@@ -824,7 +847,7 @@ export default function CustomerReservationPage() {
       Number(guests);
 
   // Preserve the shape used by checkout and the existing booking request.
-  const selectedTable = selectionValid
+  const manualSelectedTable = selectionValid
     ? {
         table_ids: selectedTables.map((table) => table.id),
         table_number: selectedTables
@@ -840,6 +863,43 @@ export default function CustomerReservationPage() {
         ...sumReservationFees(selectedTables),
       }
     : null;
+  const flexiMode = Boolean(flexiQuote);
+  const selectedTable = flexiMode ? flexiQuote : manualSelectedTable;
+  const showOutcomePanel =
+    !selectedAvailability.loading && needsOutcomePanel(selectedAvailability);
+
+  function chooseFlexiSeating() {
+    const quote = flexiSelection(
+      allocationOutcome(selectedAvailability),
+      guests,
+    );
+    if (!quote) return;
+    setError("");
+    setSelectedTableIds([]);
+    setFlexiQuote(quote);
+    setStep(isPreorder ? preorderStep : checkoutStep);
+  }
+
+  async function joinTableQueue() {
+    setQueueJoin({ busy: true, entry: null, error: "" });
+    try {
+      const request = joinQueueRequest({
+        restaurantId,
+        date,
+        time,
+        durationMinutes,
+        guests,
+      });
+      const entry = await requestJson(request.path, request.options);
+      setQueueJoin({ busy: false, entry, error: "" });
+    } catch (reason) {
+      setQueueJoin({
+        busy: false,
+        entry: null,
+        error: reason?.message || "You could not join the Table Queue.",
+      });
+    }
+  }
 
   const {
     subtotal: preorderSubtotal,
@@ -962,7 +1022,7 @@ export default function CustomerReservationPage() {
     }
 
     setError("");
-    setStep(tableStep);
+    setStep(flexiMode ? checkoutStep : tableStep);
   }
 
   function continueFromTable() {
@@ -1245,6 +1305,7 @@ export default function CustomerReservationPage() {
             preorderNote: preorderCustomerNote,
             offerCode,
             offerValid: offerPreview?.valid,
+            allocationMode: flexiMode ? "AUTO" : "TABLES",
           }),
           ...reservationCampaignFields(appliedCampaign),
         },
@@ -1266,6 +1327,13 @@ export default function CustomerReservationPage() {
       );
       const message = String(reason?.message || "").toLowerCase();
       if (
+        flexiMode &&
+        (reason?.status === 409 || message.includes("fully booked"))
+      ) {
+        // Flexi Seating was taken or repriced meanwhile: re-check the visit.
+        setAvailabilityRefreshKey((current) => current + 1);
+        setStep(1);
+      } else if (
         message.includes("no longer available") ||
         message.includes("no suitable table")
       ) {
@@ -1683,8 +1751,22 @@ export default function CustomerReservationPage() {
                                 selectedAvailability.reason ||
                                 (selectedAvailability.available
                                   ? "Tables are available for this dining period."
-                                  : "No tables are available for this dining period. Try another time.")}
+                                  : showOutcomePanel
+                                    ? "No table is free to pick for this dining period. See your options below."
+                                    : "No tables are available for this dining period. Try another time.")}
                       </p>
+                      {time && durationValid && showOutcomePanel && (
+                        <ReservationOutcomePanel
+                          availability={selectedAvailability}
+                          guests={guests}
+                          busy={queueJoin.busy}
+                          joinedEntry={queueJoin.entry}
+                          error={queueJoin.error}
+                          onChooseFlexi={chooseFlexiSeating}
+                          onJoinQueue={joinTableQueue}
+                          onPickTime={(value) => setTime(value)}
+                        />
+                      )}
                     </section>
                   </>
                 )}
@@ -2450,7 +2532,12 @@ export default function CustomerReservationPage() {
                         className="booking-back-button"
                         onClick={() => {
                           setError("");
-                          setStep(tableStep);
+                          if (flexiMode) {
+                            setFlexiQuote(null);
+                            setStep(isPreorder ? preorderStep : 1);
+                          } else {
+                            setStep(tableStep);
+                          }
                         }}
                       >
                         Back
@@ -2587,7 +2674,10 @@ export default function CustomerReservationPage() {
                                       (table) =>
                                         `${table.floor_name} · ${table.table_number}`,
                                     )
-                                    .join(", ") || "Pending"
+                                    .join(", ") ||
+                                  (reservation.allocation_type === "FLEXI"
+                                    ? "Flexi Seating · assigned by the restaurant"
+                                    : "Pending")
                                 }
                               />
                               <ReviewLine
@@ -2737,7 +2827,9 @@ export default function CustomerReservationPage() {
                         label="Selected table"
                         value={
                           selectedTable
-                            ? `Table ${selectedTable.table_number}`
+                            ? selectedTable.flexi
+                              ? "Flexi Seating · assigned by the restaurant"
+                              : `Table ${selectedTable.table_number}`
                             : "Choose a table"
                         }
                       />

@@ -11,6 +11,8 @@ export const TABLE_STATES = [
   "available",
   "selected",
   "held",
+  // Held back by the restaurant for Flexi Seating (assigned by the restaurant, not selectable).
+  "flexi",
   "reserved",
   "occupied",
   "maintenance",
@@ -22,11 +24,23 @@ export const TABLE_STATE_LABELS = {
   selected: "Selected",
   // Another guest is completing payment; frees up if their hold expires.
   held: "On hold",
+  flexi: "Flexi Seating",
   reserved: "Reserved",
   occupied: "Occupied",
   maintenance: "Maintenance",
   inactive: "Inactive",
 };
+
+/** States that only appear in the legend when a table actually has them. */
+export const OPTIONAL_TABLE_STATES = new Set(["flexi"]);
+
+/** Legend states for a set of tables (optional states only when present). */
+export function legendStates(tables = []) {
+  const present = new Set(tables.map((table) => table.status));
+  return TABLE_STATES.filter(
+    (state) => !OPTIONAL_TABLE_STATES.has(state) || present.has(state),
+  );
+}
 
 /** The state a table is drawn in; selection wins over availability. */
 export function tableVisualState(table, selectedIds = new Set()) {

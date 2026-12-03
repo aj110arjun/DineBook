@@ -48,6 +48,8 @@ import {
 } from "../../lib/foodOffers.js";
 import jsQR from "jsqr";
 import "../../assets/css/ManagerReservationsPage.css";
+import "../../assets/css/ReservationOutcome.css";
+import ReservationTimeline from "../../components/ReservationTimeline.jsx";
 import {
   cancellationNotice as formatCancellationNotice,
   managerReservationActionRequest,
@@ -1034,6 +1036,20 @@ export default function ManagerReservationsPage() {
                 ? "Table + preorder"
                 : "Table reservation"}
             </span>
+            {item.allocation_type === "FLEXI" && (
+              <span
+                className={`seating-badge seating-badge--${item.seating_status === "ASSIGNED" ? "success" : "info"}`}
+              >
+                {item.seating_status === "ASSIGNED"
+                  ? "Flexi Seating · assigned"
+                  : "Flexi Seating · assign a table"}
+              </span>
+            )}
+            {item.queue_entry_id && (
+              <span className="seating-badge seating-badge--neutral">
+                From Table Queue
+              </span>
+            )}
           </div>
           <div className="reservation-detail-guest">
             <ReservationAvatar
@@ -1096,12 +1112,23 @@ export default function ManagerReservationsPage() {
             <div>
               <Table2 size={20} />
               <span>
-                <small>Reserved tables</small>
+                <small>
+                  {item.allocation_type === "FLEXI" &&
+                  item.seating_status !== "ASSIGNED"
+                    ? "Provisional tables"
+                    : "Reserved tables"}
+                </small>
                 <strong>
                   {item.tables
                     .map((table) => `Table ${table.table_number}`)
                     .join(", ") || "Not assigned"}
                 </strong>
+                {item.allocation_type === "FLEXI" &&
+                  item.seating_status !== "ASSIGNED" && (
+                    <Link to="/manager/table-queue">
+                      Assign in Seating &amp; queue
+                    </Link>
+                  )}
               </span>
             </div>
             <div>
@@ -1401,6 +1428,17 @@ export default function ManagerReservationsPage() {
             </section>
           )}
         </div>
+        <section
+          className="reservation-detail-history"
+          aria-labelledby={`history-${item.id}`}
+        >
+          <h4 id={`history-${item.id}`}>Status &amp; refund history</h4>
+          <ReservationTimeline
+            reservationId={item.id}
+            staff
+            refreshKey={`${item.status}:${item.payment_status}:${item.seating_status}`}
+          />
+        </section>
       </>
     );
   }

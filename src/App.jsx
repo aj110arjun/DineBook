@@ -21,6 +21,7 @@ import CustomerSavedRestaurantsPage from "./features/customer/CustomerSavedResta
 import CustomerWalletPage from "./features/customer/CustomerWalletPage.jsx";
 import CustomerReservationsPage from "./features/customer/CustomerReservationsPage.jsx";
 import CustomerReservationDetailsPage from "./features/customer/CustomerReservationDetailsPage.jsx";
+import CustomerTableQueuePage from "./features/customer/CustomerTableQueuePage.jsx";
 import CustomerTransactionsPage from "./features/customer/CustomerTransactionsPage.jsx";
 import CustomerTransactionDetailsPage from "./features/customer/CustomerTransactionDetailsPage.jsx";
 import GuestOnlyRoute from "./components/auth/GuestOnlyRoute.jsx";
@@ -48,6 +49,7 @@ import ManagerStaffPage from "./features/manager/ManagerStaffPage.jsx";
 import ManagerMenuPage from "./features/manager/ManagerMenuPage.jsx";
 import ManagerFloorsPage from "./features/manager/ManagerFloorsPage.jsx";
 import ManagerReservationsPage from "./features/manager/ManagerReservationsPage.jsx";
+import ManagerTableQueuePage from "./features/manager/ManagerTableQueuePage.jsx";
 import ChefLoginPage from "./features/chef/ChefLoginPage.jsx";
 import ChefDashboardPage from "./features/chef/ChefDashboardPage.jsx";
 import ChefSettingsPage from "./features/chef/ChefSettingsPage.jsx";
@@ -149,6 +151,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <CustomerReservationDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile/table-queue"
+            element={
+              <ProtectedRoute>
+                <CustomerTableQueuePage />
               </ProtectedRoute>
             }
           />
@@ -304,6 +314,10 @@ export default function App() {
             <Route
               path="/manager/reservations"
               element={<ManagerReservationsPage />}
+            />
+            <Route
+              path="/manager/table-queue"
+              element={<ManagerTableQueuePage />}
             />
             <Route
               path="/manager/operating-hours"

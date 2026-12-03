@@ -5,6 +5,7 @@
   --floor-gap: 24px;
   --state-reserved: #c6a15b;
   --state-held: #d97a2b;
+  --state-flexi: #365f85;
   --state-occupied: #8f4b5a;
   --state-maintenance: #6b7a8f;
   color: inherit;
@@ -145,6 +146,11 @@
   background: color-mix(in srgb, var(--state-held) 16%, transparent);
 }
 
+.floor-picker__table--flexi[aria-disabled="true"] {
+  border-color: var(--state-flexi);
+  background: color-mix(in srgb, var(--state-flexi) 14%, transparent);
+}
+
 .floor-picker__table--occupied[aria-disabled="true"] {
   border-color: var(--state-occupied);
   background: color-mix(in srgb, var(--state-occupied) 22%, transparent);
@@ -207,6 +213,11 @@
 .floor-picker__swatch--held {
   border: 1px dashed var(--state-held);
   background: color-mix(in srgb, var(--state-held) 30%, transparent);
+}
+
+.floor-picker__swatch--flexi {
+  border: 1px dashed var(--state-flexi);
+  background: color-mix(in srgb, var(--state-flexi) 30%, transparent);
 }
 
 .floor-picker__swatch--occupied {

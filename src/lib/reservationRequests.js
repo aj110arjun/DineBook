@@ -92,9 +92,10 @@ export function createReservationPayload({
   preorderNote,
   offerCode,
   offerValid,
+  allocationMode = "TABLES",
 }) {
   const preorder = fulfillmentType === "PREORDER";
-  return {
+  const body = {
     restaurant_id: restaurantId,
     reservation_date: date,
     start_time: time,
@@ -109,6 +110,13 @@ export function createReservationPayload({
     special_request: preorder ? trimmedOrNull(preorderNote) : null,
     offer_code: preorder && offerValid ? offerCode : null,
   };
+  // AUTO: the restaurant's allocation engine chooses the seating (Table
+  // Confirmed when a table fits, otherwise Flexi Seating); no tables are sent.
+  if (allocationMode === "AUTO") {
+    delete body.table_ids;
+    body.allocation_mode = "AUTO";
+  }
+  return body;
 }
 
 export function customerCancelReservationRequest(reservationId) {
