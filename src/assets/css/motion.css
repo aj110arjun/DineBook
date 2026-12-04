@@ -1,0 +1,383 @@
+/*
+ * DineBook motion system (CSS side). Timing and variants mirror src/lib/motion.js.
+ * Rules: transform/opacity only, short durations, no motion that blocks input,
+ * never the only signal of a change, and everything off under
+ * prefers-reduced-motion. Loaded last so it only adds behaviour.
+ */
+:root {
+  --motion-micro: 150ms;
+  --motion-card: 200ms;
+  --motion-overlay: 240ms;
+  --motion-page-enter: 220ms;
+  --motion-distance: 8px;
+  --motion-ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --motion-distance: 4px;
+    --motion-page-enter: 200ms;
+  }
+}
+
+/* Visually hidden text for screen readers (used by AnimatedNumber). */
+.db-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.db-animated-number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Transforms need a box: bare highlighted text becomes inline-block. */
+.db-change-highlight.is-inline {
+  display: inline-block;
+}
+
+/* ------------------------------------------------------------ keyframes */
+@keyframes db-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes db-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+}
+
+@keyframes db-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--motion-distance)));
+  }
+}
+
+@keyframes db-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes db-pop {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes db-bell-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-10deg);
+  }
+  60% {
+    transform: rotate(6deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes db-taken-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes db-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------ shared utilities */
+/* Staggered list items (staggerProps): plays once when the item mounts. */
+.db-stagger-item {
+  animation: db-slide-up var(--motion-card) var(--motion-ease-out) backwards;
+  animation-delay: var(--db-stagger-delay, 0ms);
+}
+
+/* Inline busy indicator for buttons ("Processing payment…"). */
+.db-inline-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.15em;
+  animation: db-spin 700ms linear infinite;
+}
+
+/* Disclosure (AnimatedAccordion). */
+.db-accordion__trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.db-accordion__trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.db-accordion__icon {
+  transition: transform var(--motion-micro) var(--motion-ease-standard);
+}
+
+.db-accordion.is-open .db-accordion__icon {
+  transform: rotate(180deg);
+}
+
+/* Card grids: first twelve cards enter with a small stagger when they mount
+   (pagination and filtering mount new cards; data refreshes never replay). */
+:is(
+  .restaurant-grid > .restaurant-card,
+  .manager-summary-grid > .manager-summary-card,
+  .admin-kpi-grid > .admin-kpi,
+  .kitchen-kpis > .kitchen-kpi,
+  .admin-restaurant-card-grid > *
+) {
+  animation: db-slide-up var(--motion-card) var(--motion-ease-out) backwards;
+}
+
+:is(
+    .restaurant-grid,
+    .manager-summary-grid,
+    .admin-kpi-grid,
+    .kitchen-kpis,
+    .admin-restaurant-card-grid
+  )
+  > :nth-child(2) {
+  animation-delay: 40ms;
+}
+:is(
+    .restaurant-grid,
+    .manager-summary-grid,
+    .admin-kpi-grid,
+    .kitchen-kpis,
+    .admin-restaurant-card-grid
+  )
+  > :nth-child(3) {
+  animation-delay: 80ms;
+}
+:is(
+    .restaurant-grid,
+    .manager-summary-grid,
+    .admin-kpi-grid,
+    .kitchen-kpis,
+    .admin-restaurant-card-grid
+  )
+  > :nth-child(4) {
+  animation-delay: 120ms;
+}
+:is(
+    .restaurant-grid,
+    .manager-summary-grid,
+    .admin-kpi-grid,
+    .kitchen-kpis,
+    .admin-restaurant-card-grid
+  )
+  > :nth-child(5) {
+  animation-delay: 160ms;
+}
+:is(
+    .restaurant-grid,
+    .manager-summary-grid,
+    .admin-kpi-grid,
+    .kitchen-kpis,
+    .admin-restaurant-card-grid
+  )
+  > :nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+:is(.restaurant-grid, .admin-restaurant-card-grid) > :nth-child(n + 13) {
+  animation: none;
+}
+
+/* ------------------------------------------------------------ customer portal */
+/* Booking steps slide in when the step changes (each panel mounts per step). */
+.booking-table-panel,
+.booking-preorder-panel,
+.booking-checkout-panel,
+.booking-result-panel {
+  animation: db-slide-up var(--motion-page-enter) var(--motion-ease-out);
+}
+
+/* Floor switch: the map is keyed by floor, so it re-enters on change. */
+.floor-picker__map {
+  animation: db-fade-in var(--motion-card) var(--motion-ease-out);
+}
+
+/* Table selection feedback; deselection uses the existing colour transition. */
+.floor-picker__table.is-selected {
+  animation: db-pop var(--motion-micro) var(--motion-ease-standard);
+}
+
+/* A table taken by someone else while you look: a ring flashes twice. The
+   status text ("On hold", "Reserved") and aria-label carry the information. */
+.floor-picker__table {
+  position: relative;
+}
+
+.floor-picker__table.is-just-taken::after {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--color-danger);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  content: "";
+  animation: db-taken-flash 1200ms var(--motion-ease-standard);
+}
+
+/* Only a backend-confirmed paid booking gets the success entrance. */
+.booking-result-icon.paid {
+  animation: db-scale-in 320ms var(--motion-ease-out);
+}
+
+.booking-result-icon.failed,
+.booking-result-icon.pending {
+  animation: db-fade-in var(--motion-card) var(--motion-ease-out);
+}
+
+/* Mobile menu opens with a short slide (it is display:none when closed). */
+.main-nav.open {
+  animation: db-slide-down var(--motion-overlay) var(--motion-ease-out);
+}
+
+/* Native <details> sections reveal their content. */
+details[open] > :not(summary) {
+  animation: db-slide-down var(--motion-card) var(--motion-ease-out);
+}
+
+/* Seating outcome, Table Queue offer and its countdown. */
+.reservation-outcome,
+.table-queue__offer {
+  animation: db-scale-in var(--motion-overlay) var(--motion-ease-out);
+}
+
+/* Manager reservation detail panel re-enters when another guest is selected. */
+.reservation-detail-heading,
+.reservation-detail-hero {
+  animation: db-fade-in var(--motion-card) var(--motion-ease-out);
+}
+
+/* ------------------------------------------------------------ notifications */
+.db-notification-bell.is-ringing svg {
+  transform-origin: 50% 0;
+  animation: db-bell-ring 700ms var(--motion-ease-standard);
+}
+
+.db-notification-count {
+  animation: db-scale-in var(--motion-micro) var(--motion-ease-out);
+}
+
+/* ------------------------------------------------------------ dashboards */
+/* Chart entrance (manager and admin). */
+.manager-analytics-bars,
+.admin-trend-svg,
+.manager-dashboard-status-chart {
+  animation: db-fade-in var(--motion-page-enter) var(--motion-ease-out);
+}
+
+/* KPI cards: a gentle lift on hover for pointer devices only. */
+@media (hover: hover) {
+  :is(.manager-summary-card, .admin-kpi, .kitchen-kpi) {
+    transition:
+      transform var(--motion-card) var(--motion-ease-out),
+      box-shadow var(--motion-card) var(--motion-ease-out);
+  }
+
+  :is(.manager-summary-card, .admin-kpi, .kitchen-kpi):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+/* ------------------------------------------------------------ reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .db-stagger-item,
+  :is(
+      .restaurant-grid,
+      .manager-summary-grid,
+      .admin-kpi-grid,
+      .kitchen-kpis,
+      .admin-restaurant-card-grid
+    )
+    > *,
+  .booking-table-panel,
+  .booking-preorder-panel,
+  .booking-checkout-panel,
+  .booking-result-panel,
+  .floor-picker__map,
+  .floor-picker__table.is-selected,
+  .booking-result-icon,
+  .main-nav.open,
+  details[open] > :not(summary),
+  .reservation-outcome,
+  .table-queue__offer,
+  .reservation-detail-heading,
+  .reservation-detail-hero,
+  .db-notification-bell.is-ringing svg,
+  .db-notification-count,
+  .manager-analytics-bars,
+  .admin-trend-svg,
+  .manager-dashboard-status-chart {
+    animation: none !important;
+  }
+
+  /* The "taken" ring stays visible (static) instead of flashing. */
+  .floor-picker__table.is-just-taken::after {
+    animation: none !important;
+    opacity: 1;
+  }
+
+  .db-inline-spinner {
+    animation-duration: 2s;
+  }
+
+  .db-accordion__icon,
+  :is(.manager-summary-card, .admin-kpi, .kitchen-kpi) {
+    transition: none !important;
+  }
+
+  :is(.manager-summary-card, .admin-kpi, .kitchen-kpi):hover {
+    transform: none;
+  }
+}

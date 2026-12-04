@@ -1,3 +1,6 @@
+import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
+import ChangeHighlight from "../../components/motion/ChangeHighlight.jsx";
+import { staggerProps } from "../../components/motion/stagger.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../assets/css/ReservationOutcome.css";
@@ -457,11 +460,15 @@ export default function ManagerTableQueuePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {queue.map((entry) => {
+                  {queue.map((entry, index) => {
                     const status = queueStatus(entry);
                     return (
-                      <tr key={entry.id}>
-                        <td>{entry.position ?? "—"}</td>
+                      <tr key={entry.id} {...staggerProps(index)}>
+                        <td>
+                          <ChangeHighlight value={entry.position}>
+                            {entry.position ?? "—"}
+                          </ChangeHighlight>
+                        </td>
                         <td>{entry.reference}</td>
                         <td>{entry.customer_name}</td>
                         <td>
@@ -469,11 +476,12 @@ export default function ManagerTableQueuePage() {
                         </td>
                         <td>{entry.party_size}</td>
                         <td>
-                          <span
+                          <AnimatedStatusBadge
+                            status={entry.status}
                             className={`seating-badge seating-badge--${status.tone}`}
                           >
                             {status.label}
-                          </span>
+                          </AnimatedStatusBadge>
                           {entry.status === "OFFERED" && (
                             <small> until {when(entry.offer_expires_at)}</small>
                           )}

@@ -1,3 +1,4 @@
+import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -536,11 +537,12 @@ export default function CustomerReservationsPage() {
                       ))}
                     </div>
                     <div className="reservation-row-side">
-                      <span
+                      <AnimatedStatusBadge
+                        status={item.status}
                         className={`reservation-status ${item.status?.toLowerCase()}`}
                       >
                         {statusText(item.status)}
-                      </span>
+                      </AnimatedStatusBadge>
                       <div className="reservation-row-actions">
                         <button
                           type="button"

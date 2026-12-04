@@ -1,3 +1,4 @@
+import { staggerProps } from "./motion/stagger.js";
 import { useEffect, useState } from "react";
 import "../assets/css/ReservationOutcome.css";
 import { requestJson } from "../lib/authApi.js";
@@ -69,7 +70,10 @@ export default function ReservationTimeline({
       {state.events.map((event, index) => (
         <li
           key={`${event.at}-${index}`}
-          className={`reservation-timeline__item reservation-timeline__item--${toneFor(event.status)}`}
+          {...staggerProps(
+            index,
+            `reservation-timeline__item reservation-timeline__item--${toneFor(event.status)}`,
+          )}
         >
           <span className="reservation-timeline__dot" aria-hidden="true" />
           <div>

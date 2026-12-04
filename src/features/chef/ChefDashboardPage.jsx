@@ -1,3 +1,6 @@
+import { staggerProps } from "../../components/motion/stagger.js";
+import AnimatedNumber from "../../components/motion/AnimatedNumber.jsx";
+import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import LoadingState, {
   RefreshIndicator,
 } from "../../components/ui/LoadingState.jsx";
@@ -526,8 +529,8 @@ export function KitchenDashboardContent({
         >
           {data.upcoming_reservations.length ? (
             <div className="kitchen-reservations">
-              {data.upcoming_reservations.map((visit) => (
-                <article key={visit.id}>
+              {data.upcoming_reservations.map((visit, index) => (
+                <article key={visit.id} {...staggerProps(index)}>
                   <div className="kitchen-row">
                     <strong>RES-{visit.id.slice(0, 8).toUpperCase()}</strong>
                     <StatusBadge status={visit.status} />
@@ -810,17 +813,26 @@ function Kpi({ title, value, detail, icon: Icon, loading = false }) {
         <h3>{loading ? <SkeletonCopy>{title}</SkeletonCopy> : title}</h3>
         {loading ? <Skeleton width={18} height={18} /> : <Icon size={18} />}
       </div>
-      <strong>{loading ? <Skeleton width="40%" height="1lh" /> : value}</strong>
+      <strong>
+        {loading ? (
+          <Skeleton width="40%" height="1lh" />
+        ) : (
+          <AnimatedNumber value={value} />
+        )}
+      </strong>
       <p>{loading ? <SkeletonCopy>{detail}</SkeletonCopy> : detail}</p>
     </article>
   );
 }
 function StatusBadge({ status }) {
   return (
-    <span className={`kitchen-status ${status.toLowerCase()}`}>
+    <AnimatedStatusBadge
+      status={status}
+      className={`kitchen-status ${status.toLowerCase()}`}
+    >
       <i style={{ background: STATUS_COLORS[status] }} />
       {statusLabel(status)}
-    </span>
+    </AnimatedStatusBadge>
   );
 }
 function ItemList({ items }) {

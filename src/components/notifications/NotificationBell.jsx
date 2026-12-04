@@ -1,5 +1,6 @@
 import { formatLocalDateTime, formatTimeAgo } from "../../lib/localDate.js";
 import { useEffect, useId, useRef, useState } from "react";
+import useChangeFlag from "../../hooks/useChangeFlag.js";
 import {
   Bell,
   BellOff,
@@ -67,6 +68,8 @@ export default function NotificationBell({ role, enabled = true }) {
   const [markAllRead, { isLoading: marking }] = useMarkAllReadMutation();
   const items = list.currentData?.items?.slice(0, 8) || [];
   const count = unread.currentData?.count || 0;
+  // Ring once when the unread count goes up (new notifications arrived).
+  const ringing = useChangeFlag(count, (before, after) => after > before, 900);
   const loading = list.isFetching || unread.isFetching;
   const error = actionError || list.error?.message || unread.error?.message;
 
@@ -119,7 +122,7 @@ export default function NotificationBell({ role, enabled = true }) {
     <div className="db-notification-wrap" ref={wrapRef}>
       <button
         type="button"
-        className="db-notification-bell"
+        className={`db-notification-bell${ringing ? " is-ringing" : ""}`}
         ref={bellRef}
         aria-controls={open ? panelId : undefined}
         aria-label={`Notifications, ${count} unread`}

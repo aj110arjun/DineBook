@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import "../assets/css/TableFloorPicker.css";
+import useChangeFlag from "../hooks/useChangeFlag.js";
 import { hasTablePosition } from "../lib/tableFloorLayout.js";
 import {
   TABLE_STATE_LABELS,
@@ -269,6 +270,8 @@ export default function TableFloorPicker({
       <div className="floor-picker__viewport">
         {matrix.rows > 0 && (
           <div
+            // Keyed by floor so switching floors replays the map's entrance (motion.css).
+            key={floorId}
             className="floor-picker__map"
             role="grid"
             aria-label={`${floorLabel} tables`}
@@ -429,6 +432,12 @@ export default function TableFloorPicker({
 
 function TableButton({ table, state, tabbable, buttonRef, onFocus, onSelect }) {
   const unavailable = table.status !== "available";
+  // Flash when another guest takes this table while the plan is open; the
+  // status label and aria-label below already say it is unavailable.
+  const justTaken = useChangeFlag(
+    table.status,
+    (before, after) => before === "available" && after !== "available",
+  );
   const fee = money(tableBookingFee(table));
   return (
     <button
@@ -445,6 +454,7 @@ function TableButton({ table, state, tabbable, buttonRef, onFocus, onSelect }) {
         `floor-picker__table--${table.table_type}`,
         `floor-picker__table--${state}`,
         state === "selected" ? "is-selected" : "",
+        justTaken ? "is-just-taken" : "",
       ].join(" ")}
       onFocus={onFocus}
       onClick={onSelect}

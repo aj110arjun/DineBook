@@ -1,3 +1,5 @@
+import { staggerProps } from "../../components/motion/stagger.js";
+import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatWallTime, shiftLocalMonth } from "../../lib/localDate.js";
@@ -1026,11 +1028,12 @@ export default function ManagerReservationsPage() {
         </header>
         <div className="reservation-detail-hero">
           <div className="reservation-detail-tags">
-            <span
+            <AnimatedStatusBadge
+              status={item.status}
               className={`reservation-status ${statusClass[item.status] || "pending"}`}
             >
               {statusLabel[item.status] || item.status}
-            </span>
+            </AnimatedStatusBadge>
             <span>
               {item.fulfillment_type === "PREORDER"
                 ? "Table + preorder"
@@ -1633,7 +1636,10 @@ export default function ManagerReservationsPage() {
                               </h5>
                             )}
                             <article
-                              className={`reservation-guest-card${selectedReservation?.id === item.id ? " expanded" : ""}`}
+                              {...staggerProps(
+                                index,
+                                `reservation-guest-card${selectedReservation?.id === item.id ? " expanded" : ""}`,
+                              )}
                             >
                               <button
                                 type="button"
@@ -1797,7 +1803,10 @@ export default function ManagerReservationsPage() {
                 dateLabel={selectedLabel}
               />
             ) : selectedReservation ? (
-              renderReservationDetails(selectedReservation)
+              // Keyed by reservation: switching guests replays the detail entrance.
+              <Fragment key={selectedReservation.id}>
+                {renderReservationDetails(selectedReservation)}
+              </Fragment>
             ) : (
               <div className="reservation-detail-empty">
                 <span>
