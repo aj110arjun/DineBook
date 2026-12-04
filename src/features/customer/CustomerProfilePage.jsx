@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Settings,
+  CalendarCheck,
   CalendarDays,
   Camera,
   CreditCard,
@@ -65,6 +66,7 @@ const navItems = [
   ["Personal Information", UserRound, "/customer/profile#personal"],
   ["Saved Restaurants", Heart, "/customer/saved-restaurants"],
   ["Booking History", CalendarDays, "/customer/profile/reservations"],
+  ["Bookings & Visits", CalendarCheck, "/customer/profile/bookings"],
   ["Table Queue", ListOrdered, "/customer/profile/table-queue"],
   ["Payment Transactions", CreditCard, "/customer/profile/transactions"],
   ["Settings", Settings, "/customer/settings"],

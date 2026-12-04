@@ -1,3 +1,8 @@
+import {
+  bookingRoute,
+  journeyReference,
+  normalizeReference,
+} from "../../lib/bookingReference.js";
 import { staggerProps } from "../../components/motion/stagger.js";
 import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import LoadingState from "../../components/ui/LoadingState.jsx";
@@ -101,9 +106,9 @@ const reservationLookupPrefix = (value) => {
     ? normalized
     : null;
 };
-const reservationCode = (reservation) =>
-  reservation?.reservation_code ||
-  `RES-${reservation?.id?.replaceAll("-", "").slice(0, 8).toUpperCase() || ""}`;
+// The booking reference (DBR) is the reservation's one public reference;
+// reservations made before DBRs existed keep their legacy code.
+const reservationCode = (reservation) => journeyReference(reservation);
 const initials = (name) =>
   name
     ?.split(/\s+/)
@@ -666,6 +671,15 @@ export default function ManagerReservationsPage() {
     } catch {
       // Some passes may contain the reservation ID as plain text.
     }
+    // A typed booking reference (DBR) is searched directly.
+    const typedReference =
+      id === raw && !/^res-/i.test(raw) ? normalizeReference(raw) : null;
+    if (typedReference) {
+      setQuery(typedReference);
+      setScannerOpen(false);
+      setScanValue("");
+      return;
+    }
     const normalized = reservationLookupPrefix(id);
     const match = items.find(
       (reservation) =>
@@ -1021,10 +1035,21 @@ export default function ManagerReservationsPage() {
       <>
         <header className="reservation-detail-heading">
           <span className="reservation-eyebrow">RESERVATION DETAILS</span>
-          <span className="reservation-detail-code">
-            <small>Reservation code</small>
-            <code>{reservationCode(item)}</code>
-          </span>
+          {item.booking_reference ? (
+            <Link
+              className="reservation-detail-code"
+              to={bookingRoute(item.booking_reference, "manager")}
+              title="Open the whole booking: orders, payments and activity"
+            >
+              <small>Booking reference</small>
+              <code>{item.booking_reference}</code>
+            </Link>
+          ) : (
+            <span className="reservation-detail-code">
+              <small>Reservation code</small>
+              <code>{reservationCode(item)}</code>
+            </span>
+          )}
         </header>
         <div className="reservation-detail-hero">
           <div className="reservation-detail-tags">
@@ -1082,7 +1107,11 @@ export default function ManagerReservationsPage() {
             <div className="reservation-code-information">
               <QrCode size={20} />
               <span>
-                <small>Reservation code</small>
+                <small>
+                  {item.booking_reference
+                    ? "Booking reference"
+                    : "Reservation code"}
+                </small>
                 <strong>{reservationCode(item)}</strong>
               </span>
             </div>
@@ -1531,7 +1560,7 @@ export default function ManagerReservationsPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               aria-label="Search by reservation code, order code, guest, or item"
-              placeholder="Search reservation code, order code, guest…"
+              placeholder="Search booking reference, guest or table…"
             />
           </div>
         </div>
@@ -1653,7 +1682,11 @@ export default function ManagerReservationsPage() {
                               >
                                 <div className="reservation-card-tags">
                                   <span className="reservation-card-code">
-                                    <small>Reservation code</small>
+                                    <small>
+                                      {item.booking_reference
+                                        ? "Booking reference"
+                                        : "Reservation code"}
+                                    </small>
                                     <strong>{reservationCode(item)}</strong>
                                   </span>
                                   <span>
@@ -2174,8 +2207,8 @@ export default function ManagerReservationsPage() {
               <input
                 value={scanValue}
                 onChange={(event) => setScanValue(event.target.value)}
-                placeholder="Reservation code or ID"
-                aria-label="Reservation code or ID"
+                placeholder="Booking reference or reservation code"
+                aria-label="Booking reference or reservation code"
               />
               <button type="submit" disabled={scanBusy || !scanValue.trim()}>
                 {scanBusy ? "Verifying…" : "Verify ID"}

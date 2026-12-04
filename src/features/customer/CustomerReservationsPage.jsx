@@ -1,3 +1,4 @@
+import { journeyReference, orderTitle } from "../../lib/bookingReference.js";
 import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
@@ -43,12 +44,8 @@ const statusText = (value) =>
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 const dateText = (value) => (value ? formatLocalDate(value) : "Date not set");
 const timeText = (value) => formatWallTime(value);
-const reservationCode = (reservation) =>
-  reservation?.reservation_code ||
-  `RES-${String(reservation?.id || "")
-    .replaceAll("-", "")
-    .slice(0, 8)
-    .toUpperCase()}`;
+// The booking reference (DBR) is the reservation's one public reference.
+const reservationCode = (reservation) => journeyReference(reservation);
 
 export function ProfileFrame({
   user,
@@ -509,6 +506,10 @@ export default function CustomerReservationsPage() {
                         Reservation at{" "}
                         {item.restaurant_name || "DineBook Restaurant"}
                       </strong>
+                      <span className="reservation-row-reference">
+                        Booking reference{" "}
+                        <b translate="no">{reservationCode(item)}</b>
+                      </span>
                       <span>
                         <Clock3 size={14} />
                         {dateText(item.reservation_date)} ·{" "}
@@ -531,7 +532,7 @@ export default function CustomerReservationsPage() {
                           className="reservation-order-status"
                           key={order.id}
                         >
-                          Food order · {statusText(order.status)} · ₹
+                          {orderTitle(order)} · {statusText(order.status)} · ₹
                           {Number(order.total).toFixed(2)}
                         </span>
                       ))}
@@ -613,14 +614,14 @@ export default function CustomerReservationsPage() {
               <img
                 className="reservation-pass-qr"
                 src={passQr}
-                alt="QR code containing this reservation ID"
+                alt="QR code for this booking"
               />
             ) : (
               <div className="reservation-pass-qr-placeholder">
                 {passError || "Preparing pass…"}
               </div>
             )}
-            <span className="reservation-pass-id-label">RESERVATION CODE</span>
+            <span className="reservation-pass-id-label">BOOKING REFERENCE</span>
             <strong className="reservation-pass-id">
               {reservationCode(selectedPass)}
             </strong>

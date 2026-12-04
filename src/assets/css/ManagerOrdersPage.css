@@ -1637,3 +1637,9 @@
     padding: 10px;
   }
 }
+
+/* Orders in a reservation journey are identified by the booking reference (DBR). */
+.food-order-reference b {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.06em;
+}

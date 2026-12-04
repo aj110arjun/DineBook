@@ -918,6 +918,17 @@
   color: #857a7b;
   font-size: var(--font-size-xs);
 }
+.reservation-row-main > .reservation-row-reference {
+  flex-wrap: wrap;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.reservation-row-reference b {
+  color: var(--color-text, #2b2122);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.06em;
+}
 .reservation-row-side {
   display: grid;
   justify-items: end;

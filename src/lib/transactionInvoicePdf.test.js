@@ -157,3 +157,21 @@ test("invoice filename is stable and identifies refund documents", () => {
     "DineBook-Transaction-Summary-TXN-BBBBBBBB.pdf",
   );
 });
+
+test("an invoice in a reservation journey shows the booking reference, not a reservation id", async () => {
+  const output = await pdfText({
+    transactionId: "11111111-2222-4333-8444-555555555555",
+    relatedId: "11111111-2222-4333-8444-555555555555",
+    relatedPrefix: "RES",
+    relatedLabel: "Reservation ID",
+    bookingReference: "7K92M4X8P6QR",
+    typeLabel: "Reservation fee",
+    amount: 450,
+    subtotal: 450,
+    status: "Paid",
+  });
+  assert.match(output, /Booking reference/);
+  assert.match(output, /7K92M4X8P6QR/);
+  assert.doesNotMatch(output, /RES-11111111/);
+  assert.doesNotMatch(output, /Reservation ID/);
+});

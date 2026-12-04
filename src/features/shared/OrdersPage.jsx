@@ -27,6 +27,7 @@ import {
 import AdminLayout from "../../components/admin/AdminLayout.jsx";
 import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import ChefLayout from "../../components/chef/ChefLayout.jsx";
+import { orderTitle } from "../../lib/bookingReference.js";
 import ChefOrdersWorkspace, {
   CHEF_ORDER_ACTIONS,
 } from "../../components/chef/ChefOrdersWorkspace.jsx";
@@ -567,7 +568,16 @@ export default function OrdersPage({ mode = "customer" }) {
               <article className="food-order-card" key={order.id}>
                 <div className="food-order-top">
                   <div>
-                    <span>#{order.id.slice(0, 8).toUpperCase()}</span>
+                    {order.booking_reference ? (
+                      // A reservation journey's orders share its booking reference.
+                      <span className="food-order-reference">
+                        Booking reference{" "}
+                        <b translate="no">{order.booking_reference}</b> ·{" "}
+                        {orderTitle(order)}
+                      </span>
+                    ) : (
+                      <span>#{order.id.slice(0, 8).toUpperCase()}</span>
+                    )}
                     <h2>
                       {mode === "customer"
                         ? order.restaurant_name
@@ -764,7 +774,11 @@ export default function OrdersPage({ mode = "customer" }) {
         <ConfirmActionDialog
           action="cancel"
           resourceType="food order"
-          resourceName={`#${pendingAction.order.id.slice(0, 8).toUpperCase()}`}
+          resourceName={
+            pendingAction.order.booking_reference
+              ? `${orderTitle(pendingAction.order)} · ${pendingAction.order.booking_reference}`
+              : `#${pendingAction.order.id.slice(0, 8).toUpperCase()}`
+          }
           title={
             pendingAction.status === "REJECTED"
               ? "Reject this order?"
@@ -1099,8 +1113,10 @@ function ManagerOrderCard({ order, busy, onMarkPaid, onUpdate, onOpen }) {
         <span className="manager-order-guest">
           <strong>{order.customer_name || "Guest order"}</strong>
           <small>
-            {order.customer_email ||
-              `Order #${order.id.slice(0, 8).toUpperCase()}`}
+            {order.booking_reference
+              ? `${order.booking_reference} · ${orderTitle(order)}`
+              : order.customer_email ||
+                `Order #${order.id.slice(0, 8).toUpperCase()}`}
           </small>
         </span>
         <span

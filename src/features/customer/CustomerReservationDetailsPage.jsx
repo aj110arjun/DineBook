@@ -1,3 +1,9 @@
+import {
+  bookingRoute,
+  journeyReference,
+  orderTitle,
+} from "../../lib/bookingReference.js";
+import { BookingReferenceChip } from "../../components/bookings/BookingDetailView.jsx";
 import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import FoodOfferBadges, {
   ItemOfferSaving,
@@ -145,18 +151,12 @@ function reservationInvoice(reservation) {
   const preorderMethod = hasPreorder
     ? paymentMethodText(reservation.preorder_payment_method)
     : "Not applicable";
-  const reservationCode =
-    reservation.reservation_code ||
-    `RES-${String(reservation.id || "")
-      .replaceAll("-", "")
-      .slice(0, 8)
-      .toUpperCase()}`;
+  // The booking reference (DBR) is the reservation's one public reference.
+  const reservationCode = journeyReference(reservation);
   return {
     transactionId: reservation.id,
-    transactionPrefix: "RES",
+    transactionPrefix: "TXN",
     relatedId: null,
-    relatedLabel: "Reservation code",
-    relatedPrefix: "RES",
     typeLabel: "Reservation and preorder",
     documentTitle: "Reservation invoice",
     description: `Reservation fee · ${formatLocalDate(reservation.reservation_date)} · ${timeText(reservation.start_time)}`,
@@ -796,9 +796,24 @@ export default function CustomerReservationDetailsPage() {
                     {reservation.restaurant_location}
                   </p>
                 )}
-                <span className="reservation-id-chip">
-                  Reservation #{reservation.id.slice(0, 8).toUpperCase()}
-                </span>
+                {reservation.booking_reference ? (
+                  <span className="reservation-dbr">
+                    <BookingReferenceChip
+                      reference={reservation.booking_reference}
+                    />
+                    <Link
+                      className="reservation-dbr__track"
+                      to={bookingRoute(reservation.booking_reference)}
+                    >
+                      Track this visit
+                    </Link>
+                  </span>
+                ) : (
+                  // Bookings made before booking references existed keep their old code.
+                  <span className="reservation-id-chip">
+                    {journeyReference(reservation)}
+                  </span>
+                )}
                 {allocationBadge(reservation) && (
                   <span
                     className={`seating-badge seating-badge--${allocationBadge(reservation).tone}`}
@@ -1264,10 +1279,20 @@ export default function CustomerReservationDetailsPage() {
                   <article className="reservation-food-order" key={order.id}>
                     <div className="reservation-food-order-top">
                       <Link
-                        to={`/customer/profile/orders?search=${encodeURIComponent(order.id)}`}
+                        to={`/customer/profile/orders?search=${encodeURIComponent(
+                          reservation.booking_reference || order.id,
+                        )}`}
                       >
-                        Order #{order.id.slice(0, 8).toUpperCase()}
+                        {orderTitle(order)}
                       </Link>
+                      {order.timestamps?.created_at && (
+                        <time
+                          className="reservation-food-order-time"
+                          dateTime={order.timestamps.created_at}
+                        >
+                          {formatLocalDateTime(order.timestamps.created_at)}
+                        </time>
+                      )}
                       <span
                         className={`reservation-status ${order.status?.toLowerCase()}`}
                       >
@@ -1306,7 +1331,8 @@ export default function CustomerReservationDetailsPage() {
                         relatedId: order.id,
                         relatedLabel: "Order ID",
                         relatedPrefix: "ORD",
-                        typeLabel: "Food order",
+                        bookingReference: reservation.booking_reference,
+                        typeLabel: orderTitle(order),
                         lineItems: order.items?.map((item) => ({
                           description: item.food_name,
                           variant_name: item.variant_name,

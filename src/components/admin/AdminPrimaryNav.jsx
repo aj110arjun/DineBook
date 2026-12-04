@@ -1,4 +1,5 @@
 import {
+  ScanSearch,
   FileText,
   LayoutDashboard,
   Megaphone,
@@ -34,6 +35,7 @@ const groups = [
     label: "Money",
     items: [
       { label: "Transactions", icon: FileText, path: "/admin/transactions" },
+      { label: "Booking lookup", icon: ScanSearch, path: "/admin/bookings" },
       { label: "Revenue & wallet", icon: WalletCards, path: "/admin/revenue" },
     ],
   },

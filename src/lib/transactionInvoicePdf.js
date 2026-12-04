@@ -200,9 +200,16 @@ export function createTransactionInvoicePdf(invoice = {}) {
         ? "RFD"
         : "TXN");
   const transactionId = readableId(invoice.transactionId, prefix);
-  const relatedId = invoice.relatedId
-    ? readableId(invoice.relatedId, invoice.relatedPrefix || "RES")
-    : null;
+  // A reservation journey is identified by its booking reference (DBR) alone;
+  // only payments outside one (walk-in orders, wallet) show a related id.
+  const relatedId = invoice.bookingReference
+    ? invoice.bookingReference
+    : invoice.relatedId
+      ? readableId(invoice.relatedId, invoice.relatedPrefix || "RES")
+      : null;
+  const relatedLabel = invoice.bookingReference
+    ? "Booking reference"
+    : invoice.relatedLabel || "Related reference";
   const { status, isPaid, isRefunded } = statusPresentation(invoice);
   const amount = Number(invoice.amount || 0);
   const currency = invoice.currency || "INR";
@@ -290,7 +297,7 @@ export function createTransactionInvoicePdf(invoice = {}) {
     ["Payment reference", invoice.providerReference],
     ["Provider order reference", invoice.providerOrderReference],
     ["Transaction ID", transactionId],
-    [invoice.relatedLabel || "Related reference", relatedId],
+    [relatedLabel, relatedId],
     [
       "Refund status",
       invoice.refundStatus && invoice.refundStatus !== "None"
