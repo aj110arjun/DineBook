@@ -5,6 +5,7 @@ import {
   createKitchenActions,
   elapsedLabel,
   kitchenInstant,
+  orderReference,
   preparationLabel,
 } from "./chefDashboard.js";
 import { setAccountDateTimePreferences } from "./localDate.js";
@@ -267,4 +268,35 @@ test("starting preparation uses server permission without an extra confirmation"
   );
   assert.equal(harness.confirmCount, 0);
   assert.equal(harness.refreshCount, 1);
+});
+
+test("kitchen names journey orders by booking reference and walk-ins by order number", () => {
+  assert.equal(
+    orderReference({
+      id: "a",
+      booking_reference: "7K92M4X8P6QR",
+      order_source: "PREORDER",
+    }),
+    "7K92M4X8P6QR · Pre-order",
+  );
+  assert.equal(
+    orderReference({
+      id: "a",
+      booking_reference: "7K92M4X8P6QR",
+      order_source: "RESERVATION",
+    }),
+    "7K92M4X8P6QR · Visit order",
+  );
+  assert.equal(
+    orderReference({
+      order_id: "f8cfd898-1111",
+      booking_reference: "7K92M4X8P6QR",
+    }),
+    "7K92M4X8P6QR",
+  );
+  assert.equal(
+    orderReference({ id: "f8cfd898-1111", order_source: "WALK_IN" }),
+    "ORD-F8CFD898",
+  );
+  assert.equal(orderReference("f8cfd898-1111"), "ORD-F8CFD898");
 });

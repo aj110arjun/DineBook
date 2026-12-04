@@ -22,6 +22,10 @@ import CustomerWalletPage from "./features/customer/CustomerWalletPage.jsx";
 import CustomerReservationsPage from "./features/customer/CustomerReservationsPage.jsx";
 import CustomerReservationDetailsPage from "./features/customer/CustomerReservationDetailsPage.jsx";
 import CustomerTableQueuePage from "./features/customer/CustomerTableQueuePage.jsx";
+import CustomerBookingsPage from "./features/bookings/CustomerBookingsPage.jsx";
+import CustomerBookingDetailPage from "./features/bookings/CustomerBookingDetailPage.jsx";
+import ManagerBookingLookupPage from "./features/bookings/ManagerBookingLookupPage.jsx";
+import AdminBookingLookupPage from "./features/bookings/AdminBookingLookupPage.jsx";
 import CustomerTransactionsPage from "./features/customer/CustomerTransactionsPage.jsx";
 import CustomerTransactionDetailsPage from "./features/customer/CustomerTransactionDetailsPage.jsx";
 import GuestOnlyRoute from "./components/auth/GuestOnlyRoute.jsx";
@@ -163,6 +167,22 @@ export default function App() {
             }
           />
           <Route
+            path="/customer/profile/bookings"
+            element={
+              <ProtectedRoute>
+                <CustomerBookingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile/bookings/:reference"
+            element={
+              <ProtectedRoute>
+                <CustomerBookingDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/customer/profile/orders"
             element={
               <ProtectedRoute>
@@ -269,6 +289,10 @@ export default function App() {
             />
             <Route path="/admin/revenue" element={<AdminRevenuePage />} />
             <Route
+              path="/admin/bookings"
+              element={<AdminBookingLookupPage />}
+            />
+            <Route
               path="/admin/reviews"
               element={<AdminReviewModerationPage />}
             />
@@ -318,6 +342,10 @@ export default function App() {
             <Route
               path="/manager/table-queue"
               element={<ManagerTableQueuePage />}
+            />
+            <Route
+              path="/manager/bookings"
+              element={<ManagerBookingLookupPage />}
             />
             <Route
               path="/manager/operating-hours"

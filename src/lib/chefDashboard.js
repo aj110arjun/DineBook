@@ -11,7 +11,27 @@ export const KITCHEN_ACTION_LABELS = {
   SERVED: "Mark as served",
 };
 
-export const orderReference = (id) => `ORD-${id.slice(0, 8).toUpperCase()}`;
+const ORDER_KIND = { PREORDER: "Pre-order", RESERVATION: "Visit order" };
+
+/**
+ * How the kitchen names an order. Orders in a reservation journey carry the
+ * booking's DBR and their type (pre-order or ordered during the visit);
+ * walk-in and spot orders keep their own ORD number.
+ */
+export const orderReference = (orderOrId) => {
+  if (orderOrId && typeof orderOrId === "object") {
+    if (orderOrId.booking_reference) {
+      const kind = ORDER_KIND[orderOrId.order_source];
+      return kind
+        ? `${orderOrId.booking_reference} · ${kind}`
+        : orderOrId.booking_reference;
+    }
+    orderOrId = orderOrId.order_id || orderOrId.id;
+  }
+  return `ORD-${String(orderOrId || "")
+    .slice(0, 8)
+    .toUpperCase()}`;
+};
 export const preparationLabel = (value) =>
   value == null
     ? "Unavailable"
@@ -131,7 +151,7 @@ export function createKitchenActions({
         if (
           ["READY", "SERVED"].includes(status) &&
           !(await confirm(
-            `${KITCHEN_ACTION_LABELS[status]} for ${orderReference(order.id)}?`,
+            `${KITCHEN_ACTION_LABELS[status]} for ${orderReference(order)}?`,
           ))
         )
           return false;
@@ -143,7 +163,7 @@ export function createKitchenActions({
             timeout: 15000,
           });
           onNotice({
-            message: `${orderReference(order.id)} updated.`,
+            message: `${orderReference(order)} updated.`,
             error: false,
           });
           await refresh(true);

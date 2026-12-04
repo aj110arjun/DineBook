@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Grid2X2,
   ListOrdered,
+  ScanSearch,
   LogOut,
   Megaphone,
   Menu,
@@ -46,6 +47,11 @@ const navigationGroups = [
         label: "Seating & queue",
         icon: ListOrdered,
         to: "/manager/table-queue",
+      },
+      {
+        label: "Booking lookup",
+        icon: ScanSearch,
+        to: "/manager/bookings",
       },
       {
         label: "New walk-in order",

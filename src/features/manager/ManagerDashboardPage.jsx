@@ -1,3 +1,4 @@
+import { journeyReference } from "../../lib/bookingReference.js";
 import AnimatedNumber from "../../components/motion/AnimatedNumber.jsx";
 import LoadingState, {
   ErrorState,
@@ -915,9 +916,7 @@ export function DashboardContent({ data, sort, setSort, navigate }) {
                 {live.upcoming_reservations.map((reservation) => (
                   <div className="manager-list-row" key={reservation.id}>
                     <div>
-                      <strong>
-                        RES-{reservation.id.slice(0, 8).toUpperCase()}
-                      </strong>
+                      <strong>{journeyReference(reservation)}</strong>
                       <span>
                         {reservation.guests} guests ·{" "}
                         {statusLabel(reservation.status)}

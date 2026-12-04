@@ -90,6 +90,7 @@ export default function CustomerTransactionDetailsPage() {
     relatedId,
     relatedPrefix,
     relatedLabel: relatedPrefix === "ORD" ? "Order ID" : "Reservation ID",
+    bookingReference: transaction.booking_reference,
     transactionPrefix: normalizedType === "WALLET" ? "WLT" : "TXN",
     typeLabel: humanize(normalizedType),
     description: transaction.description,
@@ -183,10 +184,21 @@ export default function CustomerTransactionDetailsPage() {
                         normalizedType === "WALLET" ? "WLT" : "TXN",
                       )}
                     </dd>
-                    <dt>{relatedLabel}</dt>
-                    <dd title={relatedId || undefined}>
-                      {readableId(relatedId, relatedPrefix)}
-                    </dd>
+                    {transaction.booking_reference ? (
+                      // Payments in a reservation journey are identified by its
+                      // booking reference, not by a reservation or order id.
+                      <>
+                        <dt>Booking reference</dt>
+                        <dd translate="no">{transaction.booking_reference}</dd>
+                      </>
+                    ) : (
+                      <>
+                        <dt>{relatedLabel}</dt>
+                        <dd title={relatedId || undefined}>
+                          {readableId(relatedId, relatedPrefix)}
+                        </dd>
+                      </>
+                    )}
                     <dt>Type</dt>
                     <dd>{humanize(normalizedType)}</dd>
                     <dt>Payment method</dt>

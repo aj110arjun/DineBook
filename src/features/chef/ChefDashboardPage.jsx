@@ -1,3 +1,4 @@
+import { journeyReference } from "../../lib/bookingReference.js";
 import { staggerProps } from "../../components/motion/stagger.js";
 import AnimatedNumber from "../../components/motion/AnimatedNumber.jsx";
 import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
@@ -532,7 +533,7 @@ export function KitchenDashboardContent({
               {data.upcoming_reservations.map((visit, index) => (
                 <article key={visit.id} {...staggerProps(index)}>
                   <div className="kitchen-row">
-                    <strong>RES-{visit.id.slice(0, 8).toUpperCase()}</strong>
+                    <strong>{journeyReference(visit)}</strong>
                     <StatusBadge status={visit.status} />
                   </div>
                   <p>
@@ -675,7 +676,7 @@ export function KitchenDashboardContent({
                   </span>
                   <div>
                     <strong>{event.description}</strong>
-                    <span>{orderReference(event.order_id)}</span>
+                    <span>{orderReference(event)}</span>
                     <time dateTime={event.occurred_at}>
                       {kitchenInstant(event.occurred_at, timezone, true)}
                     </time>
@@ -711,7 +712,7 @@ export function KitchenOrderCard({
       className={`kitchen-order-card status-${order.status.toLowerCase()}`}
     >
       <div className="kitchen-row">
-        <strong>{orderReference(order.id)}</strong>
+        <strong>{orderReference(order)}</strong>
         <StatusBadge status={order.status} />
       </div>
       <p className="kitchen-table-label">
@@ -780,7 +781,7 @@ export function KitchenOrderCard({
                 key={action}
                 disabled={busy || disabled}
                 onClick={() => updateOrder(order, action)}
-                aria-label={`${KITCHEN_ACTION_LABELS[action]} for ${orderReference(order.id)}`}
+                aria-label={`${KITCHEN_ACTION_LABELS[action]} for ${orderReference(order)}`}
               >
                 {busy ? "Updating…" : KITCHEN_ACTION_LABELS[action]}
               </button>

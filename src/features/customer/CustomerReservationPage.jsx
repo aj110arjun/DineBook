@@ -1,3 +1,5 @@
+import { journeyReference } from "../../lib/bookingReference.js";
+import { BookingReferenceChip } from "../../components/bookings/BookingDetailView.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDate, shiftLocalMonth } from "../../lib/localDate.js";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -131,12 +133,8 @@ function shortTime(value) {
   const period = hour >= 12 ? "PM" : "AM";
   return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${period}`;
 }
-const reservationCode = (reservation) =>
-  reservation?.reservation_code ||
-  `RES-${String(reservation?.id || "")
-    .replaceAll("-", "")
-    .slice(0, 8)
-    .toUpperCase()}`;
+// The booking reference (DBR) is the reservation's one public reference.
+const reservationCode = (reservation) => journeyReference(reservation);
 function makePassImage(qrData, reservation, restaurant) {
   return new Promise((resolve, reject) => {
     const qr = new Image();
@@ -195,7 +193,7 @@ function makePassImage(qrData, reservation, restaurant) {
         ctx.moveTo(60, 535);
         ctx.lineTo(580, 535);
         ctx.stroke();
-        drawRow("Reservation code", reservationCode(reservation), 558, true);
+        drawRow("Booking reference", reservationCode(reservation), 558, true);
         drawRow(
           "Date and time",
           `${formatLocalDate(reservation.reservation_date)} · ${shortTime(reservation.start_time)} – ${shortTime(reservation.end_time)}`,
@@ -2659,8 +2657,9 @@ export default function CustomerReservationPage() {
                           <div className="booking-pass-layout">
                             <div className="booking-review-lines">
                               <ReviewLine
-                                label="Reservation code"
+                                label="Booking reference"
                                 value={reservationCode(reservation)}
+                                bold
                               />
                               <ReviewLine
                                 label="Date & time"
@@ -2723,13 +2722,14 @@ export default function CustomerReservationPage() {
                             </div>
                             <div className="booking-qr-card">
                               <div className="booking-qr-caption">
-                                <span>RESERVATION CODE</span>
-                                <strong>{reservationCode(reservation)}</strong>
+                                <BookingReferenceChip
+                                  reference={reservationCode(reservation)}
+                                />
                               </div>
                               {qrCode ? (
                                 <img
                                   src={qrCode}
-                                  alt="QR code for reservation ID"
+                                  alt="QR code for this booking"
                                 />
                               ) : (
                                 <span className="booking-qr-placeholder">
@@ -2737,7 +2737,7 @@ export default function CustomerReservationPage() {
                                 </span>
                               )}
                               <small>
-                                Scan to look up this reservation at the
+                                Show this code or your booking reference at the
                                 restaurant.
                               </small>
                               <a

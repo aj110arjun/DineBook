@@ -35,6 +35,11 @@ export const routeMetadata = [
   ],
   ["/customer/profile/reservations", [item("My reservations")]],
   ["/customer/profile/table-queue", [item("Table Queue")]],
+  ["/customer/profile/bookings", [item("Bookings & Visits")]],
+  [
+    "/customer/profile/bookings/:reference",
+    [item("Bookings & Visits", "/customer/profile/bookings"), item("Booking")],
+  ],
   [
     "/customer/profile/transactions/:transactionType/:transactionId",
     [
@@ -68,6 +73,7 @@ export const routeMetadata = [
   ...Object.entries({
     reservations: "Reservations",
     "table-queue": "Seating & queue",
+    bookings: "Booking lookup",
     "spot-order": "New walk-in order",
     menu: "Menu",
     staff: "Kitchen team",
@@ -111,6 +117,7 @@ export const routeMetadata = [
     offers: "Offers",
     campaigns: "Campaigns",
     transactions: "Transactions",
+    bookings: "Booking lookup",
     revenue: "Revenue & commission",
     reviews: "Review moderation",
     profile: "Admin profile",

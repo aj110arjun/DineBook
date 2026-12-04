@@ -71,9 +71,9 @@ const itemCount = (order) =>
   );
 const sourceLabel = (order) =>
   order.is_preorder
-    ? "Preorder"
+    ? "Pre-order"
     : order.reservation
-      ? "Reservation order"
+      ? "Ordered during visit"
       : order.order_source === "SPOT"
         ? "Spot order"
         : "Walk-in order";
@@ -87,6 +87,11 @@ const guestInitials = (name) =>
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+
+// Orders in a reservation journey are identified by the booking's DBR (with
+// the pre-order / visit badge beside it); walk-in orders keep their number.
+const kitchenCode = (order) =>
+  order.booking_reference || `#${order.id.slice(0, 8).toUpperCase()}`;
 
 function InformationItem({ icon: Icon, label, children }) {
   return (
@@ -110,7 +115,7 @@ export function ChefOrderDetails({ order, busy, disabled, onUpdate }) {
     <>
       <header className="chef-order-detail-heading">
         <span className="chef-orders-eyebrow">ORDER DETAILS</span>
-        <span>#{order.id.slice(0, 8).toUpperCase()}</span>
+        <span>{kitchenCode(order)}</span>
       </header>
       <div className="chef-order-detail-hero">
         <div className="chef-order-detail-tags">
@@ -461,13 +466,21 @@ export default function ChefOrdersWorkspace({
                       <button
                         type="button"
                         className="chef-order-card-select"
-                        aria-label={`View order ${order.id.slice(0, 8).toUpperCase()} for ${order.customer_name || "Guest"}`}
+                        aria-label={`View ${sourceLabel(order).toLowerCase()} ${kitchenCode(order)} for ${order.customer_name || "Guest"}`}
                         aria-pressed={selectedOrder?.id === order.id}
                         aria-controls="chef-order-detail-panel"
                         onClick={() => selectOrder(order.id)}
                       >
                         <div className="chef-order-card-tags">
-                          <span>#{order.id.slice(0, 8).toUpperCase()}</span>
+                          <span
+                            title={
+                              order.booking_reference
+                                ? "Booking reference"
+                                : "Order number"
+                            }
+                          >
+                            {kitchenCode(order)}
+                          </span>
                           <span>{sourceLabel(order)}</span>
                         </div>
                         <div className="chef-order-card-guest">
