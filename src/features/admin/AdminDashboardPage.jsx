@@ -1,3 +1,4 @@
+import AnimatedNumber from "../../components/motion/AnimatedNumber.jsx";
 import LoadingState, {
   ErrorState,
   RefreshIndicator,
@@ -310,10 +311,8 @@ function Metric({
       <strong>
         {loading ? (
           <Skeleton width="60%" height="1.25em" />
-        ) : currency ? (
-          money(value)
         ) : (
-          number(value)
+          <AnimatedNumber value={value} format={currency ? money : number} />
         )}
       </strong>
       <small>{loading ? <SkeletonCopy>{detail}</SkeletonCopy> : detail}</small>

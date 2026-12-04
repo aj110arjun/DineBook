@@ -1,3 +1,4 @@
+import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import FoodOfferBadges, {
   ItemOfferSaving,
 } from "../../components/FoodOfferBadges.jsx";
@@ -806,11 +807,12 @@ export default function CustomerReservationDetailsPage() {
                   </span>
                 )}
               </div>
-              <span
+              <AnimatedStatusBadge
+                status={reservation.status}
                 className={`reservation-status ${reservation.status?.toLowerCase()}`}
               >
                 {title(reservation.status)}
-              </span>
+              </AnimatedStatusBadge>
             </div>
             {notice && (
               <p className="reservation-notice" role="status">

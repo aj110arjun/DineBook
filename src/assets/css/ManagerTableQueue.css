@@ -1,7 +1,12 @@
 /* Manager "Seating & queue" page. */
 .seating-admin {
   display: grid;
+  min-width: 0;
   gap: var(--space-6);
+}
+
+.seating-admin > * {
+  min-width: 0;
 }
 
 .seating-admin__panel {
@@ -22,7 +27,7 @@
 
 .seating-admin__form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: var(--space-5);
   align-items: start;
 }
@@ -30,6 +35,7 @@
 .seating-admin__form fieldset,
 .seating-admin__assign {
   display: grid;
+  min-width: 0;
   gap: var(--space-3);
   margin: 0;
   padding: var(--space-4);
@@ -52,6 +58,11 @@
 }
 
 .seating-admin__form input[type="number"],
+.seating-admin__form select {
+  width: 100%;
+  max-width: 100%;
+}
+
 .seating-admin__form select,
 .seating-admin__toolbar input,
 .seating-admin__table input {

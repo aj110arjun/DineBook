@@ -2997,11 +2997,21 @@ export default function CustomerReservationPage() {
                       onClick={submitReservation}
                       aria-busy={busy}
                     >
-                      {busy
-                        ? "Submitting…"
-                        : paymentMethod === "RAZORPAY"
-                          ? `Pay ₹${payNow.toFixed(2)} securely`
-                          : `Pay ₹${payNow.toFixed(2)} & confirm`}
+                      {busy ? (
+                        <>
+                          <span
+                            className="db-inline-spinner"
+                            aria-hidden="true"
+                          />
+                          {paymentMethod === "RAZORPAY"
+                            ? "Opening secure payment…"
+                            : "Confirming with the restaurant…"}
+                        </>
+                      ) : paymentMethod === "RAZORPAY" ? (
+                        `Pay ₹${payNow.toFixed(2)} securely`
+                      ) : (
+                        `Pay ₹${payNow.toFixed(2)} & confirm`
+                      )}
                     </button>
                   )}
                   {step === resultStep && (

@@ -1,3 +1,4 @@
+import AnimatedNumber from "../../components/motion/AnimatedNumber.jsx";
 import LoadingState, {
   ErrorState,
   RefreshIndicator,
@@ -1031,8 +1032,12 @@ function SummaryCard({
   const formatted = loading ? (
     <Skeleton width="62%" height="1.25em" />
   ) : (
-    (value ??
-    (currency ? formatCurrency(metric.value) : formatNumber(metric.value)))
+    (value ?? (
+      <AnimatedNumber
+        value={metric.value}
+        format={currency ? formatCurrency : formatNumber}
+      />
+    ))
   );
   return (
     <article className="manager-summary-card">

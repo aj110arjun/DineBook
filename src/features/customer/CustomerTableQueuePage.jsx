@@ -1,3 +1,6 @@
+import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
+import ChangeHighlight from "../../components/motion/ChangeHighlight.jsx";
+import { staggerProps } from "../../components/motion/stagger.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { BellRing, ListOrdered } from "lucide-react";
@@ -202,21 +205,27 @@ export default function CustomerTableQueuePage() {
         </div>
       )}
 
-      {entries.map((entry) => {
+      {entries.map((entry, index) => {
         const status = queueStatus(entry);
         const seconds = offerSecondsLeft(entry, now, offsetMs);
         const busy = busyId === entry.id;
         return (
           <article
             key={entry.id}
-            className={`table-queue__card${entry.status === "OFFERED" ? " table-queue__card--offer" : ""}`}
+            {...staggerProps(
+              index,
+              `table-queue__card${entry.status === "OFFERED" ? " table-queue__card--offer" : ""}`,
+            )}
             aria-labelledby={`queue-${entry.id}`}
           >
             <header>
               <div>
-                <span className={`seating-badge seating-badge--${status.tone}`}>
+                <AnimatedStatusBadge
+                  status={entry.status}
+                  className={`seating-badge seating-badge--${status.tone}`}
+                >
                   {status.label}
-                </span>
+                </AnimatedStatusBadge>
                 <h2 id={`queue-${entry.id}`}>{entry.restaurant_name}</h2>
                 <p className="table-queue__meta">{visitLabel(entry)}</p>
                 <p className="table-queue__meta">
@@ -226,7 +235,9 @@ export default function CustomerTableQueuePage() {
               {entry.status === "WAITING" && entry.position && (
                 <div className="table-queue__position" aria-live="polite">
                   <small>Your place</small>
-                  <strong>{entry.position}</strong>
+                  <ChangeHighlight as="strong" value={entry.position}>
+                    {entry.position}
+                  </ChangeHighlight>
                   <small>{queuePositionText(entry)}</small>
                 </div>
               )}
