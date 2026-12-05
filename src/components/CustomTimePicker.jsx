@@ -1,3 +1,5 @@
+/** Time picker that respects the account's 12- or 24-hour preference. */
+
 import { useEffect, useRef, useState } from "react";
 import { Clock3 } from "lucide-react";
 import { formatWallTime } from "../lib/localDate.js";
@@ -14,6 +16,7 @@ function partsFromTime(value) {
   };
 }
 
+/** Pick a time (`HH:MM`) from a list of slots. */
 export default function CustomTimePicker({
   id,
   value,

@@ -1,3 +1,5 @@
+/** Mounts the customer AI support widget on customer pages. */
+
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import CustomerAiWidget from "./CustomerAiWidget.jsx";
@@ -10,6 +12,7 @@ const AUTH_PAGES = new Set([
   "change-password",
 ]);
 
+/** Show the AI support widget on customer pages, passing the signed-in customer. */
 export default function CustomerAiSupport({ onOpen }) {
   const { pathname } = useLocation();
   const user = useSelector((state) => state.customerSession.user);

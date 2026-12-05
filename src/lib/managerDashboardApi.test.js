@@ -1,3 +1,5 @@
+/** Unit tests for the manager dashboard API. */
+
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import axios from "axios";

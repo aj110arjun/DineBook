@@ -1,3 +1,5 @@
+/** Shared password recovery page for every role (request code, verify, reset). */
+
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
@@ -38,6 +40,7 @@ const portalSettings = {
   },
 };
 
+/** Password recovery flow for the given role. */
 export default function CustomerRecoveryPage({ role = "customer" }) {
   const navigate = useNavigate();
   const config = portalSettings[role] || portalSettings.customer;

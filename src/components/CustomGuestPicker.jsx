@@ -1,6 +1,9 @@
+/** Guest-count picker for reservations. */
+
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Users } from "lucide-react";
 
+/** Pick a number of guests from 1 to `max`. */
 export default function CustomGuestPicker({ id, value, onChange, max = 12 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);

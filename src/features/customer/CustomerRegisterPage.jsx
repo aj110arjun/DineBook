@@ -1,3 +1,5 @@
+/** Customer registration page with email/password and Google sign-up. */
+
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { ArrowRight, Mail } from "lucide-react";
@@ -59,6 +61,7 @@ function validatePassword(password) {
   return "";
 }
 
+/** Customer registration form with field-level validation errors. */
 export default function CustomerRegisterPage() {
   const navigate = useNavigate();
   const [

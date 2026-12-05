@@ -1,11 +1,10 @@
+/** Coupon badges for food items and the per-line saving shown on orders. */
+
 import { Tag } from "lucide-react";
-import {
-  isCoupon,
-  displayOffersForFood,
-  offerSavingLabel,
-} from "../lib/foodOffers.js";
+import { displayOffersForFood, offerSavingLabel } from "../lib/foodOffers.js";
 import "../assets/css/FoodOfferBadges.css";
 
+/** Show the coupon saving applied to one order line, if any. */
 export function ItemOfferSaving({ discount }) {
   if (!discount?.applied_offer || !(Number(discount.discount_amount) > 0))
     return null;
@@ -17,20 +16,20 @@ export function ItemOfferSaving({ discount }) {
   );
 }
 
+/** List the coupons that apply to a food item. */
 export default function FoodOfferBadges({ offers = [], food, categoryId }) {
   const matching = displayOffersForFood(offers, food, categoryId);
   if (!matching.length) return null;
   return (
     <div
       className="food-offer-badges"
-      aria-label={`Offers for ${food.name || food.food_name}`}
+      aria-label={`Coupons for ${food.name || food.food_name}`}
     >
       {matching.map((offer) => (
         <div className="food-offer-badge" key={offer.id}>
           <Tag size={13} aria-hidden="true" />
           <span>
-            <strong>{offerSavingLabel(offer)}</strong> ·{" "}
-            {isCoupon(offer) ? `Coupon ${offer.code}` : "Automatic offer"}
+            <strong>{offerSavingLabel(offer)}</strong> · Coupon {offer.code}
             <small>
               {offer.title}
               {Number(offer.minimum_subtotal) > 0

@@ -1,3 +1,5 @@
+/** Revenue and wallet pages for chefs, managers and admins. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDateTime } from "../../lib/localDate.js";
@@ -10,26 +12,12 @@ import ChefLayout from "../../components/chef/ChefLayout.jsx";
 import AdminLayout from "../../components/admin/AdminLayout.jsx";
 import { useRealtimeEvents } from "../../lib/useRealtimeEvents.js";
 import "../../assets/css/RevenueWalletPage.css";
+import { loadRazorpayCheckout } from "../../lib/razorpayCheckout.js";
 
 const money = (amount) =>
   `₹${Number(amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-function loadRazorpayCheckout() {
-  if (window.Razorpay) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    let script = document.querySelector("script[data-razorpay-checkout]");
-    if (!script) {
-      script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.async = true;
-      script.dataset.razorpayCheckout = "true";
-      document.body.appendChild(script);
-    }
-    script.addEventListener("load", resolve, { once: true });
-    script.addEventListener("error", reject, { once: true });
-  });
-}
-
+/** Chef earnings and wallet page. */
 export function ChefRevenuePage() {
   const [
     { data, wallet, error },
@@ -136,6 +124,7 @@ export function ChefRevenuePage() {
   );
 }
 
+/** Manager revenue and wallet page with Razorpay top-up. */
 export function ManagerRevenuePage() {
   const [
     { data, wallet, topupAmount, error, notice, walletBusy },
@@ -397,6 +386,7 @@ export function ManagerRevenuePage() {
   );
 }
 
+/** Admin platform revenue page with commission rate settings. */
 export function AdminRevenuePage() {
   const [
     { data, wallet, rate, error, notice, saving },

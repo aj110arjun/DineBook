@@ -1,3 +1,5 @@
+/** State and actions for the manager AI assistant chat. */
+
 import { useEffect, useRef, useState } from "react";
 import {
   SUPPORT_REPLY_TIMEOUT_MS,
@@ -6,6 +8,7 @@ import {
 } from "../lib/customerAi.js";
 import { managerAiError, managerAiJson } from "../lib/managerAi.js";
 
+/** Manage manager AI conversations, messages and sending while the chat is open. */
 export default function useManagerAi(userId, open) {
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(null);

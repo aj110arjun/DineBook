@@ -1,3 +1,5 @@
+/** Unit tests for notification delivery and recovery. */
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createNotificationDelivery } from "./notificationDelivery.js";

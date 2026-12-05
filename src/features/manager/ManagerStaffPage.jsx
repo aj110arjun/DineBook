@@ -1,3 +1,5 @@
+/** Manager staff management: chef accounts. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -12,6 +14,7 @@ import Notice from "../../components/auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import ManagerChefWalletTransfers from "./ManagerChefWalletTransfers.jsx";
 
+/** Create, edit and deactivate chef accounts. */
 export default function ManagerStaffPage() {
   const [
     {

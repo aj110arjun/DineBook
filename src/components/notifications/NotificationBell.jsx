@@ -1,3 +1,5 @@
+/** Notification bell with unread count, popover list and read/dismiss actions. */
+
 import { formatLocalDateTime, formatTimeAgo } from "../../lib/localDate.js";
 import { useEffect, useId, useRef, useState } from "react";
 import useChangeFlag from "../../hooks/useChangeFlag.js";
@@ -49,6 +51,7 @@ const pathFor = (item, role) => {
     ? path
     : prefix;
 };
+/** Render the notification bell and popover for the current portal role. */
 export default function NotificationBell({ role, enabled = true }) {
   const [open, setOpen] = useState(false);
   const [actionError, setActionError] = useState("");

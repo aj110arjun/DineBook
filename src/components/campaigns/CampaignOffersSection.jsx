@@ -1,3 +1,5 @@
+/** Landing-page section listing live and upcoming campaigns. */
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import useCampaigns from "../../hooks/useCampaigns.js";

@@ -1,3 +1,5 @@
+/** Route guard for the chef portal, including the forced first-login password change. */
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { requestJson } from "../../lib/authApi.js";
@@ -11,6 +13,10 @@ import NotificationSession from "../notifications/NotificationSession.jsx";
 import { useAccountPreferences } from "../preferences/AccountPreferences.jsx";
 import SessionCheckScreen from "./SessionCheckScreen.jsx";
 
+/**
+ * Render chef pages only for a signed-in chef; send chefs who must change their password to that
+ * page first.
+ */
 export default function ChefProtectedRoute() {
   const preferences = useAccountPreferences();
   const setPreferredChefId = preferences?.setChefId;

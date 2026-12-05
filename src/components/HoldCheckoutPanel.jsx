@@ -1,3 +1,5 @@
+/** Checkout panel shown while a table hold is active, with the remaining time. */
+
 import HoldCountdown from "./HoldCountdown.jsx";
 import useServerNow from "../hooks/useServerNow.js";
 import { canStartCheckout, holdRemainingMs } from "../lib/reservationHold.js";

@@ -1,3 +1,5 @@
+/** Route guard for the manager portal: checks the session and the account's approval status. */
+
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { requestJson } from "../../lib/authApi.js";
@@ -11,6 +13,7 @@ import NotificationSession from "../notifications/NotificationSession.jsx";
 import { useAccountPreferences } from "../preferences/AccountPreferences.jsx";
 import SessionCheckScreen from "./SessionCheckScreen.jsx";
 
+/** Render manager pages only for a signed-in, approved manager; otherwise redirect. */
 export default function ManagerProtectedRoute() {
   const location = useLocation();
   // The sign-in page hands over the account it just verified, so the first

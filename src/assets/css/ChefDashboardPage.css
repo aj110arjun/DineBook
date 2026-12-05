@@ -1,3 +1,5 @@
+/* Chef kitchen dashboard: welcome row, analytics, order queue and loading skeleton. */
+
 .chef-live-dashboard {
   display: grid;
   gap: 22px;

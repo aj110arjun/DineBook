@@ -1,3 +1,5 @@
+/* Customer AI support widget: launcher, panel, header, messages and input. */
+
 .customer-ai-widget {
   --ai-ink: #641b2b;
   --ai-on-ink: #fff;

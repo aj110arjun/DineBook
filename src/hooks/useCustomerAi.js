@@ -1,3 +1,5 @@
+/** State and actions for the customer AI support chat. */
+
 import { useEffect, useRef, useState } from "react";
 import {
   SUPPORT_REPLY_TIMEOUT_MS,
@@ -8,6 +10,7 @@ import {
   supportMessageId,
 } from "../lib/customerAi.js";
 
+/** Manage customer AI conversations, messages and sending while the chat is open. */
 export default function useCustomerAi(userId, open) {
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(null);

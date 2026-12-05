@@ -1,3 +1,5 @@
+/** Campaign selection and code entry inside the reservation checkout. */
+
 import { useEffect, useRef, useState } from "react";
 import { BadgePercent, Check, X } from "lucide-react";
 import useCampaigns from "../../hooks/useCampaigns.js";

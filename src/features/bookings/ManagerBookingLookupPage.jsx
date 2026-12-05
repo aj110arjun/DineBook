@@ -1,3 +1,5 @@
+/** Manager booking lookup by booking reference. */
+
 import { useState } from "react";
 import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import BookingLookupPanel from "../../components/bookings/BookingLookupPanel.jsx";

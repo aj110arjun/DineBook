@@ -1,3 +1,5 @@
+/** Animated illustration of an order's kitchen stage. */
+
 const messages = {
   PLACED: [
     "Your order is in!",
@@ -196,6 +198,7 @@ function OrderScene({ stage }) {
   );
 }
 
+/** Show the animation and message for an order's current stage. */
 export default function OrderProgressAnimation({ status }) {
   const stage = status === "COMPLETED" ? "SERVED" : status;
   const message = messages[stage];

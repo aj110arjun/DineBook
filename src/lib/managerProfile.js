@@ -1,5 +1,8 @@
+/** Restaurant profile helpers: fields, form drafts, validation and saving. */
+
 import { getRestaurantPhoneError } from "./managerRegistrationValidation.js";
 
+/** Editable restaurant fields with labels and limits. */
 export const RESTAURANT_FIELDS = [
   { name: "name", label: "Restaurant name", maxLength: 255, required: true },
   { name: "cuisine_type", label: "Cuisine types", maxLength: 100 },
@@ -17,12 +20,14 @@ export const RESTAURANT_FIELDS = [
   },
 ];
 
+/** Return an editable form for the restaurant. */
 export function restaurantForm(restaurant) {
   return Object.fromEntries(
     RESTAURANT_FIELDS.map(({ name }) => [name, restaurant?.[name] || ""]),
   );
 }
 
+/** Return only the restaurant fields that changed. */
 export function restaurantPatch(current, form) {
   return Object.fromEntries(
     RESTAURANT_FIELDS.map(({ name }) => {
@@ -34,6 +39,7 @@ export function restaurantPatch(current, form) {
   );
 }
 
+/** Validate a restaurant form and return field errors. */
 export function validateRestaurant(current, form) {
   const errors = {};
   const patch = restaurantPatch(current, form);
@@ -69,6 +75,7 @@ export function validateRestaurant(current, form) {
   );
 }
 
+/** Save restaurant changes and an optional new image. */
 export async function saveRestaurantProfile({
   current,
   form,
@@ -98,6 +105,7 @@ export async function saveRestaurantProfile({
   return current;
 }
 
+/** Turn a profile status into readable text. */
 export const profileStatus = (value) =>
   value
     ? value

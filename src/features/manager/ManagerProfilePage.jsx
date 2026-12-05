@@ -1,3 +1,5 @@
+/** Manager profile page: personal and restaurant information. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -13,6 +15,7 @@ import { usePageState } from "../../state/usePageState.js";
 import { useAccountPreferences } from "../../components/preferences/AccountPreferences.jsx";
 import "../../assets/css/ManagerProfilePage.css";
 
+/** Manager profile sections: manager and restaurant information. */
 export function ManagerProfileContent({
   data,
   onManagerPersist,
@@ -45,6 +48,7 @@ export function ManagerProfileContent({
   );
 }
 
+/** Load and edit the manager's profile and restaurant details. */
 export default function ManagerProfilePage() {
   const navigate = useNavigate();
   const accountId = useAccountPreferences()?.accountId;

@@ -1,3 +1,5 @@
+/* Notification bell, popover, list rows and toasts. */
+
 .db-notification-wrap {
   position: relative;
   display: inline-flex;

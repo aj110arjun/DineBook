@@ -7,4 +7,5 @@ export const demoCustomer = {
   status: "ACTIVE",
 };
 
+/** `sessionStorage` key that marks the local demo customer session. */
 export const demoSessionKey = "dinebook-demo-customer-session";

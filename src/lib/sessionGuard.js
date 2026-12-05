@@ -1,3 +1,5 @@
+/** Session checks for the staff portals: polling interval, timeout and suspension detection. */
+
 import { isAuthError } from "./authApi.js";
 
 /** How often signed-in staff portals re-check their session cookie. */
@@ -5,6 +7,7 @@ export const SESSION_CHECK_INTERVAL_MS = 50_000;
 /** Session checks fail fast so a slow API never strands a loading screen. */
 export const SESSION_CHECK_TIMEOUT_MS = 5000;
 
+/** Return true when the error means the restaurant account is suspended. */
 export function isSuspendedError(error) {
   return error?.status === 403 && /suspend/i.test(error?.message || "");
 }

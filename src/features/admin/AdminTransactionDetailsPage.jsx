@@ -1,3 +1,5 @@
+/** Admin view of a single transaction with its invoice. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDate, formatLocalDateTime } from "../../lib/localDate.js";
@@ -37,6 +39,7 @@ function Fields({ title, fields }) {
   );
 }
 
+/** Show a transaction's details and allow its invoice to be downloaded as a PDF. */
 export default function AdminTransactionDetailsPage() {
   const { restaurantId, transactionId } = useParams();
   const [

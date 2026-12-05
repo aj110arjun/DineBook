@@ -1,3 +1,5 @@
+/** Status history of a reservation, loaded from the API. */
+
 import { staggerProps } from "./motion/stagger.js";
 import { useEffect, useState } from "react";
 import "../assets/css/ReservationOutcome.css";

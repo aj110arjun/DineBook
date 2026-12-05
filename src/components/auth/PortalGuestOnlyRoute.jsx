@@ -1,3 +1,5 @@
+/** Shared guest-only route for staff portals: redirects when a session already exists. */
+
 import { cloneElement, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { requestJson } from "../../lib/authApi.js";

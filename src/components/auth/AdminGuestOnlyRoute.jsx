@@ -1,3 +1,5 @@
+/** Route wrapper that keeps signed-in administrators away from the admin sign-in page. */
+
 import PortalGuestOnlyRoute from "./PortalGuestOnlyRoute.jsx";
 
 // The admin sign-in page distinguishes an expected unauthenticated response

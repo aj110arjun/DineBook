@@ -1,3 +1,5 @@
+/** Customer AI support widget: launcher, chat panel and sign-in prompt. */
+
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -75,6 +77,7 @@ function AIChatHeader({ labels, id, close, closeRef }) {
   );
 }
 
+/** Render the chat panel: conversation list, messages and input. */
 export function CustomerAiPanel({
   chat,
   close,
@@ -388,6 +391,7 @@ export function CustomerAiPanel({
   );
 }
 
+/** Render the prompt asking a guest to sign in before using AI support. */
 export function CustomerAiSignInPanel({
   id,
   close,
@@ -430,6 +434,7 @@ export function CustomerAiSignInPanel({
   );
 }
 
+/** Render the AI support launcher and open the chat panel on demand. */
 export default function CustomerAiWidget({ user, onOpen }) {
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);

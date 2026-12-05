@@ -1,3 +1,6 @@
+/** Account settings helpers: defaults, browser time zone, theme handling and the settings store. */
+
+/** Default general preferences used before the account settings load. */
 export const DEFAULT_GENERAL = Object.freeze({
   theme: "system",
   language: "en",
@@ -6,10 +9,15 @@ export const DEFAULT_GENERAL = Object.freeze({
   timezone: null,
 });
 
+/** Return the browser's IANA time zone. */
 export function browserTimezone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
+/**
+ * Apply the theme preference to `root` and follow the system theme when set to "system"; returns a
+ * cleanup function.
+ */
 export function watchThemePreference(theme, root, media) {
   const apply = () => {
     root.dataset.theme =
@@ -20,6 +28,7 @@ export function watchThemePreference(theme, root, media) {
   return () => media.removeEventListener("change", apply);
 }
 
+/** Return the time zones offered in settings. */
 export function timezoneOptions() {
   const zones =
     typeof Intl.supportedValuesOf === "function"
@@ -112,6 +121,3 @@ export function createAccountSettingsStore(
     save,
   };
 }
-
-// Preserve existing customer imports while sharing the same persistence flow.
-export const createCustomerSettingsStore = createAccountSettingsStore;

@@ -1,3 +1,5 @@
+/** Customer view of a single transaction with its invoice. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDateTime } from "../../lib/localDate.js";
@@ -21,6 +23,7 @@ const readableId = (value, prefix) =>
 const money = (value) =>
   `₹${Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+/** Show one customer transaction with invoice download. */
 export default function CustomerTransactionDetailsPage() {
   const { transactionType, transactionId } = useParams();
   const normalizedType = transactionType.replaceAll("-", "_").toUpperCase();

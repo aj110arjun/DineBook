@@ -1,3 +1,6 @@
+/** Inline success or error message for forms. */
+
+/** Render a message with the right live-region role, or nothing when empty. */
 export default function Notice({ message, type = "error" }) {
   if (!message) return null;
   return (

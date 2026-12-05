@@ -1,3 +1,5 @@
+/** Application entry point: mounts providers, the router and global dialogs. */
+
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";

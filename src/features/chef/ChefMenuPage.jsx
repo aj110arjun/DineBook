@@ -1,3 +1,5 @@
+/** Chef menu page for viewing dishes and toggling availability. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -9,6 +11,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import ChefLayout from "../../components/chef/ChefLayout.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
+/** Chef menu list and dish details. */
 export default function ChefMenuPage() {
   const { foodId } = useParams();
   const navigate = useNavigate();

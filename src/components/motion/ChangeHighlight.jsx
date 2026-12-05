@@ -1,3 +1,5 @@
+/** Wrapper that briefly highlights its content when a value changes. */
+
 import { useEffect, useRef } from "react";
 import { playVariant } from "../../lib/motion.js";
 

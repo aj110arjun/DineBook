@@ -1,3 +1,5 @@
+/** Render tests for the chef dashboard. */
+
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";

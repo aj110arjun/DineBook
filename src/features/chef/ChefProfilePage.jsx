@@ -1,3 +1,5 @@
+/** Chef profile page. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -15,6 +17,7 @@ import { usePageState } from "../../state/usePageState.js";
 import "../../assets/css/ManagerProfilePage.css";
 import "../../assets/css/ChefProfilePage.css";
 
+/** Chef profile sections: account information and the restaurant they work for. */
 export function ChefProfileContent({ data, onPersist, onAuthError }) {
   const { restaurant } = data;
   return (
@@ -81,6 +84,7 @@ export function ChefProfileContent({ data, onPersist, onAuthError }) {
   );
 }
 
+/** Load and edit the signed-in chef's profile. */
 export default function ChefProfilePage() {
   const { chef, updateChefProfile } = useOutletContext();
   const navigate = useNavigate();

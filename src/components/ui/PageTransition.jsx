@@ -1,6 +1,9 @@
+/** Wrapper that animates route content in on navigation. */
+
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
+/** Render children inside an element that plays the page-enter transition. */
 export default function PageTransition({
   as: Element = "div",
   className = "",

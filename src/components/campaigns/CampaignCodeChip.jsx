@@ -1,6 +1,9 @@
+/** Copy-to-clipboard chip for a campaign or coupon code. */
+
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
+/** Show a code and copy it to the clipboard on click. */
 export default function CampaignCodeChip({ code }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);

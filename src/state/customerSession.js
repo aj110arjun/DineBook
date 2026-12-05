@@ -1,3 +1,5 @@
+/** Redux slice for the signed-in customer session. */
+
 import { createSlice } from "@reduxjs/toolkit";
 
 const customerSession = createSlice({

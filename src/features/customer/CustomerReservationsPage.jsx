@@ -1,3 +1,5 @@
+/** Customer booking history with filters and pagination. */
+
 import { journeyReference, orderTitle } from "../../lib/bookingReference.js";
 import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
@@ -47,6 +49,7 @@ const timeText = (value) => formatWallTime(value);
 // The booking reference (DBR) is the reservation's one public reference.
 const reservationCode = (reservation) => journeyReference(reservation);
 
+/** Customer profile layout with the account side navigation. */
 export function ProfileFrame({
   user,
   children,
@@ -130,6 +133,7 @@ export function ProfileFrame({
   );
 }
 
+/** Customer booking history page. */
 export default function CustomerReservationsPage() {
   const navigate = useNavigate();
   const [

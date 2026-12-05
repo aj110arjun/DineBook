@@ -1,3 +1,5 @@
+/** Manager portal frame: sidebar navigation, header, notifications and sign-out. */
+
 import PageTransition from "../ui/PageTransition.jsx";
 import { PortalPage, usePortalShell } from "../ui/PortalShell.jsx";
 import PortalBreadcrumb from "../PortalBreadcrumb.jsx";
@@ -72,7 +74,7 @@ const navigationGroups = [
   {
     label: "Grow your business",
     items: [
-      { label: "Offers", icon: Tag, to: "/manager/offers" },
+      { label: "Coupons", icon: Tag, to: "/manager/coupons" },
       { label: "Campaigns", icon: Megaphone, to: "/manager/campaigns" },
       { label: "Reviews", icon: MessageCircle, to: "/manager/reviews" },
       {
@@ -85,6 +87,7 @@ const navigationGroups = [
   },
 ];
 
+/** Render the manager sidebar, header and page content. */
 export function ManagerFrame({
   children,
   title = "Dashboard",
@@ -233,6 +236,7 @@ export function ManagerFrame({
   );
 }
 
+/** Wrap a manager page in the portal shell, or in a standalone frame outside it. */
 export default function ManagerLayout(props) {
   const shell = usePortalShell();
   if (shell) return <PortalPage {...props} />;

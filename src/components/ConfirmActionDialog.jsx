@@ -1,3 +1,5 @@
+/** Accessible confirmation dialog for destructive or important actions. */
+
 import { useEffect, useRef, useState } from "react";
 import useAnimatedDismiss from "../hooks/useAnimatedDismiss.js";
 import {
@@ -82,6 +84,7 @@ const actionDefaults = {
   },
 };
 
+/** Ask the user to confirm an action on a named resource; returns focus when it closes. */
 export default function ConfirmActionDialog({
   action = "delete",
   resourceType = "item",

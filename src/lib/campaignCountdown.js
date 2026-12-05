@@ -11,11 +11,16 @@
  */
 import { parseTimestamp } from "./localDate.js";
 
+/** One second in milliseconds. */
 export const SECOND_MS = 1000;
+/** One minute in milliseconds. */
 export const MINUTE_MS = 60 * SECOND_MS;
+/** One hour in milliseconds. */
 export const HOUR_MS = 60 * MINUTE_MS;
+/** One day in milliseconds. */
 export const DAY_MS = 24 * HOUR_MS;
 
+/** Phases of a campaign relative to its start and end times. */
 export const CAMPAIGN_PHASES = Object.freeze({
   UPCOMING: "upcoming",
   ACTIVE: "active",
@@ -97,6 +102,7 @@ export function campaignCountdown(campaign, serverNowMs) {
   return { phase, label, parts };
 }
 
+/** Pad a number to two digits. */
 export const pad2 = (value) => String(value).padStart(2, "0");
 
 const plural = (value, unit) => `${value} ${unit}${value === 1 ? "" : "s"}`;

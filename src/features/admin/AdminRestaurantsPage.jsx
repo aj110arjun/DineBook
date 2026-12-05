@@ -1,3 +1,5 @@
+/** Admin list of all restaurants. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
@@ -19,6 +21,7 @@ import AdminLayout from "../../components/admin/AdminLayout.jsx";
 import Pagination from "../../components/Pagination.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
+/** Searchable, paginated restaurant directory. */
 export default function AdminRestaurantsPage() {
   const navigate = useNavigate();
   const [relativeNow, setRelativeNow] = useState(Date.now());

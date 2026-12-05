@@ -1,3 +1,5 @@
+/** Manager payments and transactions with invoice preview. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -205,6 +207,7 @@ function PaymentDetailsModal({
   );
 }
 
+/** Paginated restaurant transactions with an invoice dialog. */
 export default function ManagerPaymentsPage() {
   const { transactionId } = useParams();
   const navigate = useNavigate();

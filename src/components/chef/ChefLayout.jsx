@@ -1,3 +1,5 @@
+/** Chef portal frame: sidebar navigation, header and sign-out. */
+
 import PageTransition from "../ui/PageTransition.jsx";
 import { PortalPage, usePortalShell } from "../ui/PortalShell.jsx";
 import PortalBreadcrumb from "../PortalBreadcrumb.jsx";
@@ -35,6 +37,7 @@ const navigation = [
   { label: "Settings", icon: Settings, to: "/chef/settings" },
 ];
 
+/** Render the chef sidebar, header and page content. */
 export function ChefFrame({ title, children }) {
   const navigate = useNavigate();
   const { hash, pathname } = useLocation();
@@ -164,6 +167,7 @@ export function ChefFrame({ title, children }) {
   );
 }
 
+/** Wrap a chef page in the portal shell, or in a standalone frame outside it. */
 export default function ChefLayout(props) {
   const shell = usePortalShell();
   if (shell) return <PortalPage {...props} />;

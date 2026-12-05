@@ -1,3 +1,5 @@
+/** Customer view of a single booking (order or reservation) by reference. */
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import "../../assets/css/BookingReference.css";

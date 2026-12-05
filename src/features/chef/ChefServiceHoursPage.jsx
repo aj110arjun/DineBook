@@ -1,3 +1,5 @@
+/** Chef view of the restaurant's service hours. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -11,6 +13,7 @@ import { requestJson } from "../../lib/authApi.js";
 
 const displayDay = (day) => day.charAt(0).toUpperCase() + day.slice(1);
 
+/** Show the restaurant's service hours to the chef. */
 export default function ChefServiceHoursPage() {
   const [
     { data, loading, error },

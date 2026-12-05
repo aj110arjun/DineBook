@@ -1,3 +1,5 @@
+/* Manager reservations workspace: toolbar, search, list, details and actions. */
+
 .reservation-page {
   min-height: calc(100vh - 76px);
   padding: 30px 34px 34px;

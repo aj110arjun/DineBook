@@ -1,3 +1,5 @@
+/** TanStack Query hook for the chef dashboard, refreshed by realtime events. */
+
 import { useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRealtimeEvents } from "../lib/useRealtimeEvents.js";
@@ -6,6 +8,7 @@ import {
   getChefDashboard,
 } from "../features/chef/api/chefDashboardApi.js";
 
+/** Load the chef dashboard and refetch it when kitchen events arrive. */
 export default function useChefDashboard(params, enabled) {
   const query = useQuery({
     queryKey: chefDashboardKeys.detail(params),

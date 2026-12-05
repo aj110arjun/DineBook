@@ -1,3 +1,5 @@
+/** Admin settings page. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { Bell, ShieldCheck } from "lucide-react";
 import AdminLayout from "../../components/admin/AdminLayout.jsx";
@@ -38,6 +40,7 @@ const notificationFields = [
   ],
 ];
 
+/** Admin settings sections: general preferences and password. */
 export function AdminSettingsContent({ preferences }) {
   const { settings, loading, pending, error, success, load, save } =
     preferences;
@@ -143,6 +146,7 @@ export function AdminSettingsContent({ preferences }) {
   );
 }
 
+/** Admin settings page. */
 export default function AdminSettingsPage() {
   const preferences = useAccountPreferences();
   return (

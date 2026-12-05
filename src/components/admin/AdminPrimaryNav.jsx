@@ -1,3 +1,5 @@
+/** Admin sidebar navigation links. */
+
 import {
   ScanSearch,
   FileText,
@@ -48,6 +50,7 @@ const groups = [
   },
 ];
 
+/** Render the admin navigation with the current section highlighted. */
 export default function AdminPrimaryNav({ onNavigate }) {
   const { pathname } = useLocation();
 

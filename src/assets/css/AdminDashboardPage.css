@@ -1,3 +1,5 @@
+/* Admin dashboard: analytics header, KPI cards, charts, tables and loading skeleton. */
+
 .admin-analytics {
   display: grid;
   gap: 18px;

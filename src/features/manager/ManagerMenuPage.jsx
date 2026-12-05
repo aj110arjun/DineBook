@@ -1,3 +1,5 @@
+/** Manager menu: categories and dishes with images, prices and availability. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -561,6 +563,7 @@ function FoodExtras({ food, onChanged, defaultOpen = false }) {
   );
 }
 
+/** Menu list and dish editor for the manager. */
 export default function ManagerMenuPage() {
   const navigate = useNavigate();
   const { foodId } = useParams();

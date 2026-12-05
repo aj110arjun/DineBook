@@ -1,8 +1,11 @@
+/** Cuisine shortcuts on the customer landing page. */
+
 import { photo } from "../../data/landingData.js";
 import { customerLandingConfig } from "../../data/customerLandingConfig.js";
 import RevealOnScroll from "./RevealOnScroll.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 
+/** Render the cuisine grid and report the selected cuisine. */
 export default function CuisineGrid({
   selected,
   onSelect,

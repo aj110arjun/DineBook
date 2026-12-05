@@ -1,3 +1,5 @@
+/** Hook for menus and drawers that close on navigation and on Escape. */
+
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 

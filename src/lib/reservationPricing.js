@@ -1,6 +1,10 @@
+/** Reservation fee helpers for tables and invoices. */
+
+/** Return the booking fee for a table. */
 export const tableBookingFee = (table) =>
   Number(table.fee_amount ?? table.reservation_fee ?? 0);
 
+/** Return the combined fees for the selected tables. */
 export function sumReservationFees(tables) {
   const sum = (value) =>
     tables.reduce(
@@ -18,6 +22,7 @@ export function sumReservationFees(tables) {
   };
 }
 
+/** Return the invoice line items for a reservation's fees. */
 export function reservationFeeLineItems(reservation) {
   const fee = Number(reservation.fee_amount || 0);
   const extra = Number(reservation.extra_fee_amount || 0);

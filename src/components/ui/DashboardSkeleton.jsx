@@ -1,3 +1,7 @@
+/**
+ * Skeleton placeholders sized to match the dashboard charts, KPI pairs and lists while data loads.
+ */
+
 import { Skeleton } from "./Skeleton.jsx";
 
 // Keep known labels' font metrics and wrapping without showing placeholder data.
@@ -9,6 +13,7 @@ export function SkeletonCopy({ children }) {
   );
 }
 
+/** Placeholder for a bar chart with the given number of series. */
 export function SkeletonBars({ series = 2, height = 192 }) {
   return (
     <>
@@ -30,6 +35,7 @@ export function SkeletonBars({ series = 2, height = 192 }) {
   );
 }
 
+/** Placeholder for a donut (status) chart. */
 export function SkeletonDonut({ detailed = false }) {
   return (
     <div className="manager-dashboard-status-chart db-dashboard-skeleton-donut">
@@ -57,6 +63,7 @@ export function SkeletonDonut({ detailed = false }) {
   );
 }
 
+/** Placeholder rows of label/value pairs. */
 export function SkeletonPairs({ count = 4 }) {
   return Array.from({ length: count }, (_, index) => (
     <div key={index} className="db-dashboard-skeleton-pair">
@@ -66,6 +73,7 @@ export function SkeletonPairs({ count = 4 }) {
   ));
 }
 
+/** Placeholder for a manager list panel. */
 export function SkeletonManagerList({ rows = 3 }) {
   return (
     <div className="manager-list">

@@ -1,3 +1,5 @@
+/** Manager AI assistant helpers: requests, errors, safe links and summaries. */
+
 import { requestJson } from "./authApi.js";
 import { supportErrorMessage, supportSummary } from "./customerAi.js";
 
@@ -5,6 +7,7 @@ import { supportErrorMessage, supportSummary } from "./customerAi.js";
 // eslint-disable-next-line no-control-regex -- matching them is the purpose
 const UNSAFE_PATH_CHARACTERS = /[\\\x00-\x1f]/;
 
+/** Send a JSON request to a manager AI endpoint. */
 export const managerAiJson = (path, options = {}) =>
   requestJson(`/api/manager/ai${path}`, {
     timeout: 10000,
@@ -12,12 +15,14 @@ export const managerAiJson = (path, options = {}) =>
     ...options,
   });
 
+/** Return a user-facing message for a failed manager AI request. */
 export function managerAiError(reason) {
   if (reason.status === 403)
     return "Manager access is unavailable. Check your account and restaurant approval, then sign in again.";
   return supportErrorMessage(reason);
 }
 
+/** Return a safe in-app manager link, or an empty string otherwise. */
 export function safeManagerHref(value) {
   if (
     typeof value !== "string" ||
@@ -37,6 +42,7 @@ export function safeManagerHref(value) {
   }
 }
 
+/** Build a plain-text summary of a manager AI conversation. */
 export function managerAiSummary(messages) {
   return supportSummary(messages).replace(
     "DineBook customer support summary",

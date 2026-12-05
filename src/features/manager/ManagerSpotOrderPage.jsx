@@ -1,3 +1,5 @@
+/** Manager spot (walk-in) order: pick a table, add dishes, apply a coupon and place the order. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDateTime } from "../../lib/localDate.js";
@@ -12,6 +14,7 @@ import FoodOfferBadges, {
 } from "../../components/FoodOfferBadges.jsx";
 import { isCoupon, appliedOfferLabel } from "../../lib/foodOffers.js";
 
+/** Walk-in order page for the manager. */
 export default function ManagerSpotOrderPage() {
   const [
     {
@@ -73,7 +76,9 @@ export default function ManagerSpotOrderPage() {
     Promise.all([
       requestJson("/api/manager/floors"),
       requestJson("/api/manager/menu"),
-      requestJson("/api/manager/orders/offers?status=ACTIVE&limit=200"),
+      requestJson(
+        "/api/manager/orders/offers?status=ACTIVE&application_mode=COUPON&limit=200",
+      ),
     ])
       .then(([floorData, menuData, offerData]) => {
         setFloors(floorData);
@@ -438,7 +443,7 @@ export default function ManagerSpotOrderPage() {
                   value={offerCode}
                   onChange={(event) => setOfferCode(event.target.value)}
                 >
-                  <option value="">Best automatic offer</option>
+                  <option value="">No coupon</option>
                   {offers.filter(isCoupon).map((offer) => (
                     <option
                       key={offer.id}
@@ -460,10 +465,6 @@ export default function ManagerSpotOrderPage() {
                   categoryId={selectedVariant.categoryId}
                 />
               )}
-              <small>
-                Each item gets its best eligible offer. A coupon replaces
-                automatic offers.
-              </small>
               {quoteError && (
                 <p className="spot-order-error" role="alert">
                   {quoteError}

@@ -1,3 +1,5 @@
+/** Admin list of pending and processed manager registration requests. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import { RefreshIndicator } from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
@@ -27,6 +29,7 @@ import AdminLayout from "../../components/admin/AdminLayout.jsx";
 
 const requestStatuses = ["ALL", "PENDING", "APPROVED", "REJECTED"];
 
+/** Paginated list of manager requests with quick approve and reject actions. */
 export default function AdminRequestsPage() {
   const navigate = useNavigate();
   const [success, setSuccess] = useState("");

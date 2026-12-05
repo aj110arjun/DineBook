@@ -1,3 +1,5 @@
+/** Customer saved (favourite) restaurants. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -16,6 +18,7 @@ import { ProfileFrame } from "./CustomerReservationsPage.jsx";
 import "../../assets/css/CustomerSavedRestaurantsPage.css";
 import "../../assets/css/CustomerProfilePage.css";
 
+/** List the customer's saved restaurants and allow removing them. */
 export default function CustomerSavedRestaurantsPage() {
   const navigate = useNavigate();
   const [

@@ -1,3 +1,5 @@
+/* Manager dashboard: filters, date range, KPI cards, charts and live panels. */
+
 .manager-analytics .manager-dashboard-filters,
 .manager-analytics .manager-dashboard-date-range {
   display: flex;

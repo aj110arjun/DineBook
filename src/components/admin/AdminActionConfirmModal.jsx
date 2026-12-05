@@ -1,5 +1,8 @@
+/** Confirmation dialog for admin approve, reject, suspend and similar actions. */
+
 import ConfirmActionDialog from "../ConfirmActionDialog.jsx";
 
+/** Ask an administrator to confirm an action on a manager application or restaurant. */
 export default function AdminActionConfirmModal({
   action,
   subject = "manager application",

@@ -1,3 +1,5 @@
+/** Map picker for a restaurant's location (Leaflet, loaded on demand). */
+
 import { MAP_TILE_URL, MAP_TILE_ATTRIBUTION } from "../../lib/serviceConfig.js";
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
@@ -5,6 +7,7 @@ import { MapPin } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 import "../../assets/css/RestaurantLocationPicker.css";
 
+/** Let the manager place a pin on the map and confirm the coordinates. */
 export default function RestaurantLocationPicker({
   latitude,
   longitude,

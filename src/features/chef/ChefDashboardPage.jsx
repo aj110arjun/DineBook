@@ -1,3 +1,5 @@
+/** Kitchen dashboard for chefs: live order queue, preparation stats and order cards. */
+
 import { journeyReference } from "../../lib/bookingReference.js";
 import { staggerProps } from "../../components/motion/stagger.js";
 import AnimatedNumber from "../../components/motion/AnimatedNumber.jsx";
@@ -53,6 +55,7 @@ const volumeSeries = [
   { key: "total", name: "Orders received", color: "#7c2d3c" },
 ];
 
+/** Chef dashboard page with live order updates and status actions. */
 export default function ChefDashboardPage() {
   const { chef } = useOutletContext();
   const preferences = useAccountPreferences();
@@ -180,6 +183,7 @@ export default function ChefDashboardPage() {
   );
 }
 
+/** Loading, error and empty feedback for the kitchen dashboard. */
 export function KitchenFeedback({ loading, error, hasData, refresh }) {
   if (error)
     return (
@@ -203,6 +207,7 @@ export function KitchenFeedback({ loading, error, hasData, refresh }) {
   return <RefreshIndicator active={loading && hasData} />;
 }
 
+/** Skeleton layout for the kitchen dashboard. */
 export function KitchenDashboardSkeleton() {
   const panel = (title, subtitle, children, action) => (
     <KitchenPanel
@@ -398,6 +403,7 @@ export function KitchenDashboardSkeleton() {
   );
 }
 
+/** Render kitchen KPIs and the active order queue for the selected period. */
 export function KitchenDashboardContent({
   data,
   period = "today",
@@ -699,6 +705,7 @@ export function KitchenDashboardContent({
   );
 }
 
+/** Card for one kitchen order with its items, age and status actions. */
 export function KitchenOrderCard({
   order,
   timezone,

@@ -1,5 +1,8 @@
+/** Password change helpers: validation and the request for each role. */
+
 const roles = new Set(["admin", "manager", "chef", "customer"]);
 
+/** Validate a password change form and return field errors. */
 export function validatePasswordChange({
   current_password,
   new_password,
@@ -22,6 +25,7 @@ export function validatePasswordChange({
   return "";
 }
 
+/** Build the password change request for a role; throws for unknown roles. */
 export function passwordChangeRequest(role, values) {
   if (!roles.has(role)) throw new Error("Unsupported account role.");
   const { current_password, new_password, confirm_password } = values;

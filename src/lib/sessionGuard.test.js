@@ -1,3 +1,5 @@
+/** Unit tests for the session guard. */
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

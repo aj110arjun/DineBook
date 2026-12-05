@@ -1,3 +1,5 @@
+/** Customer site header: navigation, notifications, account menu and mobile menu. */
+
 import {
   CustomerHeaderRegistration,
   useCustomerShell,
@@ -12,6 +14,7 @@ import NotificationBell from "../notifications/NotificationBell.jsx";
 import { useSelector } from "react-redux";
 import CustomerAiSupport from "../customer/CustomerAiSupport.jsx";
 
+/** Render the customer header for the given or stored customer. */
 export function CustomerHeaderFrame({ user }) {
   const sharedUser = useSelector((state) => state.customerSession.user);
   if (user && sharedUser?.id === user.id) user = sharedUser;
@@ -211,6 +214,7 @@ export function CustomerHeaderFrame({ user }) {
   );
 }
 
+/** Render the customer header, registering with the customer shell when present. */
 export default function CustomerHeader(props) {
   const shell = useCustomerShell();
   return shell ? (

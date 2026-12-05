@@ -1,3 +1,5 @@
+/** Customer reservation details: hold countdown, pre-order, coupons, payment and cancellation. */
+
 import {
   bookingRoute,
   journeyReference,
@@ -224,6 +226,7 @@ function reservationInvoice(reservation) {
   };
 }
 
+/** Reservation details page with live hold countdown and payment flow. */
 export default function CustomerReservationDetailsPage() {
   const { reservationId } = useParams();
   // Server-minus-device clock offset for the hold countdown.
@@ -1137,11 +1140,11 @@ export default function CustomerReservationDetailsPage() {
                     <div className="customer-offers-checkout-heading">
                       <Tag size={16} />
                       <div>
-                        <strong>Offers for your order</strong>
+                        <strong>Coupons for your order</strong>
                         <small>
                           {relevantOffers.length
-                            ? "Each item gets its best eligible offer. Offers never stack on an item. A coupon replaces automatic offers."
-                            : "No available offers match the items in your cart."}
+                            ? "Apply one coupon to your order."
+                            : "No available coupons match the items in your cart."}
                         </small>
                       </div>
                     </div>
@@ -1162,23 +1165,18 @@ export default function CustomerReservationDetailsPage() {
                               : `₹${Number(offer.discount_percent).toFixed(2)} off`}
                           </span>
                           <small>
-                            {isCoupon(offer)
-                              ? `Coupon ${offer.code}`
-                              : "Automatic offer"}{" "}
-                            · Min. subtotal ₹
+                            Coupon {offer.code} · Min. subtotal ₹
                             {Number(offer.minimum_subtotal).toFixed(2)}
                           </small>
                         </div>
                         <button
                           type="button"
-                          disabled={busy || offerBusy || !isCoupon(offer)}
+                          disabled={busy || offerBusy}
                           onClick={() => validateOrderOffer(offer.code)}
                         >
                           {appliedOfferIds(offerResult).includes(offer.id)
                             ? "Applied"
-                            : isCoupon(offer)
-                              ? "Apply coupon"
-                              : "Automatic"}
+                            : "Apply coupon"}
                         </button>
                       </article>
                     ))}

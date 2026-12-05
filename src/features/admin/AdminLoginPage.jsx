@@ -1,3 +1,5 @@
+/** Admin sign-in page. */
+
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { Link, useNavigate } from "react-router-dom";
@@ -7,6 +9,7 @@ import { FormField, PasswordField } from "../../components/auth/FormField.jsx";
 import Notice from "../../components/auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
+/** Admin sign-in form; redirects to the dashboard on success. */
 export default function AdminLoginPage({ sessionError, retrySessionCheck }) {
   const navigate = useNavigate();
   const [

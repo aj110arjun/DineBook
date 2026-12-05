@@ -1,9 +1,12 @@
+/** Kitchen dashboard helpers: action labels, preparation and elapsed time labels, and actions. */
+
 import {
   formatLocalDateTime,
   formatLocalTime,
   getAccountDateTimePreferences,
 } from "./localDate.js";
 
+/** Button labels for each kitchen status transition. */
 export const KITCHEN_ACTION_LABELS = {
   ACCEPTED: "Accept order",
   PREPARING: "Start preparing",
@@ -32,11 +35,13 @@ export const orderReference = (orderOrId) => {
     .slice(0, 8)
     .toUpperCase()}`;
 };
+/** Format an average preparation time in minutes, or "Unavailable". */
 export const preparationLabel = (value) =>
   value == null
     ? "Unavailable"
     : `${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 }).format(value)} min`;
 
+/** Format how long an order has been waiting. */
 export function elapsedLabel(seconds) {
   if (seconds == null) return "No active orders";
   const minutes = Math.floor(Math.max(0, seconds) / 60);
@@ -45,6 +50,7 @@ export function elapsedLabel(seconds) {
   return `${Math.floor(minutes / 60)} hr ${minutes % 60} min`;
 }
 
+/** Format a kitchen timestamp in the restaurant time zone. */
 export function kitchenInstant(
   value,
   timezone,
@@ -66,67 +72,6 @@ export function kitchenInstant(
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
-}
-
-/** Coalesce refreshes, cancel stale filters, and retain same-filter data on transient errors. */
-export function createChefDashboardLoader(request, onState) {
-  let sequence = 0,
-    pending = null,
-    data = null,
-    currentQuery = "",
-    lastLoaded = 0;
-  const cancel = () => {
-    sequence += 1;
-    pending?.controller.abort();
-    pending = null;
-  };
-  return {
-    cancel,
-    get lastLoaded() {
-      return lastLoaded;
-    },
-    load(params, { force = false } = {}) {
-      const query = new URLSearchParams(params).toString();
-      if (pending?.query === query && !force) return pending.promise;
-      cancel();
-      const ticket = sequence;
-      if (query !== currentQuery) data = null;
-      currentQuery = query;
-      const controller = new AbortController();
-      onState({ data, loading: true, error: "" });
-      const promise = Promise.resolve()
-        .then(() =>
-          request(`/api/chef/dashboard?${query}`, {
-            signal: controller.signal,
-            timeout: 15000,
-            fallbackMessage:
-              "Could not refresh the kitchen dashboard. Please try again.",
-          }),
-        )
-        .then((result) => {
-          if (ticket !== sequence) return null;
-          data = result;
-          lastLoaded = Date.now();
-          onState({ data, loading: false, error: "" });
-          return data;
-        })
-        .catch((error) => {
-          if (ticket !== sequence || error.name === "AbortError") return null;
-          if ([401, 403].includes(error.status)) data = null;
-          onState({
-            data,
-            loading: false,
-            error: error.message || "Could not load the kitchen dashboard.",
-          });
-          return null;
-        })
-        .finally(() => {
-          if (ticket === sequence) pending = null;
-        });
-      pending = { query, promise, controller };
-      return promise;
-    },
-  };
 }
 
 /** The server supplies valid actions from its existing chef transition map. */

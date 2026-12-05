@@ -1,3 +1,6 @@
+/** Section heading with eyebrow, title and optional action. */
+
+/** Render a section heading. */
 export default function SectionHeading({
   eyebrow,
   title,

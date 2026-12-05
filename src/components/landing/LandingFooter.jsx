@@ -1,3 +1,5 @@
+/** Customer site footer. */
+
 import { Utensils } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -35,6 +37,7 @@ const columns = [
   },
 ];
 
+/** Render the site footer links. */
 export default function LandingFooter() {
   return (
     <footer className="site-footer" id="footer">

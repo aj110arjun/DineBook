@@ -1,3 +1,5 @@
+/** Composes the app-wide providers: Redux store, TanStack Query and account preferences. */
+
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router-dom";
 

@@ -1,11 +1,15 @@
+/** RTK Query API for notifications. */
+
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { requestJson } from "../lib/authApi.js";
 
 const notificationsPath = "/api/notifications";
+/** Cache tags for a notification scope. */
 export const notificationTags = (scope) => [
   { type: "Notifications", id: scope },
 ];
 
+/** RTK Query API for listing and updating notifications. */
 export const notificationsApi = createApi({
   reducerPath: "notificationsApi",
   baseQuery: async ({ path, method }, { signal }) => {

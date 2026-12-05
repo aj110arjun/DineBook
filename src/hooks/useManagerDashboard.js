@@ -1,3 +1,5 @@
+/** TanStack Query hook for the manager dashboard, refreshed by realtime events. */
+
 import { useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRealtimeEvents } from "../lib/useRealtimeEvents.js";
@@ -6,6 +8,7 @@ import {
   managerDashboardKeys,
 } from "../features/manager/api/managerDashboardApi.js";
 
+/** Load the manager dashboard and refetch it when restaurant events arrive. */
 export default function useManagerDashboard(params, valid = true) {
   const query = useQuery({
     queryKey: managerDashboardKeys.detail(params),

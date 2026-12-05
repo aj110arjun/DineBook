@@ -1,3 +1,7 @@
+/*
+ * Customer landing page: hero, cuisine grid, campaign and restaurant sections, reveal animations.
+ */
+
 .customer-landing {
   overflow: clip;
   background: var(--color-background, #fbf8f5);

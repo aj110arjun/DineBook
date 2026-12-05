@@ -1,3 +1,5 @@
+/** Admin view of a single restaurant: details, status actions and payments. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDate, formatLocalDateTime } from "../../lib/localDate.js";
@@ -97,6 +99,7 @@ function getFloorTableLayout(tables) {
   };
 }
 
+/** Restaurant details with suspend, reactivate and other moderation actions. */
 export default function AdminRestaurantDetailsPage() {
   const { restaurantId } = useParams();
   const [action, setAction] = useModalState("");

@@ -1,3 +1,5 @@
+/** Unit tests for form validation. */
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getFieldError, getFormErrors } from "./formValidation.js";

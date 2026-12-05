@@ -1,3 +1,5 @@
+/** "How it works" steps on the landing page. */
+
 import { Bell, CalendarDays, Search } from "lucide-react";
 import SectionHeading from "./SectionHeading.jsx";
 import { customerLandingConfig } from "../../data/customerLandingConfig.js";
@@ -5,6 +7,7 @@ import RevealOnScroll from "./RevealOnScroll.jsx";
 
 const stepIcons = [Search, CalendarDays, Bell];
 
+/** Render the "How it works" steps. */
 export default function HowItWorks({
   config = customerLandingConfig.howItWorks,
 }) {

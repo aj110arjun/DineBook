@@ -1,3 +1,5 @@
+/** Invoice PDF download for a transaction. */
+
 import { Download } from "lucide-react";
 import {
   createTransactionInvoicePdf,
@@ -5,6 +7,7 @@ import {
 } from "../lib/transactionInvoicePdf.js";
 import "../assets/css/TransactionInvoice.css";
 
+/** Build a transaction invoice PDF and download it in the browser. */
 export function downloadTransactionInvoice(invoice) {
   const url = URL.createObjectURL(createTransactionInvoicePdf(invoice));
   const link = document.createElement("a");
@@ -17,6 +20,7 @@ export function downloadTransactionInvoice(invoice) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Button that downloads a transaction's PDF invoice. */
 export default function TransactionInvoiceButton({
   invoice,
   className = "",

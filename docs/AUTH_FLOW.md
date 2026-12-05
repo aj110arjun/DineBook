@@ -75,8 +75,8 @@ its normal checks.
 `isDemoCustomerSession()` (`src/lib/demoSession.js`) lets customer pages render
 with a local demo identity when `sessionStorage` holds the demo flag. It is
 gated by `import.meta.env.DEV`, so production builds drop it. The sign-in page
-no longer shows an entry point for it, and `DevQuickLogin.jsx` is not mounted
-anywhere (see the audit's dead-code list).
+no longer shows an entry point for it. The unused `DevQuickLogin` component was
+removed in the December 2026 cleanup (see `FRONTEND_CLEANUP_REPORT.md`).
 
 ## Google sign-in
 

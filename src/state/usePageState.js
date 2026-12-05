@@ -1,7 +1,10 @@
+/** Hook for per-page UI state kept in the Redux store. */
+
 import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { useSelector, useStore } from "react-redux";
 import { closePage, openPage, updatePageField } from "./pages.js";
 
+/** Return per-page state and setters scoped to this component instance. */
 export function usePageState(page, initialize) {
   const id = useId();
   const scope = `${page}/${id}`;

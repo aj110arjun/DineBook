@@ -1,3 +1,6 @@
+/** Skeleton primitives used to build loading placeholders that match the final layout. */
+
+/** Single shimmering placeholder block with optional size and radius. */
 export function Skeleton({
   width,
   height,
@@ -17,6 +20,7 @@ export function Skeleton({
     />
   );
 }
+/** Placeholder for a paragraph of text. */
 export function SkeletonText({ lines = 3 }) {
   return (
     <div className="db-skeleton-text">
@@ -26,6 +30,7 @@ export function SkeletonText({ lines = 3 }) {
     </div>
   );
 }
+/** Placeholder for a content card, optionally with an image. */
 export function SkeletonCard({ image = false }) {
   return (
     <div className="db-skeleton-card">
@@ -36,6 +41,7 @@ export function SkeletonCard({ image = false }) {
     </div>
   );
 }
+/** Placeholder table rows for an existing `<tbody>`. */
 export function SkeletonRows({ rows = 5, columns = 5 }) {
   return Array.from({ length: rows }, (_, row) => (
     <tr key={row} aria-hidden="true">
@@ -47,6 +53,7 @@ export function SkeletonRows({ rows = 5, columns = 5 }) {
     </tr>
   ));
 }
+/** Placeholder for a complete table. */
 export function SkeletonTable({ rows = 5, columns = 5 }) {
   return (
     <div className="db-skeleton-table" aria-hidden="true">
@@ -67,6 +74,7 @@ export function SkeletonTable({ rows = 5, columns = 5 }) {
     </div>
   );
 }
+/** Placeholder for a chart card. */
 export function SkeletonChart() {
   return (
     <div className="db-skeleton-card">
@@ -79,6 +87,7 @@ export function SkeletonChart() {
     </div>
   );
 }
+/** Placeholder for a profile or settings form. */
 export function SkeletonForm() {
   return (
     <div className="db-skeleton-card">
@@ -101,6 +110,7 @@ export function SkeletonForm() {
     </div>
   );
 }
+/** Placeholder for a chat conversation. */
 export function SkeletonChat() {
   return (
     <div className="db-skeleton-chat">
@@ -112,6 +122,7 @@ export function SkeletonChat() {
     </div>
   );
 }
+/** Full-page placeholder chosen by `variant` (list, table, form, chat, etc.). */
 export function SkeletonPage({
   variant = "list",
   count = 3,

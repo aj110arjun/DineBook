@@ -1,3 +1,5 @@
+/** Realtime event stream (server-sent events) with reconnection and session refresh. */
+
 import { useEffect, useRef, useState } from "react";
 import { API_BASE } from "./authApi.js";
 
@@ -159,6 +161,7 @@ export function refreshRealtimeSession() {
   connect();
 }
 
+/** Subscribe to realtime events while `enabled`, reconnecting after interruptions. */
 export function useRealtimeEvents({
   enabled = true,
   onEvent,

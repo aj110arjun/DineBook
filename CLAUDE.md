@@ -57,7 +57,7 @@ Deeper docs: `docs/ARCHITECTURE.md`, `docs/AUTH_FLOW.md`, `docs/DEVELOPMENT.md` 
 - Route guards: `ProtectedRoute` (customer), `ManagerProtectedRoute`, `ChefProtectedRoute`, `AdminProtectedRoute`, plus `*GuestOnlyRoute` for login pages (`src/components/auth/`; staff ones wrap `PortalGuestOnlyRoute`). New protected pages must be wrapped in the matching guard in `App.jsx`; `src/lib/routeGuards.test.js` enforces it.
 - Session-check failures follow `resolveSessionCheckFailure` in `src/lib/sessionGuard.js`: only 401/403 sign the user out; transient failures never do.
 - Google sign-in: `GoogleSignInButton` → backend `/api/auth/customer/google/login`; callback `/api/auth/customer/google/callback` on the frontend origin.
-- The demo customer (`isDemoCustomerSession()` in `src/lib/demoSession.js`) and `DevQuickLogin` are DEV-only; keep them out of production builds. `DevQuickLogin` is currently not mounted anywhere.
+- The demo customer (`isDemoCustomerSession()` in `src/lib/demoSession.js`) is DEV-only; keep it out of production builds.
 - Frontend guards are UX only — authorization is enforced by the backend.
 
 ## Error handling & UX

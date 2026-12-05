@@ -1,3 +1,5 @@
+/** Manager table queue: waiting parties, seating and table allocation. */
+
 import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import ChangeHighlight from "../../components/motion/ChangeHighlight.jsx";
 import { staggerProps } from "../../components/motion/stagger.js";

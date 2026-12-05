@@ -1,3 +1,5 @@
+/** Unit tests for the cart coupon hook. */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,11 +12,12 @@ const source = readFileSync(
   .replace(/^import .*;\n/gm, "")
   .replace("export default function", "function");
 const tick = () => new Promise(setImmediate);
-const automatic = {
-  valid: true,
-  offer: { code: "AUTO10", application_mode: "AUTOMATIC" },
-  discount_amount: 10,
-  total: 108,
+const noCoupon = {
+  valid: false,
+  reason: null,
+  offer: null,
+  discount_amount: 0,
+  total: 118,
 };
 
 function setup() {
@@ -77,14 +80,14 @@ function setup() {
   };
 }
 
-test("automatic checkout obtains a quote without a code", async () => {
+test("checkout without a coupon obtains a plain quote", async () => {
   const app = setup();
   assert.equal(app.render().busy, true);
   assert.equal(app.requests[0].body.offer_code, null);
-  app.requests[0].resolve(automatic);
+  app.requests[0].resolve(noCoupon);
   await tick();
   assert.equal(app.render().ready, true);
-  assert.equal(app.render().result.total, 108);
+  assert.equal(app.render().result.total, 118);
 });
 
 test("cart changes hide old savings and ignore late responses", async () => {
@@ -95,14 +98,14 @@ test("cart changes hide old savings and ignore late responses", async () => {
   assert.equal(changed.result, null);
   assert.equal(changed.busy, true);
   assert.equal(old.options.signal.aborted, true);
-  app.requests[1].resolve({ ...automatic, total: 216 });
+  app.requests[1].resolve({ ...noCoupon, total: 216 });
   await tick();
-  old.resolve(automatic);
+  old.resolve(noCoupon);
   await tick();
   assert.equal(app.render().result.total, 216);
 });
 
-test("invalid coupons fall back to the automatic discount with an explanation", async () => {
+test("invalid coupons fall back to the plain total with an explanation", async () => {
   const app = setup();
   const initial = app.render();
   initial.applyCoupon(" bad ");
@@ -111,15 +114,15 @@ test("invalid coupons fall back to the automatic discount with an explanation", 
   app.requests[1].resolve({ valid: false, reason: "Minimum not met" });
   await tick();
   assert.equal(app.requests[2].body.offer_code, null);
-  app.requests[2].resolve(automatic);
+  app.requests[2].resolve(noCoupon);
   await tick();
   const result = app.render();
   assert.equal(result.ready, true);
-  assert.equal(result.result.discount_amount, 10);
+  assert.equal(result.result.discount_amount, 0);
   assert.equal(result.error, "Minimum not met");
 });
 
-test("removing a coupon recalculates the best automatic offer", async () => {
+test("removing a coupon recalculates the plain total", async () => {
   const app = setup();
   app.render().applyCoupon("SAVE20");
   app.render();
@@ -132,9 +135,9 @@ test("removing a coupon recalculates the best automatic offer", async () => {
   app.render().clearCoupon();
   assert.equal(app.render().result, null);
   assert.equal(app.requests[2].body.offer_code, null);
-  app.requests[2].resolve(automatic);
+  app.requests[2].resolve(noCoupon);
   await tick();
-  assert.equal(app.render().result.offer.code, "AUTO10");
+  assert.equal(app.render().result.offer, null);
 });
 
 test("failed quotes block checkout and can be retried", async () => {
@@ -147,7 +150,7 @@ test("failed quotes block checkout and can be retried", async () => {
   assert.equal(failed.error, "Network unavailable");
   failed.refresh();
   assert.equal(app.render().busy, true);
-  app.requests[1].resolve(automatic);
+  app.requests[1].resolve(noCoupon);
   await tick();
   assert.equal(app.render().ready, true);
   assert.equal(app.render().error, "");

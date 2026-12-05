@@ -1,3 +1,5 @@
+/** Customer table queue: join the queue, track position and pay the seating fee. */
+
 import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import ChangeHighlight from "../../components/motion/ChangeHighlight.jsx";
 import { staggerProps } from "../../components/motion/stagger.js";

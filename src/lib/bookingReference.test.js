@@ -1,3 +1,5 @@
+/** Unit tests for booking reference helpers. */
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

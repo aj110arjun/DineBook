@@ -1,9 +1,12 @@
+/** Landing page hero with restaurant search. */
+
 import { ArrowDown, Search, Sparkles } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { photo } from "../../data/landingData.js";
 import { customerLandingConfig } from "../../data/customerLandingConfig.js";
 
+/** Render the hero and send searches to the restaurant listing. */
 export default function HeroBanner({ config = customerLandingConfig.hero }) {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();

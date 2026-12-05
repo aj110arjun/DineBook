@@ -1,3 +1,5 @@
+/** Admin portal frame: sidebar navigation, header and sign-out. */
+
 import PageTransition from "../ui/PageTransition.jsx";
 import { PortalPage, usePortalShell } from "../ui/PortalShell.jsx";
 import useNavigationDisclosure from "../../hooks/useNavigationDisclosure.js";
@@ -10,6 +12,7 @@ import { LogOut, Menu, X } from "lucide-react";
 import NotificationBell from "../notifications/NotificationBell.jsx";
 import { useAdminSession } from "./AdminSessionContext.jsx";
 
+/** Render the admin sidebar, header and page content. */
 export function AdminFrame({ children, title = "Dashboard" }) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -130,6 +133,7 @@ function UtensilsIcon() {
   );
 }
 
+/** Wrap an admin page in the portal shell, or in a standalone frame outside it. */
 export default function AdminLayout(props) {
   const shell = usePortalShell();
   if (shell) return <PortalPage {...props} />;

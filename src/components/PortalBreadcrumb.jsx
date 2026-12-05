@@ -1,6 +1,9 @@
+/** Breadcrumb trail for portal pages, built from route metadata. */
+
 import { Link, useLocation } from "react-router-dom";
 import { breadcrumbsFor } from "../lib/routeMetadata.js";
 
+/** Render a breadcrumb trail; links are limited to the current portal. */
 export default function PortalBreadcrumb({
   home,
   items,

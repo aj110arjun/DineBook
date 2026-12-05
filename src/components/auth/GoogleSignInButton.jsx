@@ -1,6 +1,9 @@
+/** Google sign-in button for customers (opens the OAuth flow in a popup). */
+
 import { useEffect, useRef } from "react";
 import { API_BASE } from "../../lib/authApi.js";
 
+/** Start Google sign-in in a popup and report the outcome through `onSuccess` or `onError`. */
 export default function GoogleSignInButton({
   onSuccess,
   onError,

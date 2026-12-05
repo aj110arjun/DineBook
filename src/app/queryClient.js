@@ -1,3 +1,5 @@
+/** Shared TanStack Query client and its retry policy. Plain JS so Node tests can import it. */
+
 import { QueryClient } from "@tanstack/react-query";
 
 /** Client errors (4xx) are deterministic, so only transient failures retry. */
@@ -6,6 +8,7 @@ export function shouldRetry(failureCount, error) {
   return failureCount < 2;
 }
 
+/** Create a QueryClient with DineBook's defaults (retry policy, stale times, focus refetch). */
 export function createQueryClient() {
   return new QueryClient({
     defaultOptions: {

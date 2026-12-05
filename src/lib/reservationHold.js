@@ -106,6 +106,7 @@ function storage(storageRef) {
   }
 }
 
+/** Remember the active reservation hold for a restaurant. */
 export function rememberActiveHold(
   { reservationId, restaurantId },
   storageRef,
@@ -124,6 +125,7 @@ export function rememberActiveHold(
   }
 }
 
+/** Return the remembered active hold for a restaurant, if any. */
 export function readActiveHold(restaurantId, storageRef) {
   try {
     const raw = storage(storageRef)?.getItem(ACTIVE_HOLD_KEY);
@@ -138,6 +140,7 @@ export function readActiveHold(restaurantId, storageRef) {
   }
 }
 
+/** Forget the remembered active hold. */
 export function forgetActiveHold(storageRef) {
   try {
     storage(storageRef)?.removeItem(ACTIVE_HOLD_KEY);

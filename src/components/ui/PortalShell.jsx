@@ -1,3 +1,8 @@
+/**
+ * Shared portal shell for the admin, manager and chef portals: page title, breadcrumb and
+ * transitions.
+ */
+
 import {
   createContext,
   useContext,
@@ -11,6 +16,7 @@ import PortalBreadcrumb from "../PortalBreadcrumb.jsx";
 import { breadcrumbsFor } from "../../lib/routeMetadata.js";
 
 const ShellContext = createContext(null);
+/** Return the portal shell context used by pages to register their title and breadcrumb. */
 export function usePortalShell() {
   return useContext(ShellContext);
 }
@@ -44,6 +50,9 @@ export function PortalPage({
   return children;
 }
 
+/**
+ * Layout route that wraps a portal `Frame` around the active page with breadcrumb and transitions.
+ */
 export default function PortalShell({ Frame }) {
   const { pathname } = useLocation();
   const outlet = useOutletContext();

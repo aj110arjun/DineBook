@@ -1,3 +1,5 @@
+/** Hook that flags a value as recently changed so the UI can highlight it. */
+
 import { useEffect, useRef, useState } from "react";
 
 /**

@@ -1,3 +1,5 @@
+/** Customer profile page. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import PageTransition from "../../components/ui/PageTransition.jsx";
 import { useEffect, useRef, useState } from "react";
@@ -449,6 +451,7 @@ function PersonalInformation({ user, onPersist, onSessionExpired }) {
   );
 }
 
+/** Load and edit the signed-in customer's profile. */
 export default function CustomerProfilePage() {
   const navigate = useNavigate();
   const location = useLocation();

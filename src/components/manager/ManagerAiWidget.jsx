@@ -1,3 +1,5 @@
+/** Manager AI support widget, reusing the customer chat panel with manager presentation. */
+
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -60,10 +62,12 @@ const PRESENTATION = {
   summarize: managerAiSummary,
 };
 
+/** Render the chat panel with the manager presentation. */
 export function ManagerAiPanel(props) {
   return <CustomerAiPanel {...props} presentation={PRESENTATION} />;
 }
 
+/** Render the manager AI launcher and open the chat panel on demand. */
 export default function ManagerAiWidget({ userId, onOpen, returnFocusRef }) {
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);

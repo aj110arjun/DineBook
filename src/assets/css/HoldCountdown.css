@@ -1,3 +1,5 @@
+/* Table-hold countdown and the hold checkout panel (BEM-style `hold-countdown__*` classes). */
+
 .hold-countdown {
   --hold-accent: #2f7d5b;
   display: inline-flex;

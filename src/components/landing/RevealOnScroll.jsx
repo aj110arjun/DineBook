@@ -1,5 +1,8 @@
+/** Reveal-on-scroll wrapper using IntersectionObserver (skipped for reduced motion). */
+
 import { useEffect, useRef, useState } from "react";
 
+/** Render children that fade in when they first scroll into view. */
 export default function RevealOnScroll({
   as: Element = "div",
   children,

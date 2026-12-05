@@ -1,3 +1,5 @@
+/** Customer restaurant listing with search, filters and pagination. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -22,6 +24,7 @@ import { isDemoCustomerSession } from "../../lib/demoSession.js";
 
 const PAGE_SIZE = 6;
 
+/** Restaurant listing page driven by URL search parameters. */
 export default function CustomerRestaurantListingPage() {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();

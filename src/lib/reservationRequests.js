@@ -6,16 +6,17 @@
  */
 
 // Mirrors the FastAPI Query/Field limits on availability and ReservationCreate.
-export const MIN_GUESTS = 1;
-export const MAX_GUESTS = 16;
 export const MIN_DURATION_MINUTES = 30;
+/** Longest allowed reservation duration, in minutes. */
 export const MAX_DURATION_MINUTES = 720;
+/** Statuses a manager can set on a reservation. */
 export const MANAGER_RESERVATION_STATUSES = [
   "SEATED",
   "COMPLETED",
   "NO_SHOW",
   "REJECTED",
 ];
+/** Actions a manager can take on a reservation. */
 export const MANAGER_RESERVATION_ACTIONS = [
   "cancel",
   "confirm-payment",
@@ -72,6 +73,7 @@ export function availabilityQuery({
   }).toString();
 }
 
+/** API path for reservation availability. */
 export function availabilityPath(query) {
   return `${CUSTOMER_RESERVATIONS}/availability?${query}`;
 }
@@ -119,6 +121,7 @@ export function createReservationPayload({
   return body;
 }
 
+/** Request for a customer to cancel a reservation. */
 export function customerCancelReservationRequest(reservationId) {
   return {
     path: `${CUSTOMER_RESERVATIONS}/${idSegment(reservationId)}/cancel`,

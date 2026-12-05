@@ -1,3 +1,5 @@
+/** Hook that reports whether the user prefers reduced motion. */
+
 import { useEffect, useState } from "react";
 import { prefersReducedMotion } from "../lib/motion.js";
 

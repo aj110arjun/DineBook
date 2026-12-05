@@ -1,5 +1,8 @@
+/** Static content for the customer landing page (hero copy, cuisines, sections). */
+
 import { cuisines } from "./landingData.js";
 
+/** Landing page copy and section configuration. */
 export const customerLandingConfig = {
   hero: {
     eyebrow: "GOOD FOOD, GOOD COMPANY",

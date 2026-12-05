@@ -1,6 +1,9 @@
+/** Layout for the admin sign-in page. */
+
 import { CalendarDays, ShieldCheck, Utensils } from "lucide-react";
 import { Link } from "react-router-dom";
 
+/** Render the admin sign-in layout around the form. */
 export default function AdminAuthLayout({ children }) {
   return (
     <main className="auth-shell admin-auth-shell">

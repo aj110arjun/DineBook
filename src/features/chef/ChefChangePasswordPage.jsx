@@ -1,3 +1,5 @@
+/** Forced password change page for chefs signing in with a temporary password. */
+
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { useOutletContext } from "react-router-dom";
@@ -6,6 +8,7 @@ import { PasswordField } from "../../components/auth/FormField.jsx";
 import Notice from "../../components/auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
+/** Chef change-password form; refreshes the chef session on success. */
 export default function ChefChangePasswordPage() {
   const { refreshChef } = useOutletContext();
   const [{ error, busy }, { error: setError, busy: setBusy }] = usePageState(

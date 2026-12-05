@@ -1,3 +1,5 @@
+/** Customer AI support helpers: answer card fields, limits, validation and error messages. */
+
 import { API_BASE, requestJson } from "./authApi.js";
 import {
   formatLocalDate,
@@ -68,6 +70,7 @@ const FIELD_LABELS = {
   "Duration (minutes)": "Duration",
 };
 
+/** Return the fields of a support answer card in display order. */
 export function supportCardFields(card) {
   // Keep references and secondary facts available without crowding the answer.
   const entries = Object.entries(card.fields || {}).filter(
@@ -81,6 +84,7 @@ export function supportCardFields(card) {
   };
 }
 
+/** Return the display label for a support card field. */
 export function supportFieldLabel(key, fields) {
   const label = FIELD_LABELS[key] || key;
   return ["Start time", "Time", "Hours"].includes(key) &&
@@ -89,6 +93,7 @@ export function supportFieldLabel(key, fields) {
     : label;
 }
 
+/** Format a support card field value for display. */
 export function supportFieldValue(key, value) {
   if (
     ["Date", "From", "Through"].includes(key) &&
@@ -142,11 +147,16 @@ export function supportFieldValue(key, value) {
   return value;
 }
 
+/** Base API path for customer AI support. */
 export const customerAiPath = "/api/customer/ai";
+/** Maximum characters in one support message. */
 export const SUPPORT_MAX_MESSAGE_LENGTH = 1000;
+/** Maximum UTF-8 bytes in one support message. */
 export const SUPPORT_MAX_MESSAGE_BYTES = 3000;
+/** How long to wait for a support reply before timing out. */
 export const SUPPORT_REPLY_TIMEOUT_MS = 125000;
 
+/** Return a validation error for a support draft, or an empty string when it is valid. */
 export function supportDraftError(
   text,
   maxLength = SUPPORT_MAX_MESSAGE_LENGTH,
@@ -159,6 +169,7 @@ export function supportDraftError(
   return "";
 }
 
+/** Return a user-facing message for a failed support request. */
 export function supportErrorMessage(reason) {
   if (reason.status === 401)
     return "Your session has expired. Please sign in again.";
@@ -181,6 +192,7 @@ export function supportErrorMessage(reason) {
   return "We couldn't finish this reply. Please try again.";
 }
 
+/** Send a JSON request to a customer AI support endpoint. */
 export const supportJson = (path, options = {}) =>
   requestJson(`${customerAiPath}${path}`, {
     timeout: 10000,
@@ -188,6 +200,7 @@ export const supportJson = (path, options = {}) =>
     ...options,
   });
 
+/** Return a unique client-side id for a support message. */
 export function supportMessageId() {
   if (globalThis.crypto.randomUUID) return globalThis.crypto.randomUUID();
   const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
@@ -199,6 +212,7 @@ export function supportMessageId() {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+/** Return a safe link for a support card, or an empty string for untrusted URLs. */
 export function safeSupportHref(value, supportUrl = "") {
   if (typeof value !== "string") return null;
   if (/^\/customer(?:\/[a-zA-Z0-9/?#=&%._~-]*)?$/.test(value)) {
@@ -217,6 +231,7 @@ export function safeSupportHref(value, supportUrl = "") {
   return null;
 }
 
+/** Read server-sent events from a stream reader and pass each decoded event to `onEvent`. */
 export async function readSupportEvents(reader, onEvent) {
   const decoder = new TextDecoder();
   let buffer = "";
@@ -272,6 +287,7 @@ export async function readSupportEvents(reader, onEvent) {
   }
 }
 
+/** Stream an assistant reply for a support conversation. */
 export async function streamSupportReply(
   conversationId,
   payload,
@@ -309,6 +325,7 @@ export async function streamSupportReply(
   await readSupportEvents(response.body.getReader(), onEvent);
 }
 
+/** Build a plain-text summary of a support conversation for copying or sharing. */
 export function supportSummary(messages) {
   return [
     "DineBook customer support summary",

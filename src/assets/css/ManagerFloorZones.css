@@ -1,3 +1,5 @@
+/* Manager floor zones: zone groups, actions and table chips. */
+
 .floor-zones-heading,
 .floor-zone-group > header {
   display: flex;

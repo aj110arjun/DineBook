@@ -1,3 +1,8 @@
+/**
+ * Account information panel: profile details, avatar upload with cropping, and account deletion
+ * for any role.
+ */
+
 import { useEffect, useRef, useState } from "react";
 import { Camera, Pencil } from "lucide-react";
 import ConfirmActionDialog from "../ConfirmActionDialog.jsx";
@@ -20,6 +25,7 @@ import {
   useImagePreview,
 } from "../manager/profile/ProfileParts.jsx";
 
+/** Editable account information panel; changes are saved through `onPersist`. */
 export default function AccountInformation({
   account,
   role,

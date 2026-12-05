@@ -1,3 +1,5 @@
+/** Rendering of AI support messages as plain text, plus a copy button. */
+
 import { memo, useState } from "react";
 import { Bot, Check, Copy } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -22,6 +24,7 @@ function SupportFields({ entries, fields }) {
   );
 }
 
+/** Render model output as plain text with simple formatting; never as HTML or links. */
 export function SupportText({ text }) {
   // Never interpret model output as HTML, links or image markup.
   const inline = (line) =>
@@ -58,6 +61,7 @@ export function SupportText({ text }) {
   });
 }
 
+/** Copy a message to the clipboard and announce the result. */
 export function AICopyButton({
   text,
   label = "Copy message",

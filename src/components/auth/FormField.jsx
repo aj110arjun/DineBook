@@ -1,6 +1,9 @@
+/** Labelled form inputs with error messages, including a password field with show/hide. */
+
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
 
+/** Render a labelled input with its error message wired up for screen readers. */
 export function FormField({
   id,
   label,
@@ -71,6 +74,7 @@ export function FormField({
   );
 }
 
+/** Render a password input with a show/hide toggle. */
 export function PasswordField(props) {
   const [visible, setVisible] = useState(false);
   const ToggleIcon = visible ? EyeOff : Eye;

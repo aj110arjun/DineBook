@@ -5,6 +5,7 @@
 export const CHECKOUT_LOAD_ERROR =
   "The payment window could not be opened. Check your connection and try again.";
 
+/** Load the Razorpay Checkout script once; resolves when `window.Razorpay` is available. */
 export function loadRazorpayCheckout() {
   if (window.Razorpay) return Promise.resolve();
   return new Promise((resolve, reject) => {

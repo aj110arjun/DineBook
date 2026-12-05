@@ -1,3 +1,8 @@
+/**
+ * Application route table for the customer, manager, chef and admin portals. Each protected page
+ * sits inside its portal's guard; see `src/lib/routeGuards.test.js`.
+ */
+
 import CustomerShell from "./components/ui/CustomerShell.jsx";
 import PortalShell from "./components/ui/PortalShell.jsx";
 import { ManagerFrame } from "./components/manager/ManagerLayout.jsx";
@@ -68,7 +73,7 @@ import OrdersPage from "./features/shared/OrdersPage.jsx";
 import ManagerOrderDetailsPage from "./features/manager/ManagerOrderDetailsPage.jsx";
 import ManagerSpotOrderPage from "./features/manager/ManagerSpotOrderPage.jsx";
 import ManagerOperatingHoursPage from "./features/manager/ManagerOperatingHoursPage.jsx";
-import ManagerOffersPage from "./features/manager/ManagerOffersPage.jsx";
+import ManagerCouponsPage from "./features/manager/ManagerCouponsPage.jsx";
 import ManagerCampaignsPage from "./features/manager/ManagerCampaignsPage.jsx";
 import ChefServiceHoursPage from "./features/chef/ChefServiceHoursPage.jsx";
 import ManagerPaymentsPage from "./features/manager/ManagerPaymentsPage.jsx";
@@ -82,6 +87,7 @@ import {
 import AdminProfilePage from "./features/admin/AdminProfilePage.jsx";
 import AdminSettingsPage from "./features/admin/AdminSettingsPage.jsx";
 
+/** Root component: applies account preferences and renders every portal's routes. */
 export default function App() {
   useAccountPreferences();
   return (
@@ -361,7 +367,7 @@ export default function App() {
             />
             <Route path="/manager/payments" element={<ManagerPaymentsPage />} />
             <Route path="/manager/revenue" element={<ManagerRevenuePage />} />
-            <Route path="/manager/offers" element={<ManagerOffersPage />} />
+            <Route path="/manager/coupons" element={<ManagerCouponsPage />} />
             <Route
               path="/manager/campaigns"
               element={<ManagerCampaignsPage />}

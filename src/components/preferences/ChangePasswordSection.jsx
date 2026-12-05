@@ -1,3 +1,5 @@
+/** Change-password form shared by the portal settings pages. */
+
 import { useEffect, useId, useRef, useState } from "react";
 import { LockKeyhole } from "lucide-react";
 import CustomForm from "../forms/CustomForm.jsx";
@@ -11,6 +13,7 @@ import {
 } from "../../lib/passwordChange.js";
 import "../../assets/css/ChangePasswordSection.css";
 
+/** Collapsible change-password form used on the portal settings pages for the given role. */
 export default function ChangePasswordSection({ role }) {
   const id = useId();
   const [editing, setEditing] = useState(false);

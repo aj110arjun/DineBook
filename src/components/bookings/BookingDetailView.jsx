@@ -1,3 +1,5 @@
+/** Booking reference chip and the booking details view shared by customers and staff. */
+
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import "../../assets/css/BookingReference.css";
