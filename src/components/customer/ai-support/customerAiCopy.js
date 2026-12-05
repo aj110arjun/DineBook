@@ -1,3 +1,6 @@
+/** Localised labels for the customer AI support widget. */
+
+/** UI strings for the AI support widget, keyed by language. */
 export const AI_LABELS = {
   en: {
     title: "DineBook Assistant",
@@ -85,6 +88,10 @@ export const AI_LABELS = {
   },
 };
 
+/**
+ * Return the labels for the conversation's language (detected from recent messages when set to
+ * auto).
+ */
 export function customerAiLabels(chat) {
   const language =
     chat.language === "auto"

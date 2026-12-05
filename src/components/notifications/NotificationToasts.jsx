@@ -1,3 +1,5 @@
+/** Toast pop-ups for new realtime notifications. */
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bell, X } from "lucide-react";
@@ -55,6 +57,7 @@ function NotificationToast({ item, onDismiss }) {
   );
 }
 
+/** Show new notifications as dismissible toasts. */
 export default function NotificationToasts({ scope }) {
   const dispatch = useDispatch();
   const item = useSelector((state) => state.notificationToasts[scope]?.[0]);

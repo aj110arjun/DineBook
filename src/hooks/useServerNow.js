@@ -1,3 +1,5 @@
+/** Hook that returns the server-corrected current time, ticking once per second. */
+
 import { useSyncExternalStore } from "react";
 import { campaignClock } from "../lib/campaignClock.js";
 

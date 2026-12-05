@@ -1,7 +1,8 @@
+/** Unit tests for chef dashboard helpers. */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createChefDashboardLoader,
   createKitchenActions,
   elapsedLabel,
   kitchenInstant,
@@ -18,7 +19,6 @@ const deferred = () => {
   });
   return { promise, resolve, reject };
 };
-const params = { period: "today", status: "ACTIVE", page: 1, page_size: 8 };
 
 test("preparation and age labels preserve missing measurements and true zeros", () => {
   assert.equal(preparationLabel(null), "Unavailable");
@@ -53,121 +53,6 @@ test("kitchen activity follows chef formatting while reservation arrivals stay r
   } finally {
     setAccountDateTimePreferences(null);
   }
-});
-
-test("refresh requests coalesce and use server filters and bounded pagination", async () => {
-  const response = deferred(),
-    states = [],
-    requests = [];
-  const loader = createChefDashboardLoader(
-    (...args) => {
-      requests.push(args);
-      return response.promise;
-    },
-    (state) => states.push(state),
-  );
-  const first = loader.load(params);
-  assert.equal(loader.load(params), first);
-  await Promise.resolve();
-  assert.equal(requests.length, 1);
-  assert.equal(
-    requests[0][0],
-    "/api/chef/dashboard?period=today&status=ACTIVE&page=1&page_size=8",
-  );
-  assert.equal(states[0].loading, true);
-  response.resolve({ summary: { today_orders: 23 } });
-  await first;
-  assert.equal(states.at(-1).data.summary.today_orders, 23);
-  assert.equal(states.at(-1).loading, false);
-  assert.ok(loader.lastLoaded > 0);
-});
-
-test("filter changes abort old requests and prevent stale responses overwriting data", async () => {
-  const requests = [],
-    states = [];
-  const loader = createChefDashboardLoader(
-    (url, options) => {
-      const response = deferred();
-      requests.push({ ...response, options });
-      return response.promise;
-    },
-    (state) => states.push(state),
-  );
-  const first = loader.load(params);
-  await Promise.resolve();
-  const second = loader.load({
-    ...params,
-    status: "READY",
-    period: "last7",
-    page: 2,
-  });
-  await Promise.resolve();
-  assert.equal(requests[0].options.signal.aborted, true);
-  requests[1].resolve({ marker: "filtered" });
-  await second;
-  requests[0].resolve({ marker: "stale" });
-  await first;
-  assert.equal(states.at(-1).data.marker, "filtered");
-  assert.equal(
-    states.filter((state) => state.data?.marker === "stale").length,
-    0,
-  );
-});
-
-test("transient refresh errors keep visibly stale data; authorization errors clear it", async () => {
-  const states = [];
-  let error = null;
-  const loader = createChefDashboardLoader(
-    async () => {
-      if (error) throw error;
-      return { marker: "live" };
-    },
-    (state) => states.push(state),
-  );
-  await loader.load(params);
-  error = new Error("Service unavailable");
-  await loader.load(params);
-  assert.equal(states.at(-1).data.marker, "live");
-  assert.equal(states.at(-1).error, "Service unavailable");
-  error.status = 401;
-  await loader.load(params);
-  assert.equal(states.at(-1).data, null);
-});
-
-test("unmount cancellation stops pending work from publishing", async () => {
-  const response = deferred(),
-    states = [];
-  const loader = createChefDashboardLoader(
-    () => response.promise,
-    (state) => states.push(state),
-  );
-  const request = loader.load(params);
-  await Promise.resolve();
-  loader.cancel();
-  response.resolve({ marker: "unmounted" });
-  await request;
-  assert.equal(states.length, 1);
-});
-
-test("successful mutations can force a fresh read instead of joining a pre-mutation request", async () => {
-  const requests = [];
-  const loader = createChefDashboardLoader(
-    (url, options) => {
-      const response = deferred();
-      requests.push({ ...response, signal: options.signal });
-      return response.promise;
-    },
-    () => {},
-  );
-  const previous = loader.load(params);
-  await Promise.resolve();
-  const latest = loader.load(params, { force: true });
-  await Promise.resolve();
-  assert.equal(requests[0].signal.aborted, true);
-  requests[1].resolve({ status: "READY" });
-  assert.equal((await latest).status, "READY");
-  requests[0].resolve({ status: "PREPARING" });
-  assert.equal(await previous, null);
 });
 
 const order = {

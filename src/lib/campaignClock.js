@@ -84,4 +84,5 @@ export function createSecondClock({
   };
 }
 
+/** Shared one-second clock for every campaign countdown. */
 export const campaignClock = createSecondClock();

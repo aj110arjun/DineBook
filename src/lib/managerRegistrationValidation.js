@@ -1,10 +1,13 @@
 // Limit the stored length and digit count before checking the formatting.
 const phoneNumberFormat = String.raw`\+?(?:[0-9]|\([0-9]+\))(?:[ \-]?(?:[0-9]|\([0-9]+\)))*`;
+/** HTML `pattern` for restaurant phone numbers (7–15 digits). */
 export const restaurantPhonePattern = String.raw`\s*(?=.{7,20}\s*$)(?=(?:[^0-9]*[0-9]){7,15}[^0-9]*$)${phoneNumberFormat}\s*`;
 const restaurantPhoneRegex = new RegExp(`^${restaurantPhonePattern}$`);
+/** Message shown for an invalid restaurant phone number. */
 export const restaurantPhoneError =
   "Enter 7–15 digits. A leading +, spaces, hyphens, and parentheses are allowed (20 characters max).";
 
+/** Return the error for a restaurant phone number, or an empty string when valid. */
 export function getRestaurantPhoneError(value) {
   const phone = value.trim();
   if (!phone) return "Restaurant phone number is required.";
@@ -23,10 +26,12 @@ export function getRestaurantPhoneError(value) {
   return "";
 }
 
+/** Join a country code and number into one phone number. */
 export function formatRestaurantPhoneNumber(countryCode, number) {
   return [countryCode.trim(), number.trim()].filter(Boolean).join(" ");
 }
 
+/** Validate a restaurant country code and number. */
 export function getRestaurantContactErrors(countryCode, number) {
   const errors = {};
   const code = countryCode.trim();
@@ -53,6 +58,7 @@ export function getRestaurantContactErrors(countryCode, number) {
   return errors;
 }
 
+/** Return true when the manager email was verified and the verification has not expired. */
 export function isManagerEmailVerified(email, verification, now = Date.now()) {
   return Boolean(
     typeof verification?.verification_token === "string" &&
@@ -63,6 +69,7 @@ export function isManagerEmailVerified(email, verification, now = Date.now()) {
   );
 }
 
+/** Return validation errors for one manager registration step. */
 export function getManagerRegistrationStepErrors(
   stepNumber,
   {

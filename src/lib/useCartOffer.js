@@ -1,6 +1,9 @@
+/** Hook that quotes the cart with an optional coupon code. */
+
 import { useEffect, useState } from "react";
 import { requestJson } from "./authApi.js";
 
+/** Quote the cart on the server and track the applied coupon and savings. */
 export default function useCartOffer({
   restaurantId,
   reservationId,

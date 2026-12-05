@@ -17,6 +17,7 @@ export const DURATION = Object.freeze({
   number: 600, // value tweens
 });
 
+/** Standard easing curves for animations. */
 export const EASING = Object.freeze({
   out: "cubic-bezier(0.2, 0.7, 0.3, 1)",
   in: "cubic-bezier(0.4, 0, 1, 1)",
@@ -105,6 +106,7 @@ export const variants = Object.freeze({
   },
 });
 
+/** Return true when the user prefers reduced motion. */
 export function prefersReducedMotion() {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function")
     return true;

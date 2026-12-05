@@ -1,3 +1,8 @@
+/**
+ * Kitchen orders workspace for chefs: date strip, order list and order details with status
+ * actions.
+ */
+
 import { Fragment, useMemo, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -24,6 +29,7 @@ import {
 } from "../../lib/localDate.js";
 import "../../assets/css/ChefOrdersPage.css";
 
+/** Status changes a chef may make from each order status. */
 export const CHEF_ORDER_ACTIONS = {
   ACCEPTED: ["PREPARING"],
   PREPARING: ["READY"],
@@ -105,6 +111,7 @@ function InformationItem({ icon: Icon, label, children }) {
   );
 }
 
+/** Show one order's items, table and the status actions available to the chef. */
 export function ChefOrderDetails({ order, busy, disabled, onUpdate }) {
   const tables = tablesFor(order);
   const actions = CHEF_ORDER_ACTIONS[order.status] || [];
@@ -274,6 +281,7 @@ export function ChefOrderDetails({ order, busy, disabled, onUpdate }) {
   );
 }
 
+/** Render the chef's order list, calendar strip and selected order details. */
 export default function ChefOrdersWorkspace({
   orders,
   total,

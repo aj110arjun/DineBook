@@ -1,8 +1,11 @@
+/** Shown to managers whose registration is waiting for admin approval. */
+
 import { Clock3, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import ManagerAuthLayout from "../../components/auth/ManagerAuthLayout.jsx";
 
+/** Pending-approval notice page for managers. */
 export default function ManagerPendingPage() {
   return (
     <ManagerAuthLayout>

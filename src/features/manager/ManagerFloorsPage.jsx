@@ -1,3 +1,5 @@
+/** Manager floor plan editor: floors, zones and tables. */
+
 import LoadingState, {
   RefreshIndicator,
 } from "../../components/ui/LoadingState.jsx";
@@ -37,6 +39,7 @@ const statusLabels = {
   inactive: "Inactive",
 };
 
+/** Manage the restaurant's floors, zones and tables. */
 export default function ManagerFloorsPage() {
   const [loading, setLoading] = useState(true);
   const [

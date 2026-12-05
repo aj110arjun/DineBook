@@ -1,3 +1,5 @@
+/** Manager sign-in page. */
+
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { ArrowRight, Mail } from "lucide-react";
@@ -8,6 +10,7 @@ import { FormField, PasswordField } from "../../components/auth/FormField.jsx";
 import Notice from "../../components/auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
+/** Manager sign-in form; redirects to the requested page or the dashboard on success. */
 export default function ManagerLoginPage({ sessionError, retrySessionCheck }) {
   const navigate = useNavigate();
   const location = useLocation();

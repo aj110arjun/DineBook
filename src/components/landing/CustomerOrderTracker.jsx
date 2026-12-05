@@ -1,3 +1,5 @@
+/** Live tracker for the customer's active orders on the landing page. */
+
 import LoadingState from "../ui/LoadingState.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -22,6 +24,7 @@ const steps = [
 ];
 const activeStatuses = new Set(steps.map(({ status }) => status));
 
+/** Load the customer's active orders and keep them updated via realtime events. */
 export default function CustomerOrderTracker({ enabled }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(enabled);
@@ -180,6 +183,7 @@ export default function CustomerOrderTracker({ enabled }) {
   );
 }
 
+/** Show one order's progress through the kitchen stages. */
 export function CustomerOrderProgressCard({ order }) {
   const currentIndex =
     order.status === "COMPLETED"

@@ -1,3 +1,5 @@
+/** Render tests for coupon badges on food cards. */
+
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
@@ -29,7 +31,7 @@ after(async () => {
   if (temporary) await rm(temporary, { recursive: true, force: true });
 });
 
-test("food cards show automatic discounts and coupon codes with their conditions", () => {
+test("food cards show coupon codes with their conditions and hide legacy automatic offers", () => {
   const base = {
     status: "ACTIVE",
     applicability: "RESTAURANT",
@@ -61,13 +63,12 @@ test("food cards show automatic discounts and coupon codes with their conditions
     }),
   );
   for (const text of [
-    "Offers for Pasta",
+    "Coupons for Pasta",
     "10% off",
-    "Automatic offer",
     "Coupon LUNCH10",
     "₹500.00",
     "₹100.00",
   ])
     assert.ok(html.includes(text), text);
-  assert.doesNotMatch(html, /INTERNAL_AUTO|Salad only/);
+  assert.doesNotMatch(html, /INTERNAL_AUTO|Automatic offer|Salad only/);
 });

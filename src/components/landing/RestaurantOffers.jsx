@@ -1,8 +1,9 @@
+/** Restaurant coupon list with search, status filter and pagination. */
+
 import { formatLocalDateTime } from "../../lib/localDate.js";
 import { useId, useState } from "react";
 import { Check, ChevronDown, Copy, Search, TicketPercent } from "lucide-react";
 import Pagination from "../Pagination.jsx";
-import { isCoupon } from "../../lib/foodOffers.js";
 import "../../assets/css/RestaurantOffers.css";
 
 const PAGE_SIZE = 4;
@@ -21,6 +22,7 @@ const currency = (value) =>
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
 
+/** List a restaurant's coupons with copyable codes and their conditions. */
 export default function RestaurantOffers({ offers }) {
   const headingId = useId();
   const [query, setQuery] = useState("");
@@ -77,11 +79,11 @@ export default function RestaurantOffers({ offers }) {
             A LITTLE EXTRA WITH YOUR MEAL
           </span>
           <h2 id={headingId}>
-            <TicketPercent size={22} aria-hidden="true" /> Restaurant offers
+            <TicketPercent size={22} aria-hidden="true" /> Restaurant coupons
           </h2>
           <p>
-            Find a deal for your next order. Check the details before using a
-            code.
+            Use a coupon code on your next order. Check the details before using
+            a code.
           </p>
         </div>
         <span className="restaurant-offers-count">
@@ -92,10 +94,10 @@ export default function RestaurantOffers({ offers }) {
       <div className="restaurant-offers-toolbar">
         <label className="restaurant-offers-search">
           <Search size={18} aria-hidden="true" />
-          <span className="ux-sr-only">Search restaurant offers</span>
+          <span className="ux-sr-only">Search restaurant coupons</span>
           <input
             type="search"
-            placeholder="Search by offer, code or dish"
+            placeholder="Search by coupon, code or dish"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -112,7 +114,7 @@ export default function RestaurantOffers({ offers }) {
               setPage(1);
             }}
           >
-            <option value="ALL">All offers ({offers.length})</option>
+            <option value="ALL">All coupons ({offers.length})</option>
             {statusOrder
               .filter((value) => offers.some((offer) => offer.status === value))
               .map((value) => (
@@ -126,7 +128,7 @@ export default function RestaurantOffers({ offers }) {
 
       <p className="restaurant-offers-results" role="status">
         {filteredOffers.length}{" "}
-        {filteredOffers.length === 1 ? "offer" : "offers"}
+        {filteredOffers.length === 1 ? "coupon" : "coupons"}
         {search || status !== "ALL" ? " matching your filters" : " to explore"}
       </p>
 
@@ -154,44 +156,37 @@ export default function RestaurantOffers({ offers }) {
                 {offer.max_discount != null &&
                   ` · Save up to ${currency(offer.max_discount)}`}
               </p>
-              {isCoupon(offer) ? (
-                <div className="restaurant-offer-code-row">
-                  <div>
-                    <span>USE CODE</span>
-                    <code>{offer.code}</code>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => copyCode(offer)}
-                    aria-label={`Copy offer code ${offer.code}`}
-                  >
-                    {copyFeedback?.id === offer.id && copyFeedback.success ? (
-                      <>
-                        <Check size={15} aria-hidden="true" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={15} aria-hidden="true" /> Copy
-                      </>
-                    )}
-                  </button>
+              <div className="restaurant-offer-code-row">
+                <div>
+                  <span>USE CODE</span>
+                  <code>{offer.code}</code>
                 </div>
-              ) : (
-                <p className="restaurant-offer-summary">
-                  Automatic offer · each dish gets its best eligible discount at
-                  checkout.
-                </p>
-              )}
+                <button
+                  type="button"
+                  onClick={() => copyCode(offer)}
+                  aria-label={`Copy coupon code ${offer.code}`}
+                >
+                  {copyFeedback?.id === offer.id && copyFeedback.success ? (
+                    <>
+                      <Check size={15} aria-hidden="true" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={15} aria-hidden="true" /> Copy
+                    </>
+                  )}
+                </button>
+              </div>
               <p className="restaurant-offer-copy-feedback" role="status">
                 {copyFeedback?.id === offer.id
                   ? copyFeedback.success
-                    ? "Offer code copied."
+                    ? "Coupon code copied."
                     : "Could not copy. Select the code above to copy it manually."
                   : ""}
               </p>
               <details className="restaurant-offer-details">
                 <summary>
-                  Offer details <ChevronDown size={16} aria-hidden="true" />
+                  Coupon details <ChevronDown size={16} aria-hidden="true" />
                 </summary>
                 {offer.description && <p>{offer.description}</p>}
                 <dl>

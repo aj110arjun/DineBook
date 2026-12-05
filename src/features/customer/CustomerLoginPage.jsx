@@ -1,3 +1,5 @@
+/** Customer sign-in page with email/password and Google sign-in. */
+
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { ArrowRight, Mail } from "lucide-react";
@@ -13,6 +15,7 @@ import Notice from "../../components/auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import GoogleSignInButton from "../../components/auth/GoogleSignInButton.jsx";
 
+/** Customer sign-in form; returns to the page the user came from on success. */
 export default function CustomerLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();

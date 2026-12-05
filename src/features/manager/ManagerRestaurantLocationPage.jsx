@@ -1,3 +1,5 @@
+/** Manager page for setting the restaurant's map location. */
+
 import { usePageState } from "../../state/usePageState.js";
 import { GEOCODING_BASE_URL } from "../../lib/serviceConfig.js";
 import axios from "axios";
@@ -6,6 +8,7 @@ import { MapPin, Save } from "lucide-react";
 import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
+/** Search an address or drop a pin and save the restaurant location. */
 export default function ManagerRestaurantLocationPage() {
   const [
     { query, pin, suggestions, busy, saving, message, error },

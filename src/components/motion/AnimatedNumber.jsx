@@ -1,3 +1,5 @@
+/** Number that animates between values. */
+
 import { useEffect, useRef, useState } from "react";
 import {
   DURATION,

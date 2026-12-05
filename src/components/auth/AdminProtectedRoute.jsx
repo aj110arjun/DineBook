@@ -1,3 +1,5 @@
+/** Route guard for the admin portal: checks the session and provides it to child pages. */
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { isAuthError, requestJson } from "../../lib/authApi.js";
@@ -7,6 +9,7 @@ import SessionCheckScreen from "./SessionCheckScreen.jsx";
 import NotificationSession from "../notifications/NotificationSession.jsx";
 import { useAccountPreferences } from "../preferences/AccountPreferences.jsx";
 
+/** Render admin pages only for a signed-in administrator; otherwise redirect to sign-in. */
 export default function AdminProtectedRoute({ children }) {
   const location = useLocation();
   const { pathname } = location;

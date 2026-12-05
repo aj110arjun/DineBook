@@ -1,3 +1,5 @@
+/** Dependency-free SVG charts for the manager and admin dashboards. */
+
 import { memo, useEffect, useRef, useState } from "react";
 import { EmptyState as ContentEmptyState } from "../ui/LoadingState.jsx";
 import {
@@ -8,10 +10,12 @@ import {
   SERIES_COLORS,
 } from "../../lib/managerDashboard.js";
 
+/** Render the empty state shown when a chart has no data. */
 export function EmptyState({ children = "No activity in this period." }) {
   return <ContentEmptyState title="">{children}</ContentEmptyState>;
 }
 
+/** Render an accessible bar chart for one or more series. */
 export const BarChart = memo(function BarChart({
   points,
   series,
@@ -156,6 +160,7 @@ export const BarChart = memo(function BarChart({
   );
 });
 
+/** Render an accessible donut chart with a legend. */
 export const DonutChart = memo(function DonutChart({
   items,
   label,

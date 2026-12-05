@@ -1,3 +1,5 @@
+/** Route metadata (titles and parents) and breadcrumb building for every portal. */
+
 import { matchPath } from "react-router-dom";
 
 const item = (label, to, key) => ({
@@ -79,7 +81,7 @@ export const routeMetadata = [
     staff: "Kitchen team",
     tables: "Tables & floors",
     "operating-hours": "Opening hours",
-    offers: "Offers",
+    coupons: "Coupons",
     campaigns: "Campaigns",
     reviews: "Reviews",
     payments: "Payments",
@@ -125,6 +127,7 @@ export const routeMetadata = [
   }).map(([path, label]) => [`/admin/${path}`, [item(label)]]),
 ];
 
+/** Return the breadcrumb trail for a path, using entity labels for dynamic segments. */
 export function breadcrumbsFor(pathname, entityLabel, entityLabels = {}) {
   const route = routeMetadata.find(([path]) =>
     matchPath({ path, end: true }, pathname),

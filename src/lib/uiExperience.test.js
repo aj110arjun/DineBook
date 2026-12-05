@@ -1,3 +1,5 @@
+/** Unit tests for breadcrumbs and shared UI behaviour. */
+
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
@@ -9,7 +11,6 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import { breadcrumbsFor, routeMetadata } from "./routeMetadata.js";
-import { createDashboardLoader } from "./managerDashboard.js";
 
 let temporary, LoadingState, ErrorState, EmptyState, Breadcrumb;
 before(async () => {
@@ -189,32 +190,6 @@ test("full-page card loading reserves the Discover content width", async () => {
   assert.match(css, /\.landing-loading > \.db-loading-state/);
   assert.match(css, /--customer-content-width/);
   assert.match(css, /100vw - \(2 \* var\(--customer-content-gutter/);
-});
-
-test("dashboard refresh retains prior data, including on failure, and clears it for a changed period", async () => {
-  const states = [];
-  let reject = false;
-  const loader = createDashboardLoader(
-    async () => {
-      if (reject) throw new Error("Offline");
-      return { orders: 12 };
-    },
-    (state) => states.push(state),
-  );
-  await loader.load({ period: "today" });
-  reject = true;
-  const refresh = loader.load({ period: "today" });
-  assert.deepEqual(states.at(-1), {
-    data: { orders: 12 },
-    loading: true,
-    error: "",
-  });
-  await refresh;
-  assert.equal(states.at(-1).data.orders, 12);
-  assert.equal(states.at(-1).error, "Offline");
-  const changed = loader.load({ period: "yesterday" });
-  assert.equal(states.at(-1).data, null);
-  await changed;
 });
 
 function hooks(source, name, globals = {}) {

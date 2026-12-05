@@ -1,3 +1,5 @@
+/** Status badge that highlights when its value changes. */
+
 import ChangeHighlight from "./ChangeHighlight.jsx";
 
 /**

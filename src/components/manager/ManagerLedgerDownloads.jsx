@@ -1,3 +1,5 @@
+/** Ledger download buttons (PDF, Excel, CSV) for the manager and admin ledgers. */
+
 import { useEffect, useRef, useState } from "react";
 import { Download, FileSpreadsheet, FileText } from "lucide-react";
 import {
@@ -8,6 +10,7 @@ import {
 } from "../../lib/managerLedger.js";
 import "../../assets/css/ManagerLedgerDownloads.css";
 
+/** Render the export buttons and download the ledger for the selected period. */
 export default function ManagerLedgerDownloads({
   period,
   disabled = false,

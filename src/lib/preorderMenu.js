@@ -16,6 +16,7 @@ export function mergePreorderVariants(current, foods) {
   return next;
 }
 
+/** Return pre-order cart totals and the dishes in the cart. */
 export function getPreorderCartDetails(cart, variants) {
   let subtotal = 0;
   const foodIds = new Set();

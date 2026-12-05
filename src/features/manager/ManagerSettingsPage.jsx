@@ -1,3 +1,5 @@
+/** Manager settings page. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import {
   Bell,
@@ -129,6 +131,7 @@ const groups = [
   ],
 ];
 
+/** Manager settings sections: general preferences, notifications and password. */
 export function ManagerSettingsContent({ preferences }) {
   const { settings, loading, pending, error, success, load, save } =
     preferences;
@@ -230,6 +233,7 @@ export function ManagerSettingsContent({ preferences }) {
   );
 }
 
+/** Manager settings page. */
 export default function ManagerSettingsPage() {
   const preferences = useAccountPreferences();
   return (

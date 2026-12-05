@@ -1,3 +1,5 @@
+/** Customer restaurant details: overview, menu, cart, reviews and reservation entry points. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import CustomerMenuCard from "../../components/landing/CustomerMenuCard.jsx";
 import PageTransition from "../../components/ui/PageTransition.jsx";
@@ -43,6 +45,7 @@ const detailTabs = [
   { id: "menu-preview", label: "Menu" },
   { id: "reviews", label: "Reviews" },
 ];
+/** Restaurant details page with section tabs, cart and coupon handling. */
 export default function CustomerRestaurantDetailsPage() {
   const { restaurantId, section } = useParams();
   const navigate = useNavigate();

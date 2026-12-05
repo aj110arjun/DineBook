@@ -1,3 +1,6 @@
+/** Client-side form validation that mirrors the browser constraint rules with custom messages. */
+
+/** Return the validation message for one form field, or an empty string when valid. */
 export function getFieldError(field) {
   if (field.disabled) return "";
 
@@ -54,6 +57,7 @@ export function getFieldError(field) {
   return "";
 }
 
+/** Return validation errors for every field in a form. */
 export function getFormErrors(form) {
   return Array.from(form.elements).flatMap((field) => {
     const message = getFieldError(field);

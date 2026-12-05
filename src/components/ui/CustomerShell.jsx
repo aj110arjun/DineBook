@@ -1,3 +1,5 @@
+/** Customer portal shell: shared header, breadcrumb registration and outlet for customer pages. */
+
 import {
   createContext,
   useContext,
@@ -11,8 +13,10 @@ import { CustomerHeaderFrame } from "../landing/CustomerHeader.jsx";
 import PortalBreadcrumb from "../PortalBreadcrumb.jsx";
 
 const CustomerShellContext = createContext(null);
+/** Return the customer shell context (header and breadcrumb registration). */
 export const useCustomerShell = () => useContext(CustomerShellContext);
 
+/** Register the signed-in user and breadcrumb labels with the surrounding customer shell. */
 export function CustomerHeaderRegistration({
   user,
   breadcrumbLabel,
@@ -38,6 +42,7 @@ export function CustomerBreadcrumb({ entityLabel, entityLabels }) {
   );
 }
 
+/** Layout route that renders the customer header, breadcrumb and the active customer page. */
 export default function CustomerShell() {
   const user = useSelector((state) => state.customerSession.user);
   const { pathname } = useLocation();

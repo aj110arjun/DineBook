@@ -1,3 +1,5 @@
+/** Manager review list with replies. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -12,6 +14,7 @@ import "../../assets/css/ReviewsPage.css";
 
 const flagReasons = ["ABUSIVE", "HARASSMENT", "MISLEADING", "SPAM", "OTHER"];
 
+/** List the restaurant's reviews and post or edit replies. */
 export default function ManagerReviewsPage() {
   const [
     {

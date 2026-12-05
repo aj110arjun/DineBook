@@ -1,3 +1,5 @@
+/* Inline field-error styles for `CustomForm` validation. */
+
 .custom-field-error-anchor {
   display: block;
   grid-column: 1 / -1;

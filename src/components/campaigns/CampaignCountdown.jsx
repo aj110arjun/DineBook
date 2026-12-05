@@ -1,3 +1,5 @@
+/** Accessible countdown for a campaign's start or end. */
+
 import {
   campaignCountdown,
   countdownSpeech,

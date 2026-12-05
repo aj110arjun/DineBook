@@ -1,6 +1,9 @@
+/** Building blocks for the manager profile page: avatar, fields and image previews. */
+
 import { useEffect, useState } from "react";
 import { UserRound } from "lucide-react";
 
+/** Return an object URL previewing `file`, revoked when the file changes. */
 export function useImagePreview(file) {
   const [preview, setPreview] = useState("");
   useEffect(() => {
@@ -15,6 +18,7 @@ export function useImagePreview(file) {
   return preview;
 }
 
+/** Render the profile avatar, falling back to initials if the image fails. */
 export function ProfileAvatar({ name, src }) {
   const [failed, setFailed] = useState(null);
   return (
@@ -28,6 +32,7 @@ export function ProfileAvatar({ name, src }) {
   );
 }
 
+/** Render a labelled profile input with its error message. */
 export function ProfileField({
   id,
   label,
@@ -62,6 +67,7 @@ export function ProfileField({
   );
 }
 
+/** Render a label and value pair in a definition list. */
 export function Detail({ label, children }) {
   return (
     <div>

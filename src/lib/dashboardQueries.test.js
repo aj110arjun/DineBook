@@ -1,3 +1,5 @@
+/** Unit tests for dashboard query keys and fetchers. */
+
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import axios from "axios";

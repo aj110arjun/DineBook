@@ -1,3 +1,7 @@
+/**
+ * Admin dashboard: platform KPIs, revenue, orders, reservations, restaurants and recent activity.
+ */
+
 import AnimatedNumber from "../../components/motion/AnimatedNumber.jsx";
 import LoadingState, {
   ErrorState,
@@ -69,6 +73,7 @@ const distribution = (items) =>
     color: STATUS_COLORS[status],
   }));
 
+/** Admin dashboard page with period filters and per-section data loading. */
 export default function AdminDashboardPage() {
   const [filters, set] = usePageState("AdminDashboardFilters", () => {
     const period = presetPeriod("last30");
@@ -262,6 +267,7 @@ export default function AdminDashboardPage() {
   );
 }
 
+/** Loading, error and empty feedback for the admin dashboard. */
 export function AdminDashboardFeedback({
   loading,
   error,
@@ -386,6 +392,7 @@ function TrendSkeleton({ series = 2 }) {
   );
 }
 
+/** Skeleton layout for the admin dashboard, optionally for a single slot. */
 export function AdminDashboardSkeleton({ slot = "all" }) {
   const panel = (title, note, children) => (
     <Panel
@@ -629,6 +636,7 @@ function ActivitySkeleton() {
   );
 }
 
+/** Render the admin dashboard KPIs and charts, optionally for a single slot. */
 export function AdminDashboardContent({ data, slot = "all" }) {
   const { kpis, revenue, orders, reservations, customers, payments, period } =
     data;
@@ -1058,6 +1066,7 @@ function RestaurantSection({ params, refreshTick }) {
   );
 }
 
+/** Restaurant performance table and chart for the admin dashboard. */
 export function RestaurantContent({
   data,
   pageChange = () => {},
@@ -1181,6 +1190,7 @@ function ActivitySection({ params, refreshTick }) {
     </Panel>
   );
 }
+/** Recent platform activity list for the admin dashboard. */
 export function ActivityContent({ data, pageChange = () => {} }) {
   return (
     <>

@@ -47,6 +47,7 @@ export function floorRequest({
     : { path: "/api/manager/floors", options: { method: "POST", body } };
 }
 
+/** Request to deactivate a floor. */
 export function deactivateFloorRequest(floorId) {
   return {
     path: `/api/manager/floors/${segment(floorId, "floor")}`,
@@ -71,6 +72,7 @@ export function zoneRequest({ floorId, zoneId, name }) {
   };
 }
 
+/** Request to delete a zone from a floor. */
 export function deleteZoneRequest({ floorId, zoneId }) {
   return {
     path: `/api/manager/floors/${segment(floorId, "floor")}/zones/${segment(zoneId, "zone")}`,
@@ -102,6 +104,7 @@ export function tableRequest({ editingTableId, form }) {
     : { path: "/api/manager/tables", options: { method: "POST", body } };
 }
 
+/** Request to delete a table. */
 export function deleteTableRequest(tableId) {
   return {
     path: `/api/manager/tables/${segment(tableId, "table")}`,

@@ -1,3 +1,5 @@
+/** Customer change-password page. */
+
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { useEffect, useState } from "react";
@@ -8,6 +10,7 @@ import { PasswordField } from "../../components/auth/FormField.jsx";
 import Notice from "../../components/auth/Notice.jsx";
 import { isAbortError, requestJson } from "../../lib/authApi.js";
 
+/** Customer change-password form. */
 export default function CustomerChangePasswordPage() {
   const navigate = useNavigate();
   const [

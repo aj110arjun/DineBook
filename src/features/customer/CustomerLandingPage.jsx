@@ -1,3 +1,5 @@
+/** Customer landing page: hero, cuisines and featured restaurants. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import PageTransition from "../../components/ui/PageTransition.jsx";
 import { usePageState } from "../../state/usePageState.js";
@@ -35,6 +37,7 @@ const cuisineMatches = {
   Korean: ["korean"],
 };
 
+/** Customer landing page. */
 export default function CustomerLandingPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();

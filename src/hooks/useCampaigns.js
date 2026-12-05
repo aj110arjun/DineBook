@@ -1,3 +1,5 @@
+/** TanStack Query hook for customer campaigns. */
+
 import { useQuery } from "@tanstack/react-query";
 import {
   campaignKeys,

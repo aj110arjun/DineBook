@@ -1,3 +1,5 @@
+/** Helper that adds staggered entrance delays to list items. */
+
 import { staggerDelay } from "../../lib/motion.js";
 
 /**

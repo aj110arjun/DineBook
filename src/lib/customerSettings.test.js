@@ -1,7 +1,9 @@
+/** Unit tests for account settings. */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createCustomerSettingsStore,
+  createAccountSettingsStore,
   DEFAULT_GENERAL,
   timezoneOptions,
   watchThemePreference,
@@ -30,7 +32,7 @@ const deferred = () => {
 test("deduplicates concurrent loads and exposes retryable errors without invented settings", async () => {
   const response = deferred();
   let count = 0;
-  const store = createCustomerSettingsStore(() => {
+  const store = createAccountSettingsStore(() => {
     count++;
     return response.promise;
   });
@@ -60,7 +62,7 @@ test("switches wait for confirmation, duplicate saves are prevented, and a reloa
     }
     return structuredClone(saved);
   };
-  const store = createCustomerSettingsStore(request);
+  const store = createAccountSettingsStore(request);
   await store.load();
   const saving = store.save("notifications", "email_enabled", false);
   assert.equal(store.getSnapshot().settings.notifications.email_enabled, true);
@@ -73,7 +75,7 @@ test("switches wait for confirmation, duplicate saves are prevented, and a reloa
   assert.equal(await saving, true);
   assert.equal(store.getSnapshot().settings.notifications.email_enabled, false);
   assert.equal(calls.length, 2);
-  const refreshed = createCustomerSettingsStore(request);
+  const refreshed = createAccountSettingsStore(request);
   await refreshed.load();
   assert.equal(
     refreshed.getSnapshot().settings.notifications.email_enabled,
@@ -88,7 +90,7 @@ test("failed saves restore the confirmed switch value and optimistic appearance"
     ["general", "theme", "dark"],
   ]) {
     const response = deferred();
-    const store = createCustomerSettingsStore(async (_path, options) =>
+    const store = createAccountSettingsStore(async (_path, options) =>
       options ? response.promise : defaults(),
     );
     await store.load();
@@ -105,8 +107,8 @@ test("failed saves restore the confirmed switch value and optimistic appearance"
 
 test("a late response from another customer's store cannot change the active account", async () => {
   const response = deferred();
-  const previous = createCustomerSettingsStore(() => response.promise);
-  const active = createCustomerSettingsStore(async () => defaults());
+  const previous = createAccountSettingsStore(() => response.promise);
+  const active = createAccountSettingsStore(async () => defaults());
   const loading = previous.load();
   await active.load();
   response.resolve({
@@ -212,7 +214,7 @@ test("timezone options contain valid IANA identifiers and UTC", () => {
 test("manager settings reuse the store with manager-scoped API paths", async () => {
   const calls = [];
   let response = defaults();
-  const store = createCustomerSettingsStore(async (path, options) => {
+  const store = createAccountSettingsStore(async (path, options) => {
     calls.push([path, options]);
     if (options)
       response = {
@@ -230,12 +232,12 @@ test("manager settings reuse the store with manager-scoped API paths", async () 
 
 test("manager responses cannot change a customer or a later manager's store", async () => {
   const pending = deferred();
-  const oldManager = createCustomerSettingsStore(
+  const oldManager = createAccountSettingsStore(
     () => pending.promise,
     "/api/manager/settings",
   );
-  const customer = createCustomerSettingsStore(async () => defaults());
-  const newManager = createCustomerSettingsStore(
+  const customer = createAccountSettingsStore(async () => defaults());
+  const newManager = createAccountSettingsStore(
     async () => defaults(),
     "/api/manager/settings",
   );
@@ -265,7 +267,7 @@ test("chef settings persist through the chef API and isolate late responses from
       };
     return structuredClone(saved);
   };
-  const chef = createCustomerSettingsStore(request, "/api/chef/settings");
+  const chef = createAccountSettingsStore(request, "/api/chef/settings");
   await chef.load();
   await chef.save("general", "theme", "dark");
   await chef.save("notifications", "in_app_enabled", false);
@@ -274,7 +276,7 @@ test("chef settings persist through the chef API and isolate late responses from
     "/api/chef/settings/general",
     "/api/chef/settings/notifications",
   ]);
-  const refreshed = createCustomerSettingsStore(request, "/api/chef/settings");
+  const refreshed = createAccountSettingsStore(request, "/api/chef/settings");
   await refreshed.load();
   assert.equal(refreshed.getSnapshot().settings.general.theme, "dark");
   assert.equal(
@@ -283,16 +285,13 @@ test("chef settings persist through the chef API and isolate late responses from
   );
 
   const pending = deferred();
-  const previous = createCustomerSettingsStore(
+  const previous = createAccountSettingsStore(
     () => pending.promise,
     "/api/chef/settings",
   );
   const loading = previous.load();
   const accounts = ["chef", "manager", "customer"].map((role) =>
-    createCustomerSettingsStore(
-      async () => defaults(),
-      `/api/${role}/settings`,
-    ),
+    createAccountSettingsStore(async () => defaults(), `/api/${role}/settings`),
   );
   await Promise.all(accounts.map((store) => store.load()));
   pending.resolve({
@@ -314,7 +313,7 @@ test("admin settings use admin endpoints and isolate late responses from other a
       saved = { ...saved, [section]: { ...saved[section], ...options.body } };
     return structuredClone(saved);
   };
-  const admin = createCustomerSettingsStore(request, "/api/admin/settings");
+  const admin = createAccountSettingsStore(request, "/api/admin/settings");
   await admin.load();
   await admin.save("general", "theme", "dark");
   await admin.save("notifications", "approval_updates", false);
@@ -323,7 +322,7 @@ test("admin settings use admin endpoints and isolate late responses from other a
     "/api/admin/settings/general",
     "/api/admin/settings/notifications",
   ]);
-  const refreshed = createCustomerSettingsStore(request, "/api/admin/settings");
+  const refreshed = createAccountSettingsStore(request, "/api/admin/settings");
   await refreshed.load();
   assert.equal(refreshed.getSnapshot().settings.general.theme, "dark");
   assert.equal(
@@ -332,16 +331,13 @@ test("admin settings use admin endpoints and isolate late responses from other a
   );
 
   const response = deferred();
-  const oldAdmin = createCustomerSettingsStore(
+  const oldAdmin = createAccountSettingsStore(
     () => response.promise,
     "/api/admin/settings",
   );
   const loading = oldAdmin.load();
   const accounts = ["admin", "customer", "manager", "chef"].map((role) =>
-    createCustomerSettingsStore(
-      async () => defaults(),
-      `/api/${role}/settings`,
-    ),
+    createAccountSettingsStore(async () => defaults(), `/api/${role}/settings`),
   );
   await Promise.all(accounts.map((store) => store.load()));
   response.resolve(saved);

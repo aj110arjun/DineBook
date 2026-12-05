@@ -1,6 +1,9 @@
+/** Layout for the chef sign-in page. */
+
 import { ChefHat, Utensils } from "lucide-react";
 import { Link } from "react-router-dom";
 
+/** Render the chef sign-in layout around the form. */
 export default function ChefAuthLayout({ children }) {
   return (
     <main className="auth-shell manager-auth-shell chef-auth-shell">

@@ -1,3 +1,5 @@
+/** Redux slice for queued notification toasts. */
+
 import { createSlice } from "@reduxjs/toolkit";
 
 const notificationToasts = createSlice({

@@ -1,3 +1,5 @@
+/** Auto-growing chat input for AI support. */
+
 import { useEffect, useRef, useState } from "react";
 import { Send, Square } from "lucide-react";
 import {
@@ -11,6 +13,7 @@ function resizeInput(input) {
   input.style.height = `${Math.min(input.scrollHeight, 132)}px`;
 }
 
+/** Watch an input's width and call `resize` when it changes; returns a cleanup function. */
 export function observeInputWidth(input, resize) {
   let width = input.getBoundingClientRect().width;
   let frame = null;
@@ -33,6 +36,7 @@ export function observeInputWidth(input, resize) {
   };
 }
 
+/** Render the message input with send and stop controls. */
 export default function AIChatInput({
   id,
   chat,

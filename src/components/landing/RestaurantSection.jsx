@@ -1,3 +1,5 @@
+/** Landing-page section showing a list of restaurants. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import { ArrowRight, Utensils } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -5,6 +7,7 @@ import RevealOnScroll from "./RevealOnScroll.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 import RestaurantCard from "./RestaurantCard.jsx";
 
+/** Render a titled section of restaurant cards with loading and empty states. */
 export default function RestaurantSection({
   id,
   eyebrow,

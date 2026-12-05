@@ -1,3 +1,5 @@
+/** Render tests for the manager AI chat. */
+
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";

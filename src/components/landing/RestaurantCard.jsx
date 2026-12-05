@@ -1,3 +1,5 @@
+/** Restaurant card used on the landing and listing pages. */
+
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Heart, MapPin, Star } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -8,6 +10,7 @@ import {
   toggleSavedRestaurant,
 } from "../../lib/savedRestaurants.js";
 
+/** Render a restaurant card with save-for-later and a booking link. */
 export default function RestaurantCard({ restaurant, guests = 2 }) {
   const [saved, setSaved] = useState(() => isRestaurantSaved(restaurant.id));
   useEffect(() => {

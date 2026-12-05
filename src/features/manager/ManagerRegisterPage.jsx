@@ -1,3 +1,5 @@
+/** Multi-step manager (restaurant) registration with documents, location and images. */
+
 import { usePageState } from "../../state/usePageState.js";
 import {
   GEOCODING_BASE_URL,
@@ -250,6 +252,7 @@ function ReviewDocument({ label, file, required = false }) {
   );
 }
 
+/** Manager registration wizard. */
 export default function ManagerRegisterPage() {
   const [{ step }, { step: setStep }] = usePageState(
     "ManagerRegisterPage",

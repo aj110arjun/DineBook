@@ -1,3 +1,5 @@
+/* Ledger download buttons shared by the manager and admin ledgers. */
+
 .manager-ledger-downloads {
   display: grid;
   gap: 5px;

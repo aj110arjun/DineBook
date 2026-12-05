@@ -1,3 +1,5 @@
+/** Calendar view of a day's reservations and orders for managers. */
+
 import {
   CalendarDays,
   ChevronRight,
@@ -65,6 +67,7 @@ const tableLabel = (order) =>
     .join(", ") ||
   (order.service_type === "TAKEAWAY" ? "Takeaway" : "Not assigned");
 
+/** Merge reservations and orders into one time-ordered activity list. */
 export function buildCalendarActivities(reservations, orders) {
   const activities = [
     ...reservations.map((item) => ({
@@ -86,6 +89,7 @@ export function buildCalendarActivities(reservations, orders) {
   ];
 }
 
+/** Render an order card in the calendar list. */
 export function ManagerCalendarOrderCard({ order, selected, onSelect }) {
   const count = itemCount(order);
   return (
@@ -145,6 +149,7 @@ export function ManagerCalendarOrderCard({ order, selected, onSelect }) {
   );
 }
 
+/** Show one order's items, tables and payment in the calendar details panel. */
 export function ManagerCalendarOrderDetails({ order, dateLabel }) {
   const count = itemCount(order);
   const floors = [

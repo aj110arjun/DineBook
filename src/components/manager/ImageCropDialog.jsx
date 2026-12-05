@@ -1,9 +1,12 @@
+/** Image cropping dialog used before uploading menu and branding images. */
+
 import { useEffect, useRef, useState } from "react";
 import { Image as ImageIcon, X } from "lucide-react";
 
 const BANNER_WIDTH = 1600;
 const BANNER_HEIGHT = 900;
 
+/** Let the user crop an image and return the cropped file. */
 export default function ImageCropDialog({
   file,
   onCancel,

@@ -1,8 +1,11 @@
+/** Item list for an order in manager views. */
+
 import { Utensils } from "lucide-react";
 import "../../assets/css/ManagerOrderItems.css";
 
 const money = (value) => `₹${Number(value || 0).toFixed(2)}`;
 
+/** Render an order's items with quantities, prices and coupon savings. */
 export default function ManagerOrderItems({ items = [], title }) {
   const count = items.reduce(
     (total, item) => total + Number(item.quantity || 0),

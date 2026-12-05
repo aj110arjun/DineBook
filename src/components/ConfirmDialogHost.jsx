@@ -1,3 +1,7 @@
+/**
+ * Renders the dialog requested through `confirmDialog()` so any module can ask for confirmation.
+ */
+
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import ConfirmActionDialog from "./ConfirmActionDialog.jsx";
@@ -7,6 +11,7 @@ import {
   subscribeToConfirm,
 } from "../lib/confirmDialog.js";
 
+/** Render the pending `confirmDialog()` request, if any. */
 export default function ConfirmDialogHost() {
   const request = useSyncExternalStore(subscribeToConfirm, getPendingConfirm);
   if (!request) return null;

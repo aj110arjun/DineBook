@@ -1,3 +1,5 @@
+/** Unit tests for restaurant profile helpers. */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import {

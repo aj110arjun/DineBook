@@ -1,3 +1,5 @@
+/** Restaurant details section on the manager profile, with edit and branding upload. */
+
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, MapPin, Pencil, ShieldCheck, Store } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -24,6 +26,7 @@ const documentLabels = {
   OWNER_IDENTITY: "Owner identity",
 };
 
+/** Show and edit the restaurant's public details and branding image. */
 export default function RestaurantInformation({
   restaurant,
   onPersist,

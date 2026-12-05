@@ -1,3 +1,5 @@
+/** Customer settings page. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { useSelector } from "react-redux";
 import {
@@ -123,6 +125,7 @@ const groups = [
   ],
 ];
 
+/** Customer settings sections: general preferences, notifications and password. */
 export function CustomerSettingsContent({ preferences, user }) {
   const { settings, loading, pending, error, success, load, save } =
     preferences;
@@ -222,6 +225,7 @@ export function CustomerSettingsContent({ preferences, user }) {
   );
 }
 
+/** Customer settings page. */
 export default function CustomerSettingsPage() {
   const user = useSelector((state) => state.customerSession.user);
   const preferences = useCustomerPreferences();

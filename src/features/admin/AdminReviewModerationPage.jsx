@@ -1,3 +1,5 @@
+/** Admin review moderation queue. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -32,6 +34,7 @@ function splitReviewAtReportedQuotes(content, explanation) {
   return content.split(new RegExp("(" + alternatives.join("|") + ")"));
 }
 
+/** List reported reviews and hide, restore or dismiss them with a reason. */
 export default function AdminReviewModerationPage() {
   const [
     { data, loading, error, actionError, busy, query, refresh, reasons },

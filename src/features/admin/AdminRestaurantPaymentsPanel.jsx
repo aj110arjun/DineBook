@@ -1,3 +1,5 @@
+/** Restaurant payments and transactions panel used on admin pages. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -13,6 +15,10 @@ import CustomDatePicker from "../../components/CustomDatePicker.jsx";
 import { readableId } from "../../lib/transactionInvoicePdf.js";
 import { requestJson } from "../../lib/authApi.js";
 
+/**
+ * Filterable, paginated transaction list for one restaurant or all restaurants, with invoice
+ * download.
+ */
 export default function AdminRestaurantPaymentsPanel({ restaurantId }) {
   const [
     {

@@ -1,3 +1,5 @@
+/** Interactive floor-plan picker for choosing one or more tables. */
+
 import { useRef, useState } from "react";
 import "../assets/css/TableFloorPicker.css";
 import useChangeFlag from "../hooks/useChangeFlag.js";
@@ -21,6 +23,10 @@ const money = (amount) =>
     currency: "INR",
   }).format(amount);
 
+/**
+ * Show the floor plan and let the user pick tables, keeping the selection valid for the party
+ * size.
+ */
 export default function TableFloorPicker({
   tables,
   selectedIds,

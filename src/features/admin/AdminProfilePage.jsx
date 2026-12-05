@@ -1,3 +1,5 @@
+/** Admin profile page. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -11,6 +13,7 @@ import { requestJson } from "../../lib/authApi.js";
 import { usePageState } from "../../state/usePageState.js";
 import "../../assets/css/ManagerProfilePage.css";
 
+/** Load and edit the signed-in admin's profile. */
 export default function AdminProfilePage() {
   const { admin, updateAdminProfile, clearAdmin } = useAdminSession();
 

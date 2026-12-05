@@ -1,3 +1,6 @@
+/** Table layout helpers for the floor plan. */
+
+/** Return true when the table has a grid position. */
 export function hasTablePosition(table) {
   return Number.isInteger(table.grid_row) && Number.isInteger(table.grid_col);
 }

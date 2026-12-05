@@ -1,3 +1,5 @@
+/** Customer reservation booking page: date, time, party size, seating and fee. */
+
 import { journeyReference } from "../../lib/bookingReference.js";
 import { BookingReferenceChip } from "../../components/bookings/BookingDetailView.jsx";
 import { usePageState } from "../../state/usePageState.js";
@@ -255,6 +257,7 @@ function makePassImage(qrData, reservation, restaurant) {
   });
 }
 
+/** Reservation booking form for one restaurant. */
 export default function CustomerReservationPage() {
   const { restaurantId } = useParams();
   // Server-quoted campaign discount on the reservation fee (preview only; the API re-prices it).

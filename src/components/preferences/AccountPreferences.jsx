@@ -1,3 +1,8 @@
+/**
+ * Account preferences (theme, language, date and time formats) for the signed-in user of any
+ * portal.
+ */
+
 import {
   createContext,
   useContext,
@@ -19,6 +24,7 @@ import { setAccountDateTimePreferences } from "../../lib/localDate.js";
 import { clearCustomerSession } from "../../state/customerSession.js";
 
 const AccountPreferences = createContext(null);
+/** Return the account preferences context. */
 export const useAccountPreferences = () => useContext(AccountPreferences);
 
 function deviceTheme() {
@@ -29,6 +35,7 @@ function deviceTheme() {
   }
 }
 
+/** Load and apply the signed-in user's display preferences across the app. */
 export default function AccountPreferencesProvider({ children }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();

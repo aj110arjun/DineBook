@@ -1,3 +1,5 @@
+/** Revenue trend chart on the admin dashboard. */
+
 import { useState } from "react";
 import {
   formatBucket,

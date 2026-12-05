@@ -1,3 +1,5 @@
+/** Unit tests for floor spatial helpers. */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { manhattanDistance, nearbyTableSuggestions } from "./floorSpatial.js";

@@ -1,3 +1,5 @@
+/** Campaign management API for admins and managers: list, save, toggle, delete and banners. */
+
 import { requestJson } from "../../../lib/authApi.js";
 import {
   campaignBannerPath,
@@ -7,11 +9,13 @@ import {
 } from "../../../lib/campaignRequests.js";
 import { queryKeys } from "../../../services/queryKeys.js";
 
+/** Query keys for managed campaigns. */
 export const campaignManagementKeys = {
   all: queryKeys.campaigns.all,
   list: (scope, filters = {}) => queryKeys.campaigns.managed(scope, filters),
 };
 
+/** List campaigns managed in the given scope (`admin` or `manager`). */
 export function listManagedCampaigns(scope, filters, { signal } = {}) {
   return requestJson(managedCampaignsPath(scope, filters), {
     signal,
@@ -19,6 +23,7 @@ export function listManagedCampaigns(scope, filters, { signal } = {}) {
   });
 }
 
+/** Create a campaign, or update it when `id` is given. */
 export function saveCampaign(scope, id, payload) {
   return requestJson(
     id ? managedCampaignPath(scope, id) : managementBase(scope),
@@ -30,6 +35,7 @@ export function saveCampaign(scope, id, payload) {
   );
 }
 
+/** Activate or deactivate a campaign. */
 export function setCampaignActive(scope, id, isActive) {
   return requestJson(managedCampaignPath(scope, id), {
     method: "PATCH",
@@ -38,6 +44,7 @@ export function setCampaignActive(scope, id, isActive) {
   });
 }
 
+/** Delete a campaign. */
 export function deleteCampaign(scope, id) {
   return requestJson(managedCampaignPath(scope, id), {
     method: "DELETE",
@@ -45,6 +52,7 @@ export function deleteCampaign(scope, id) {
   });
 }
 
+/** Upload a banner image for a campaign. */
 export function uploadCampaignBanner(scope, id, file) {
   const body = new FormData();
   body.append("image", file);
@@ -55,6 +63,7 @@ export function uploadCampaignBanner(scope, id, file) {
   });
 }
 
+/** Remove a campaign's banner image. */
 export function removeCampaignBanner(scope, id) {
   return requestJson(campaignBannerPath(scope, id), {
     method: "DELETE",

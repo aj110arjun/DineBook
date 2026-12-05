@@ -1,5 +1,8 @@
+/** Hook that delays a dismiss callback until the closing animation finishes. */
+
 import { useEffect, useRef, useState } from "react";
 
+/** Return `{ closing, dismiss }`; `dismiss` plays the exit animation before calling `onDismiss`. */
 export default function useAnimatedDismiss(onDismiss) {
   const [closing, setClosing] = useState(false);
   const timer = useRef(null);

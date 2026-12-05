@@ -1,3 +1,8 @@
+/**
+ * Reusable settings controls (toggles, selects) and the shared General settings section for every
+ * portal.
+ */
+
 import { useId, useMemo } from "react";
 import { Globe2, Monitor } from "lucide-react";
 import {
@@ -7,6 +12,7 @@ import {
 import { formatLocalDateTime } from "../../lib/localDate.js";
 import "../../assets/css/CustomerSettingsPage.css";
 
+/** Labelled on/off switch row for a single boolean preference. */
 export function ToggleSetting({
   label,
   help,
@@ -42,6 +48,7 @@ export function ToggleSetting({
   );
 }
 
+/** Labelled dropdown row for a single enumerated preference. */
 export function SelectSetting({
   label,
   help,
@@ -68,6 +75,7 @@ export function SelectSetting({
   );
 }
 
+/** General settings section (language, time zone, date format) shared by every portal. */
 export function GeneralSettingsSection({
   preferences,
   portal = "Customer Portal",

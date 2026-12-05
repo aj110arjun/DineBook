@@ -1,7 +1,10 @@
+/** Light/dark theme switch saved to the account preferences. */
+
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useAccountPreferences } from "./preferences/AccountPreferences.jsx";
 
+/** Toggle between light and dark themes. */
 export default function ThemeToggle() {
   const preferences = useAccountPreferences();
   const [error, setError] = useState("");

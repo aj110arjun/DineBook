@@ -1,3 +1,5 @@
+/** Customer wallet: balance, Razorpay top-up and wallet history. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDateTime } from "../../lib/localDate.js";
@@ -19,23 +21,9 @@ import Pagination from "../../components/Pagination.jsx";
 // Keeps the shared invoice styles at their established position in the CSS bundle.
 import "../../assets/css/TransactionInvoice.css";
 import "../../assets/css/CustomerProfilePage.css";
+import { loadRazorpayCheckout } from "../../lib/razorpayCheckout.js";
 
-function loadRazorpayCheckout() {
-  if (window.Razorpay) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    let script = document.querySelector("script[data-razorpay-checkout]");
-    if (!script) {
-      script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.async = true;
-      script.dataset.razorpayCheckout = "true";
-      document.body.appendChild(script);
-    }
-    script.addEventListener("load", resolve, { once: true });
-    script.addEventListener("error", reject, { once: true });
-  });
-}
-
+/** Customer wallet page with live balance updates. */
 export default function CustomerWalletPage() {
   const navigate = useNavigate();
   const [

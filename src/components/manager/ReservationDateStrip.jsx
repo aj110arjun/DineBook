@@ -1,3 +1,5 @@
+/** Horizontal date strip for picking a day in reservation and order calendars. */
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import "../../assets/css/ReservationDateStrip.css";
@@ -5,6 +7,7 @@ import "../../assets/css/ReservationDateStrip.css";
 const dateKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
+/** Render the days of a month with per-day counts and the selected day. */
 export default function ReservationDateStrip({
   month,
   selectedDate,

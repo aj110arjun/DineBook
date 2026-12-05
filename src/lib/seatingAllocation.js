@@ -15,6 +15,7 @@ export const OUTCOMES = Object.freeze({
   FULLY_BOOKED: "FULLY_BOOKED",
 });
 
+/** Display copy for each seating allocation outcome. */
 export const OUTCOME_COPY = Object.freeze({
   TABLE_CONFIRMED: {
     label: "Table Confirmed",
@@ -103,6 +104,7 @@ export function allocationBadge(reservation) {
     : { label: "Flexi Seating · table to be assigned", tone: "info" };
 }
 
+/** Summarize a reservation's flexi seating allocation. */
 export function seatingSummary(reservation) {
   if (reservation?.allocation_type !== "FLEXI") return null;
   return reservation.seating_status === "ASSIGNED"
@@ -122,6 +124,7 @@ export const QUEUE_STATUS = Object.freeze({
   REMOVED: { label: "Removed by the restaurant", tone: "danger" },
 });
 
+/** Return the label and tone for a queue entry status. */
 export function queueStatus(entry) {
   return (
     QUEUE_STATUS[entry?.status] || {
@@ -131,6 +134,7 @@ export function queueStatus(entry) {
   );
 }
 
+/** Return true when a queue entry is waiting or has an open offer. */
 export function isActiveQueueEntry(entry) {
   return entry?.status === "WAITING" || entry?.status === "OFFERED";
 }
@@ -149,6 +153,7 @@ export function serverClockOffset(serverNow, nowMs = Date.now()) {
   return Number.isNaN(server) ? 0 : server - nowMs;
 }
 
+/** Format a countdown in seconds as `mm:ss`. */
 export function formatCountdown(seconds) {
   const total = Math.max(0, Math.floor(Number(seconds) || 0));
   const minutes = Math.floor(total / 60);
@@ -156,6 +161,7 @@ export function formatCountdown(seconds) {
   return `${minutes}:${rest}`;
 }
 
+/** Describe a waiting party's position in the queue. */
 export function queuePositionText(entry) {
   if (entry?.status !== "WAITING" || !entry.position) return "";
   const of = entry.waiting_total ? ` of ${entry.waiting_total}` : "";
@@ -172,6 +178,7 @@ function segment(id) {
   return encodeURIComponent(String(id));
 }
 
+/** Request to join the table queue. */
 export function joinQueueRequest({
   restaurantId,
   date,
@@ -198,14 +205,12 @@ export function joinQueueRequest({
   };
 }
 
+/** API path for the customer's queue entries. */
 export function myQueuePath(scope = "active") {
   return `${CUSTOMER_QUEUE}?scope=${scope === "all" ? "all" : "active"}`;
 }
 
-export function queueEntryPath(entryId) {
-  return `${CUSTOMER_QUEUE}/${segment(entryId)}`;
-}
-
+/** Request to leave the queue. */
 export function leaveQueueRequest(entryId) {
   return {
     path: `${CUSTOMER_QUEUE}/${segment(entryId)}/leave`,
@@ -213,6 +218,7 @@ export function leaveQueueRequest(entryId) {
   };
 }
 
+/** Request to decline a table offer. */
 export function declineOfferRequest(entryId) {
   return {
     path: `${CUSTOMER_QUEUE}/${segment(entryId)}/decline`,
@@ -220,6 +226,7 @@ export function declineOfferRequest(entryId) {
   };
 }
 
+/** Request to accept a table offer with the given payment method. */
 export function acceptOfferRequest(entryId, paymentMethod = "WALLET") {
   const method = paymentMethod === "RAZORPAY" ? "RAZORPAY" : "WALLET";
   return {
@@ -228,6 +235,7 @@ export function acceptOfferRequest(entryId, paymentMethod = "WALLET") {
   };
 }
 
+/** Request to change queue notification settings. */
 export function queueNotificationsRequest(entryId, changes) {
   const body = {};
   if (typeof changes?.notifyInApp === "boolean")
@@ -240,6 +248,7 @@ export function queueNotificationsRequest(entryId, changes) {
   };
 }
 
+/** API path for a reservation's seating timeline. */
 export function reservationTimelinePath(reservationId, { staff = false } = {}) {
   const base = staff
     ? "/api/manager/reservations"
@@ -257,10 +266,12 @@ export function managerQueuePath({ date, scope = "active" } = {}) {
   return `${MANAGER_QUEUE}?${params}`;
 }
 
+/** API path for recent queue promotions. */
 export function managerPromotionsPath(limit = 50) {
   return `${MANAGER_QUEUE}/promotions?limit=${Number(limit) || 50}`;
 }
 
+/** Request to promote a queue entry. */
 export function managerPromoteRequest(entryId) {
   return {
     path: `${MANAGER_QUEUE}/${segment(entryId)}/promote`,
@@ -268,6 +279,7 @@ export function managerPromoteRequest(entryId) {
   };
 }
 
+/** Request to remove a queue entry with a reason. */
 export function managerRemoveRequest(entryId, reason) {
   const text = String(reason ?? "").trim();
   return {
@@ -276,6 +288,7 @@ export function managerRemoveRequest(entryId, reason) {
   };
 }
 
+/** Request to change a queue entry's priority. */
 export function managerPriorityRequest(entryId, priority) {
   return {
     path: `${MANAGER_QUEUE}/${segment(entryId)}/priority`,
@@ -283,6 +296,7 @@ export function managerPriorityRequest(entryId, priority) {
   };
 }
 
+/** API path for the seating policy. */
 export const POLICY_PATH = `${MANAGER_SEATING}/policy`;
 
 const POLICY_FIELDS = [
@@ -308,6 +322,7 @@ export function policyUpdateRequest(form) {
   return { path: POLICY_PATH, options: { method: "PUT", body } };
 }
 
+/** API path for seating capacity on a date. */
 export function capacityPath(date, durationMinutes = 90) {
   const params = new URLSearchParams({
     date,
@@ -316,6 +331,7 @@ export function capacityPath(date, durationMinutes = 90) {
   return `${MANAGER_SEATING}/capacity?${params}`;
 }
 
+/** Request to assign tables to a reservation. */
 export function assignSeatingRequest(reservationId, tableIds) {
   const ids = [...new Set((tableIds || []).filter(Boolean).map(String))];
   if (!ids.length) throw new Error("Select at least one table.");

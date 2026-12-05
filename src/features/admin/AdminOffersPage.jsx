@@ -1,3 +1,5 @@
+/** Admin overview of coupons across all restaurants. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -8,6 +10,7 @@ import { useEffect } from "react";
 import AdminLayout from "../../components/admin/AdminLayout.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
+/** Admin coupons page with tabs, search and filters. */
 export default function AdminOffersPage() {
   const [
     {

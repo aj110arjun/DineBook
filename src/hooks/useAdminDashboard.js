@@ -1,3 +1,5 @@
+/** TanStack Query hook for one admin dashboard resource. */
+
 import { useQuery } from "@tanstack/react-query";
 import {
   adminDashboardKeys,

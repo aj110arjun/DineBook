@@ -1,3 +1,5 @@
+/** Customer transaction history. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -24,6 +26,7 @@ const statusLabel = (value) =>
     .toLowerCase()
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+/** Paginated, filterable list of the customer's transactions. */
 export default function CustomerTransactionsPage() {
   const navigate = useNavigate();
   const [

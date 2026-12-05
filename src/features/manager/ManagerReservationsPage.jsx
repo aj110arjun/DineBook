@@ -1,3 +1,5 @@
+/** Manager reservations: list, filters, infinite scroll and reservation actions. */
+
 import {
   bookingRoute,
   journeyReference,
@@ -174,6 +176,7 @@ const consolidateDeskOrderLines = (lines) => {
   }));
 };
 
+/** Manager reservations page. */
 export default function ManagerReservationsPage() {
   const reservationListScrollRef = useRef(null);
   const loadingNextPageRef = useRef(false);

@@ -1,3 +1,5 @@
+/** Unit tests for the shared campaign clock. */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createSecondClock } from "./campaignClock.js";

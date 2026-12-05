@@ -1,3 +1,5 @@
+/** Chef settings page. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { Bell, CreditCard, ShieldCheck, UtensilsCrossed } from "lucide-react";
 import Notice from "../../components/auth/Notice.jsx";
@@ -66,6 +68,7 @@ const groups = [
   ],
 ];
 
+/** Chef settings sections: general preferences and password. */
 export function ChefSettingsContent({ preferences }) {
   const { settings, loading, pending, error, success, load, save } =
     preferences;
@@ -164,6 +167,7 @@ export function ChefSettingsContent({ preferences }) {
   );
 }
 
+/** Chef settings page. */
 export default function ChefSettingsPage() {
   const preferences = useAccountPreferences();
   return (

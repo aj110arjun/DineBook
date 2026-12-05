@@ -1,3 +1,5 @@
+/** Manager panel for transferring wallet funds to chefs. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
@@ -9,6 +11,7 @@ import { useRealtimeEvents } from "../../lib/useRealtimeEvents.js";
 const money = (amount) =>
   `₹${Number(amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+/** Chef wallet transfer form and history; each transfer carries an idempotency key. */
 export default function ManagerChefWalletTransfers() {
   const [
     { data, wallet, chefId, amount, idempotencyKey, error, notice, saving },

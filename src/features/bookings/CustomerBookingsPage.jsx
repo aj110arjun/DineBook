@@ -1,3 +1,5 @@
+/** Customer list of all bookings. */
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CalendarCheck } from "lucide-react";

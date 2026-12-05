@@ -1,3 +1,5 @@
+/** Campaign management table and actions for managers and admins. */
+
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Power, Search, Trash2 } from "lucide-react";

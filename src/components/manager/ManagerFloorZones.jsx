@@ -1,3 +1,5 @@
+/** Floor zones editor: groups tables by zone with zone actions. */
+
 import { Pencil, PlusCircle, Trash2 } from "lucide-react";
 
 const labels = {
@@ -8,6 +10,7 @@ const labels = {
   inactive: "Inactive",
 };
 
+/** Render a floor's zones and their tables, with optional filtering. */
 export default function ManagerFloorZones({
   floor,
   tables,

@@ -1,6 +1,9 @@
+/** Ledger export helpers: formats, period labels, errors and downloads. */
+
 import axios from "axios";
 import { API_BASE } from "./authApi.js";
 
+/** Ledger export formats and their labels. */
 export const LEDGER_FORMATS = [
   ["pdf", "PDF"],
   ["xlsx", "Excel"],
@@ -24,11 +27,13 @@ const LEDGERS = {
   },
 };
 
+/** Format a ledger period for display. */
 export function formatLedgerPeriod(period) {
   const date = (value) => value.split("-").reverse().join("/");
   return `${date(period.start_date)} to ${date(period.end_date)}`;
 }
 
+/** Return a user-facing message for a failed ledger export. */
 export function ledgerError(reason, scope = "manager") {
   if (reason.status === 401)
     return "Your session has expired. Please sign in again.";
@@ -39,6 +44,7 @@ export function ledgerError(reason, scope = "manager") {
   return `The ${LEDGERS[scope].label} is unavailable. Please try again.`;
 }
 
+/** Fetch a ledger export file for a period and format. */
 export async function fetchLedgerExport(
   period,
   format,
@@ -90,6 +96,7 @@ export async function fetchLedgerExport(
   };
 }
 
+/** Download a ledger export file for a period and format. */
 export async function downloadLedger(
   period,
   format,

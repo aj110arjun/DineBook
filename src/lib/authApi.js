@@ -1,3 +1,7 @@
+/**
+ * HTTP client for the DineBook API: JSON and blob requests, cookie auth and error normalization.
+ */
+
 import axios from "axios";
 import { queryClient } from "../app/queryClient.js";
 
@@ -10,6 +14,7 @@ export const API_BASE = (import.meta.env?.VITE_API_URL || "").replace(
   "",
 );
 
+/** Message shown when the API cannot be reached. */
 export const NETWORK_ERROR_MESSAGE =
   "Can’t reach DineBook right now. Check that the service is running and try again.";
 

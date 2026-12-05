@@ -1,3 +1,5 @@
+/** Orders list shared by the customer, manager, chef and admin portals. */
+
 import PageTransition from "../../components/ui/PageTransition.jsx";
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
@@ -67,6 +69,7 @@ const statusLabel = (status) =>
 const dateKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
+/** Orders page for the given portal `mode`, with filters and pagination. */
 export default function OrdersPage({ mode = "customer" }) {
   const location = useLocation();
   const navigate = useNavigate();

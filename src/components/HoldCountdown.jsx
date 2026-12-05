@@ -1,3 +1,5 @@
+/** Countdown to the expiry of a held table, using server-corrected time. */
+
 import { useEffect } from "react";
 import { Clock } from "lucide-react";
 import "../assets/css/HoldCountdown.css";

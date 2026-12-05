@@ -5,7 +5,9 @@
  */
 
 export const CAMPAIGN_TIMEZONE = "Asia/Kolkata"; // RESTAURANT_TIMEZONE on the backend
+/** Time zone label shown next to campaign times. */
 export const CAMPAIGN_TIMEZONE_LABEL = "India Standard Time (IST)";
+/** Campaign types and their display labels. */
 export const CAMPAIGN_TYPES = [
   ["FESTIVAL", "Festival"],
   ["SEASONAL", "Seasonal"],
@@ -14,7 +16,9 @@ export const CAMPAIGN_TYPES = [
   ["RESTAURANT", "Restaurant promotion"],
   ["CUSTOM", "Custom"],
 ];
+/** Campaign statuses accepted by the management list filter. */
 export const CAMPAIGN_STATUSES = ["SCHEDULED", "ACTIVE", "EXPIRED", "INACTIVE"];
+/** Allowed coupon code format (3–40 letters, digits, `_` or `-`). */
 export const COUPON_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/;
 
 const PUBLIC_CAMPAIGNS = "/api/customer/campaigns";
@@ -29,6 +33,7 @@ function idSegment(id) {
   return encodeURIComponent(String(id));
 }
 
+/** API path for public campaigns with filters and pagination. */
 export function publicCampaignsPath({
   status = "CURRENT",
   restaurantId,
@@ -44,8 +49,7 @@ export function publicCampaignsPath({
   return `${PUBLIC_CAMPAIGNS}?${query}`;
 }
 
-export const publicCampaignPath = (id) =>
-  `${PUBLIC_CAMPAIGNS}/${idSegment(id)}`;
+/** API path for the campaign fee quote. */
 export const campaignQuotePath = () => `${PUBLIC_CAMPAIGNS}/quote`;
 
 /** Body for POST /api/customer/campaigns/quote (fee is priced on the server). */
@@ -77,12 +81,14 @@ export function reservationCampaignFields(appliedCampaign) {
   };
 }
 
+/** Return the management API base path for a scope; throws for unknown scopes. */
 export function managementBase(scope) {
   const base = MANAGEMENT_BASE[scope];
   if (!base) throw new Error(`Unknown campaign scope: ${scope}`);
   return base;
 }
 
+/** API path for listing managed campaigns with filters and pagination. */
 export function managedCampaignsPath(
   scope,
   { status, search, page = 1, pageSize = 20, audience } = {},
@@ -98,8 +104,10 @@ export function managedCampaignsPath(
   return `${managementBase(scope)}?${query}`;
 }
 
+/** API path for one managed campaign. */
 export const managedCampaignPath = (scope, id) =>
   `${managementBase(scope)}/${idSegment(id)}`;
+/** API path for a managed campaign's banner. */
 export const campaignBannerPath = (scope, id) =>
   `${managedCampaignPath(scope, id)}/banner`;
 
@@ -157,6 +165,7 @@ export function isoToWallTime(value, timeZone = CAMPAIGN_TIMEZONE) {
   return local.toISOString().slice(0, 16);
 }
 
+/** Return an empty campaign form. */
 export function emptyCampaignForm() {
   return {
     title: "",
@@ -177,6 +186,7 @@ export function emptyCampaignForm() {
   };
 }
 
+/** Convert a campaign from the API into form values. */
 export function campaignToForm(campaign) {
   const text = (value) =>
     value === null || value === undefined ? "" : String(value);

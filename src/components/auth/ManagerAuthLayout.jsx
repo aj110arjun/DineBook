@@ -1,6 +1,9 @@
+/** Layout for the manager sign-in and registration pages. */
+
 import { CalendarDays, Store, Utensils } from "lucide-react";
 import { Link } from "react-router-dom";
 
+/** Render the manager auth layout around the form. */
 export default function ManagerAuthLayout({ children }) {
   return (
     <main className="auth-shell manager-auth-shell">

@@ -1,3 +1,5 @@
+/** Customer email verification page (one-time code entry and resend). */
+
 import { usePageState } from "../../state/usePageState.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
 import { useEffect, useRef, useState } from "react";
@@ -7,6 +9,7 @@ import AuthLayout from "../../components/auth/AuthLayout.jsx";
 import Notice from "../../components/auth/Notice.jsx";
 import { requestJson } from "../../lib/authApi.js";
 
+/** Verify the customer's email with a one-time code, with resend support. */
 export default function CustomerEmailVerificationPage() {
   const location = useLocation();
   const navigate = useNavigate();

@@ -1,3 +1,5 @@
+/** Manager dashboard: live operations, revenue, reservations, reviews and customers. */
+
 import { journeyReference } from "../../lib/bookingReference.js";
 import AnimatedNumber from "../../components/motion/AnimatedNumber.jsx";
 import LoadingState, {
@@ -79,6 +81,7 @@ const distribution = (items) =>
     color: STATUS_COLORS[status],
   }));
 
+/** Manager dashboard page with period filters and live updates. */
 export default function ManagerDashboardPage() {
   const navigate = useNavigate();
   const [filters, set] = usePageState("ManagerDashboardFilters", () => {
@@ -156,9 +159,9 @@ export default function ManagerDashboardPage() {
             },
             {
               icon: Tag,
-              title: "Create an offer",
-              detail: "Share a deal with guests",
-              path: "/manager/offers",
+              title: "Create a coupon",
+              detail: "Share a promo code with guests",
+              path: "/manager/coupons",
             },
             {
               icon: Table2,
@@ -301,6 +304,7 @@ export default function ManagerDashboardPage() {
   );
 }
 
+/** Loading, error and empty feedback for the manager dashboard. */
 export function DashboardFeedback({
   error,
   loading,
@@ -342,6 +346,7 @@ function useDashboardPanels() {
   return panelsRef;
 }
 
+/** Skeleton layout for the manager dashboard. */
 export function DashboardSkeleton() {
   const panelsRef = useDashboardPanels();
   const panel = (title, subtitle, children, action) => (
@@ -532,6 +537,7 @@ export function DashboardSkeleton() {
   );
 }
 
+/** Render the manager dashboard panels from the dashboard response. */
 export function DashboardContent({ data, sort, setSort, navigate }) {
   const { overview, operations, period, live, revenue, reviews, customers } =
     data;

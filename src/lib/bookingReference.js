@@ -17,6 +17,7 @@
 const STORED = /^[A-Z0-9]{10,16}$/;
 const LENGTHS = new Set([10, 12]);
 
+/** Example booking reference shown in input placeholders. */
 export const REFERENCE_EXAMPLE = "7K92M4X8P6QR";
 
 /** The stored form of a typed or pasted reference, or null when it cannot be one. */
@@ -66,6 +67,7 @@ export function orderTitle(order) {
   return id ? `Order #${id.slice(0, 8).toUpperCase()}` : "Order";
 }
 
+/** Display label and tone for each booking status. */
 export const BOOKING_STATUS = Object.freeze({
   AWAITING_PAYMENT: { label: "Awaiting payment", tone: "warning" },
   BOOKED: { label: "Booked", tone: "info" },
@@ -76,6 +78,7 @@ export const BOOKING_STATUS = Object.freeze({
   EXPIRED: { label: "Expired", tone: "neutral" },
 });
 
+/** Return the label and tone for a booking status, with a neutral fallback. */
 export function bookingStatus(status) {
   return BOOKING_STATUS[status] || { label: status || "", tone: "neutral" };
 }
@@ -123,6 +126,7 @@ export function bookingStory(detail) {
   return "none";
 }
 
+/** Copy for each stage of a booking's food-order story. */
 export const STORY_COPY = Object.freeze({
   none: "No food ordered yet. Once you are checked in you can order from your table, and it will appear here.",
   preorder:
@@ -140,10 +144,12 @@ const segment = (value) => {
   return encodeURIComponent(String(value));
 };
 
+/** API path for the customer's paginated bookings. */
 export function myBookingsPath(page = 1, pageSize = 10) {
   return `/api/customer/bookings?page=${Number(page) || 1}&page_size=${Number(pageSize) || 10}`;
 }
 
+/** API path for one booking by reference for the given role. */
 export function bookingPath(reference, role = "customer") {
   const scope = ["customer", "manager", "chef", "admin"].includes(role)
     ? role
@@ -151,6 +157,7 @@ export function bookingPath(reference, role = "customer") {
   return `/api/${scope}/bookings/${segment(reference)}`;
 }
 
+/** Request (path and options) to check in a booking by reference. */
 export function checkInRequest(reference) {
   return {
     path: `/api/manager/bookings/${segment(reference)}/check-in`,
@@ -158,6 +165,7 @@ export function checkInRequest(reference) {
   };
 }
 
+/** In-app route for viewing a booking by reference as the given role. */
 export function bookingRoute(reference, role = "customer") {
   if (role === "manager") return `/manager/bookings?ref=${segment(reference)}`;
   if (role === "admin") return `/admin/bookings?ref=${segment(reference)}`;

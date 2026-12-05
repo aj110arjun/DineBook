@@ -1,5 +1,8 @@
+/** Route wrapper that keeps signed-in managers away from the manager sign-in page. */
+
 import PortalGuestOnlyRoute from "./PortalGuestOnlyRoute.jsx";
 
+/** Redirect signed-in managers to their dashboard; otherwise render the sign-in page. */
 export default function ManagerGuestOnlyRoute({ children }) {
   return (
     <PortalGuestOnlyRoute

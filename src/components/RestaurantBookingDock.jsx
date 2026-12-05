@@ -1,3 +1,8 @@
+/**
+ * Booking dock on the restaurant details page: date, time and guests, then on to the reservation
+ * flow.
+ */
+
 import { formatLocalDate, formatWallTime } from "../lib/localDate.js";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, X } from "lucide-react";
@@ -17,6 +22,7 @@ function today() {
   }).format(new Date());
 }
 
+/** Collect date, time and guests and start a reservation for the restaurant. */
 export default function RestaurantBookingDock({
   restaurant,
   open,

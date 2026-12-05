@@ -1,4 +1,7 @@
+/** Transaction invoice PDF generation. */
+
 import { formatLocalDateTime } from "./localDate.js";
+/** Format an id as a readable reference with a prefix. */
 export const readableId = (value, prefix) =>
   value
     ? `${prefix}-${String(value).replaceAll("-", "").slice(0, 8).toUpperCase()}`
@@ -191,6 +194,7 @@ function pageStream(commands) {
   return commands.join("\n");
 }
 
+/** Build a transaction invoice PDF. */
 export function createTransactionInvoicePdf(invoice = {}) {
   const prefix =
     invoice.transactionPrefix ||
@@ -468,6 +472,7 @@ export function createTransactionInvoicePdf(invoice = {}) {
   return new Blob([pdf], { type: "application/pdf" });
 }
 
+/** Return the download file name for a transaction invoice. */
 export function transactionInvoiceFilename(invoice = {}) {
   const prefix =
     invoice.transactionPrefix ||

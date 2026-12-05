@@ -1,3 +1,5 @@
+/** Admin review page for a single manager (restaurant) registration request. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDate, formatLocalDateTime } from "../../lib/localDate.js";
@@ -24,6 +26,7 @@ import AdminLayout from "../../components/admin/AdminLayout.jsx";
 import AdminActionConfirmModal from "../../components/admin/AdminActionConfirmModal.jsx";
 import AdminDocumentPreviewModal from "../../components/admin/AdminDocumentPreviewModal.jsx";
 
+/** Show a manager request with its documents and approve or reject it. */
 export default function AdminManagerRequestDetailsPage() {
   const navigate = useNavigate();
   const { requestId } = useParams();

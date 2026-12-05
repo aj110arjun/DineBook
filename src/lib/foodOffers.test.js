@@ -1,3 +1,5 @@
+/** Unit tests for coupon helpers. */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -15,7 +17,8 @@ const offer = {
   status: "ACTIVE",
   is_active: true,
   applicability: "RESTAURANT",
-  application_mode: "AUTOMATIC",
+  application_mode: "COUPON",
+  code: "SAVE10",
   discount_type: "PERCENTAGE",
   discount_percent: 10,
 };
@@ -68,9 +71,9 @@ test("scheduled, expired, exhausted and customer-limited offers are hidden", () 
   assert.equal(isCurrentOffer(offer, now), true);
 });
 
-test("coupons are distinct from automatic offers and use clear saving labels", () => {
-  assert.equal(isCoupon(offer), false);
-  assert.equal(isCoupon({ ...offer, application_mode: "COUPON" }), true);
+test("only coupon records count as coupons and use clear saving labels", () => {
+  assert.equal(isCoupon(offer), true);
+  assert.equal(isCoupon({ ...offer, application_mode: "AUTOMATIC" }), false);
   assert.equal(offerSavingLabel(offer), "10% off");
   assert.equal(
     offerSavingLabel({
@@ -82,7 +85,7 @@ test("coupons are distinct from automatic offers and use clear saving labels", (
   );
 });
 
-test("a food badge shows the highest automatic saving without stacking category and item offers", () => {
+test("food badges list every matching coupon and never legacy automatic offers", () => {
   const category = {
     ...offer,
     id: "category",
@@ -100,7 +103,7 @@ test("a food badge shows the highest automatic saving without stacking category 
   const dish = { ...food, variants: [{ price: 100, is_available: true }] };
   assert.deepEqual(
     displayOffersForFood([category, item], dish).map((row) => row.id),
-    ["item"],
+    ["category", "item"],
   );
   assert.deepEqual(
     displayOffersForFood([category, item], { ...dish, id: "salad" }).map(
@@ -110,24 +113,22 @@ test("a food badge shows the highest automatic saving without stacking category 
   );
   assert.deepEqual(
     displayOffersForFood(
-      [{ ...category, discount_percent: 40 }, item],
+      [{ ...category, application_mode: "AUTOMATIC" }, item],
       dish,
     ).map((row) => row.id),
-    ["category"],
+    ["item"],
   );
 });
 
-test("checkout marks all winning offers while keeping the total label clear", () => {
+test("checkout marks the applied coupon and labels it by title", () => {
   const result = {
     valid: true,
     offer: { id: "item", title: "Item deal" },
-    applied_offers: [
-      { id: "item", title: "Item deal" },
-      { id: "category", title: "Category deal" },
-    ],
+    applied_offers: [{ id: "item", title: "Item deal" }],
   };
-  assert.deepEqual(appliedOfferIds(result), ["item", "category"]);
-  assert.equal(appliedOfferLabel(result), "Automatic offers");
+  assert.deepEqual(appliedOfferIds(result), ["item"]);
+  assert.equal(appliedOfferLabel(result), "Item deal");
+  assert.equal(appliedOfferLabel({ valid: true }), "Coupon");
   assert.deepEqual(appliedOfferIds({ valid: false, offer: result.offer }), []);
   assert.equal(
     appliedOfferLabel({ valid: true, offer: result.offer }),

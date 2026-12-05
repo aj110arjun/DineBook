@@ -1,3 +1,5 @@
+/** Route guard for customer pages: checks the session and stores the customer in Redux. */
+
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { demoCustomer } from "../../data/demoCustomer.js";
@@ -18,6 +20,10 @@ function loadSession() {
   return pendingSession;
 }
 
+/**
+ * Render customer pages only for a signed-in customer; otherwise redirect to sign-in with a return
+ * path.
+ */
 export default function ProtectedRoute({ children }) {
   const location = useLocation();
   const dispatch = useDispatch();

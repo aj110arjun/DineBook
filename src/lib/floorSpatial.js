@@ -102,6 +102,7 @@ export function nearbyTableSuggestions(
   }));
 }
 
+/** Explain why a table is suggested for the remaining party size. */
 export function suggestionReason(
   { distance, coversRemaining, table },
   remaining,

@@ -1,3 +1,5 @@
+/* Interactive floor-plan table picker (BEM-style `floor-picker__*` classes). */
+
 .floor-picker {
   --table-accent: #a83250;
   --table-border: #bf687d;

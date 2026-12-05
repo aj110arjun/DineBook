@@ -1,3 +1,5 @@
+/** Create and edit form for promotional campaigns, with a live card preview. */
+
 import { useEffect, useId, useRef, useState } from "react";
 import { ImagePlus, Trash2, X } from "lucide-react";
 import {

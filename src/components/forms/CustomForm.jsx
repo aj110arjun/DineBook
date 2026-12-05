@@ -1,3 +1,5 @@
+/** Form wrapper with consistent client-side validation and error display. */
+
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getFormErrors } from "../../lib/formValidation.js";
@@ -46,6 +48,7 @@ function FieldError({ field, message }) {
     : null;
 }
 
+/** Render a form that validates fields before calling `onSubmit` and focuses the first error. */
 export default function CustomForm({
   children,
   onSubmit,

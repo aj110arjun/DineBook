@@ -1,3 +1,5 @@
+/** Lookup form that finds a booking by its reference for managers, chefs and admins. */
+
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import "../../assets/css/BookingReference.css";

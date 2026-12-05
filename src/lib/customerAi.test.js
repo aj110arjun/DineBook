@@ -1,3 +1,5 @@
+/** Unit tests for customer AI helpers. */
+
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { build } from "vite";

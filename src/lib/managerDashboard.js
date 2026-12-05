@@ -1,18 +1,16 @@
+/**
+ * Dashboard helpers: business time zone, period presets, validation, formatting and chart colors.
+ */
+
 import {
   formatLocalDate,
   formatLocalDateTime,
   getAccountDateTimePreferences,
 } from "./localDate.js";
 
+/** Time zone used for business dates on dashboards. */
 export const BUSINESS_TIMEZONE = "Asia/Kolkata";
-export const PERIOD_PRESETS = [
-  ["today", "Today"],
-  ["last7", "Last 7 Days"],
-  ["last30", "Last 30 Days"],
-  ["month", "This Month"],
-  ["year", "This Year"],
-  ["custom", "Custom Range"],
-];
+/** Period presets offered on the manager dashboard. */
 export const MANAGER_PERIOD_PRESETS = [
   ["last30", "30 days"],
   ["last90", "90 days"],
@@ -20,6 +18,7 @@ export const MANAGER_PERIOD_PRESETS = [
   ["lastyear", "1 year"],
   ["custom", "Custom"],
 ];
+/** Period presets offered on the admin dashboard. */
 export const ADMIN_PERIOD_PRESETS = [
   ["today", "Today"],
   ["last7", "Last 7 Days"],
@@ -32,6 +31,7 @@ export const ADMIN_PERIOD_PRESETS = [
   ["custom", "Custom Range"],
 ];
 
+/** Return today's date (`YYYY-MM-DD`) in the business time zone. */
 export function businessDate(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: BUSINESS_TIMEZONE,
@@ -43,6 +43,7 @@ export function businessDate(now = new Date()) {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
+/** Return the start and end dates for a period preset. */
 export function presetPeriod(preset, now = new Date()) {
   const end = businessDate(now);
   const day = new Date(`${end}T00:00:00Z`);
@@ -64,6 +65,7 @@ export function presetPeriod(preset, now = new Date()) {
   return { start_date: day.toISOString().slice(0, 10), end_date: end };
 }
 
+/** Validate a custom period and return an error message or an empty string. */
 export function validatePeriod(start, end, group = "auto") {
   const validDate = (value) =>
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -87,8 +89,11 @@ const currency = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 const numbers = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+/** Format an amount in Indian rupees. */
 export const formatCurrency = (value) => currency.format(Number(value || 0));
+/** Format a number with Indian digit grouping. */
 export const formatNumber = (value) => numbers.format(Number(value || 0));
+/** Format a date using the account preferences when available. */
 export const formatDate = (value) =>
   getAccountDateTimePreferences()
     ? formatLocalDate(value)
@@ -98,6 +103,7 @@ export const formatDate = (value) =>
         year: "numeric",
         timeZone: "UTC",
       }).format(new Date(`${value}T00:00:00Z`));
+/** Format a timestamp using the account preferences when available. */
 export const formatInstant = (value) =>
   getAccountDateTimePreferences()
     ? formatLocalDateTime(value)
@@ -112,11 +118,13 @@ export const formatInstant = (value) =>
             : `${value}Z`,
         ),
       );
+/** Turn an `UPPER_SNAKE` status into readable text. */
 export const statusLabel = (value) =>
   value
     .toLowerCase()
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
+/** Format a chart bucket label for the given grouping. */
 export function formatBucket(value, group) {
   if (group === "year") return value.slice(0, 4);
   const label = new Intl.DateTimeFormat("en-IN", {
@@ -127,12 +135,14 @@ export function formatBucket(value, group) {
   return group === "week" ? `Week of ${label}` : label;
 }
 
+/** Describe a metric's change against the previous period. */
 export function comparison(metric) {
   if (metric.change_percent === null) return "No previous baseline";
   const value = Number(metric.change_percent);
   return `${value > 0 ? "+" : ""}${formatNumber(value)}%`;
 }
 
+/** Chart colors for each status. */
 export const STATUS_COLORS = {
   COMPLETED: "#2d8737",
   CONFIRMED: "#2675c9",
@@ -147,6 +157,7 @@ export const STATUS_COLORS = {
   REJECTED: "#97314e",
   NO_SHOW: "#96755b",
 };
+/** Colors for chart series in order. */
 export const SERIES_COLORS = [
   "#7c2d3c",
   "#2675c9",
@@ -156,6 +167,7 @@ export const SERIES_COLORS = [
   "#398d89",
 ];
 
+/** Build a CSS conic gradient for a donut chart. */
 export function donutGradient(items) {
   const total = items.reduce((sum, item) => sum + Number(item.value), 0);
   if (!total) return "none";
@@ -173,67 +185,7 @@ export function donutGradient(items) {
 // (router prefix "/api/manager/dashboard" + GET "/overview"). The bare prefix returns 404.
 export const MANAGER_DASHBOARD_PATH = "/api/manager/dashboard/overview";
 
+/** Build the manager dashboard API URL for the given filters. */
 export function managerDashboardUrl(filters = {}) {
   return `${MANAGER_DASHBOARD_PATH}?${new URLSearchParams(filters)}`;
-}
-
-/** Latest request wins; same-query refreshes coalesce, and errors clear old data. */
-export function createDashboardLoader(
-  request,
-  onState,
-  endpoint = MANAGER_DASHBOARD_PATH,
-) {
-  let sequence = 0;
-  let pending = null;
-  let lastLoaded = 0;
-  let lastData = null;
-  let lastQuery = null;
-  const cancel = () => {
-    sequence += 1;
-    pending?.controller.abort();
-    pending = null;
-  };
-  return {
-    cancel,
-    get lastLoaded() {
-      return lastLoaded;
-    },
-    load(params) {
-      const query = new URLSearchParams(params).toString();
-      if (pending?.query === query) return pending.promise;
-      cancel();
-      const ticket = sequence;
-      const controller = new AbortController();
-      const retained = query === lastQuery ? lastData : null;
-      onState({ data: retained, loading: true, error: "" });
-      const promise = Promise.resolve()
-        .then(() =>
-          request(`${endpoint}?${query}`, {
-            signal: controller.signal,
-            fallbackMessage:
-              "The dashboard could not be loaded. Please try again.",
-          }),
-        )
-        .then((data) => {
-          if (ticket !== sequence) return;
-          lastLoaded = Date.now();
-          lastData = data;
-          lastQuery = query;
-          onState({ data, loading: false, error: "" });
-        })
-        .catch((error) => {
-          if (ticket !== sequence) return;
-          onState({
-            data: retained,
-            loading: false,
-            error: error.message || "The dashboard could not be loaded.",
-          });
-        })
-        .finally(() => {
-          if (ticket === sequence) pending = null;
-        });
-      pending = { query, promise, controller };
-      return promise;
-    },
-  };
 }

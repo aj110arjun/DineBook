@@ -1,3 +1,5 @@
+/** Hook that delays showing loading UI so quick loads do not flash a skeleton. */
+
 import { useEffect, useRef } from "react";
 
 // An empty successful response is loaded content too. A ref avoids an extra render.

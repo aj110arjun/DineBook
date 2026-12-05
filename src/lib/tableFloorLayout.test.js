@@ -1,3 +1,5 @@
+/** Unit tests for table floor layout. */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { displayTableLayout } from "./tableFloorLayout.js";

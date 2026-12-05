@@ -1,6 +1,9 @@
+/** Standard loading, refreshing, error and empty states used across pages. */
+
 import { RefreshCw, CircleAlert, Search } from "lucide-react";
 import { SkeletonPage } from "./Skeleton.jsx";
 
+/** Skeleton-based loading state; shows the error state instead when `error` is set. */
 export default function LoadingState({
   label = "Loading…",
   variant = "list",
@@ -31,6 +34,7 @@ export default function LoadingState({
     </div>
   );
 }
+/** Inline indicator shown while stale data is being refreshed in the background. */
 export function RefreshIndicator({
   active,
   label = "Updating… Showing the latest available information.",
@@ -42,6 +46,7 @@ export function RefreshIndicator({
     </p>
   ) : null;
 }
+/** Error message with an optional retry button. */
 export function ErrorState({
   message = "This information could not be loaded.",
   onRetry,
@@ -58,6 +63,7 @@ export function ErrorState({
     </div>
   );
 }
+/** Empty-state message with an optional call-to-action. */
 export function EmptyState({
   title = "No results yet",
   children,

@@ -1,3 +1,5 @@
+/** Unit tests for the customer session slice. */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { configureStore } from "@reduxjs/toolkit";

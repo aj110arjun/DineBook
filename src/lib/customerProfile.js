@@ -1,9 +1,14 @@
+/** Customer profile helpers: form drafts, normalization, validation and saving. */
+
+/** Largest allowed avatar upload (5 MB). */
 export const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
+/** Return an editable profile form for the given user. */
 export function profileForm(user) {
   return { name: user?.name || "", phone: user?.phone || "" };
 }
 
+/** Trim and normalize profile form values. */
 export function normalizeProfile(form) {
   return {
     name: form.name.trim().replace(/\s+/gu, " "),
@@ -11,6 +16,7 @@ export function normalizeProfile(form) {
   };
 }
 
+/** Validate a profile form and return field errors. */
 export function validateProfile(form) {
   const { name, phone } = normalizeProfile(form);
   const errors = {};
@@ -43,6 +49,7 @@ export function validateProfile(form) {
   return errors;
 }
 
+/** Validate an avatar file's type and size; returns an error message or an empty string. */
 export function validateAvatar(file) {
   if (!file) return "";
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -53,6 +60,7 @@ export function validateAvatar(file) {
   return "";
 }
 
+/** Return only the profile fields that changed. */
 export function profilePatch(current, form) {
   const values = normalizeProfile(form);
   return Object.fromEntries(
@@ -101,4 +109,5 @@ export async function saveAccountProfile({
   return current;
 }
 
+/** Save the customer profile (shared account profile saver). */
 export const saveCustomerProfile = saveAccountProfile;

@@ -1,3 +1,6 @@
+/** TanStack Query key factory shared by every data hook. */
+
+/** Query keys grouped by resource. */
 export const queryKeys = {
   restaurants: {
     all: ["restaurants"],

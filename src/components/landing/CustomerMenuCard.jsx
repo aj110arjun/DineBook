@@ -1,7 +1,8 @@
+/** Menu dish card with image, price range, availability and coupon badges. */
+
 import { useId, useState } from "react";
 import { Tag, Utensils } from "lucide-react";
 import {
-  isCoupon,
   displayOffersForFood,
   offerSavingLabel,
 } from "../../lib/foodOffers.js";
@@ -14,6 +15,7 @@ const money = (value) =>
     minimumFractionDigits: 2,
   }).format(Number(value));
 
+/** Render a dish with its variants, availability and applicable coupons. */
 export default function CustomerMenuCard({ food, offers = [], categoryId }) {
   const id = useId();
   const [failedImage, setFailedImage] = useState("");
@@ -52,13 +54,13 @@ export default function CustomerMenuCard({ food, offers = [], categoryId }) {
         {matchingOffers.length > 0 && (
           <div
             className="customer-menu-dish-offer-badges"
-            aria-label={`Offers for ${food.name}`}
+            aria-label={`Coupons for ${food.name}`}
           >
             {matchingOffers.map((offer) => (
               <span className="customer-menu-dish-offer-badge" key={offer.id}>
                 <Tag size={13} aria-hidden="true" />
                 <strong>{offerSavingLabel(offer)}</strong>
-                {isCoupon(offer) && <span>· Coupon</span>}
+                <span>· Coupon</span>
               </span>
             ))}
           </div>

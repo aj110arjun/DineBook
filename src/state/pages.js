@@ -1,3 +1,5 @@
+/** Redux slice that keeps per-page UI state. */
+
 import { createSlice } from "@reduxjs/toolkit";
 
 const pages = createSlice({

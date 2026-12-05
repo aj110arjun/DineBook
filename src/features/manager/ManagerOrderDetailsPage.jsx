@@ -1,3 +1,5 @@
+/** Manager view of a single order with status actions. */
+
 import LoadingState from "../../components/ui/LoadingState.jsx";
 import { usePageState } from "../../state/usePageState.js";
 import { formatLocalDate, formatLocalDateTime } from "../../lib/localDate.js";
@@ -26,6 +28,7 @@ const statusLabel = (status) =>
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 const money = (value) => `₹${Number(value || 0).toFixed(2)}`;
 
+/** Order details with items and the allowed status transitions. */
 export default function ManagerOrderDetailsPage() {
   const { orderId } = useParams();
   const location = useLocation();

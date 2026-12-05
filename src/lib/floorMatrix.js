@@ -19,6 +19,7 @@ export const TABLE_STATES = [
   "inactive",
 ];
 
+/** Display labels for each table state on the floor picker. */
 export const TABLE_STATE_LABELS = {
   available: "Available",
   selected: "Selected",

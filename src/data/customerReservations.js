@@ -1,6 +1,12 @@
+/** Per-user cache of the customer's recent reservations kept in `localStorage`. */
+
 const storageKey = (email) =>
   `dinebook-reservations:${String(email || "guest").toLowerCase()}`;
 
+/**
+ * Return the reservations saved for the given email, or an empty list if storage is unavailable or
+ * invalid.
+ */
 export function getSavedReservations(email) {
   try {
     const value = JSON.parse(localStorage.getItem(storageKey(email)) || "[]");
@@ -10,6 +16,7 @@ export function getSavedReservations(email) {
   }
 }
 
+/** Save or replace a reservation in the given user's local reservation cache. */
 export function saveReservation(email, reservation) {
   if (!reservation?.id) return;
   const current = getSavedReservations(email).filter(
@@ -19,20 +26,4 @@ export function saveReservation(email, reservation) {
     storageKey(email),
     JSON.stringify([reservation, ...current]),
   );
-}
-
-export function mergeReservations(apiItems, email) {
-  const merged = new Map(
-    getSavedReservations(email).map((item) => [item.id, item]),
-  );
-  (Array.isArray(apiItems) ? apiItems : []).forEach((item) =>
-    merged.set(item.id, { ...merged.get(item.id), ...item }),
-  );
-  return [...merged.values()].sort((a, b) => {
-    const createdA =
-      Date.parse(a.created_at || `${a.reservation_date}T${a.start_time}`) || 0;
-    const createdB =
-      Date.parse(b.created_at || `${b.reservation_date}T${b.start_time}`) || 0;
-    return createdB - createdA;
-  });
 }

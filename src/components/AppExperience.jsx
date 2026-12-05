@@ -1,3 +1,8 @@
+/**
+ * App-wide experience helpers: error boundary, scroll and focus restoration on navigation, and the
+ * 404 page.
+ */
+
 import { Component, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 
@@ -28,6 +33,7 @@ export class AppErrorBoundary extends Component {
   }
 }
 
+/** Restore scroll position and move focus to the main content on navigation. */
 export default function AppExperience() {
   const { pathname, hash, key } = useLocation();
   const navigationType = useNavigationType();
@@ -112,6 +118,7 @@ export default function AppExperience() {
   );
 }
 
+/** Page shown for unknown URLs. */
 export function NotFoundPage() {
   return (
     <main id="main-content" className="ux-recovery" tabIndex={-1}>

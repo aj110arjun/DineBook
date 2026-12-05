@@ -1,7 +1,10 @@
+/** Preview of a manager's registration document (PDF or image) for admins. */
+
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { requestBlob } from "../../lib/authApi.js";
 
+/** Load and show a manager's registration document; frees the object URL on close. */
 export default function AdminDocumentPreviewModal({
   managerId,
   document,

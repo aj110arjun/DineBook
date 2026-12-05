@@ -1,5 +1,8 @@
+/** Accessible pagination control. */
+
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+/** Render page navigation for `total` items split into pages of `pageSize`. */
 export default function Pagination({
   page,
   pageSize,

@@ -80,13 +80,11 @@ body {
   padding: 14px;
   font-size: var(--font-size-sm);
 }
-.customer-home .restaurant-grid,
-.customer-home .dish-grid {
+.customer-home .restaurant-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
   gap: 18px;
 }
-.customer-home .restaurant-card,
-.customer-home .dish-card {
+.customer-home .restaurant-card {
   min-width: 0;
   height: 100%;
 }
@@ -314,8 +312,7 @@ body {
   .chef-stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .customer-home .restaurant-grid,
-  .customer-home .dish-grid {
+  .customer-home .restaurant-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
   }
 }
@@ -523,8 +520,7 @@ body {
   .customer-home .cuisine-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .customer-home .restaurant-grid,
-  .customer-home .dish-grid {
+  .customer-home .restaurant-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .customer-home .restaurant-listing-search-inner,

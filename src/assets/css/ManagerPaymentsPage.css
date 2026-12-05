@@ -1,3 +1,5 @@
+/* Manager payments list and payment detail page. */
+
 .manager-payments-page {
   display: grid;
   gap: 20px;

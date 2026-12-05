@@ -1,3 +1,5 @@
+/** Manager weekly operating hours and special closures. */
+
 import useLoadingPhase from "../../hooks/useLoadingPhase.js";
 import LoadingState, {
   RefreshIndicator,
@@ -12,6 +14,7 @@ import ManagerLayout from "../../components/manager/ManagerLayout.jsx";
 import { requestJson } from "../../lib/authApi.js";
 import "../../assets/css/ManagerOperatingHoursPage.css";
 
+/** Edit the restaurant's weekly schedule and date exceptions. */
 export default function ManagerOperatingHoursPage() {
   const [
     {

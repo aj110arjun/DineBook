@@ -1,3 +1,5 @@
+/** Admin booking lookup by booking reference. */
+
 import AdminLayout from "../../components/admin/AdminLayout.jsx";
 import BookingLookupPanel from "../../components/bookings/BookingLookupPanel.jsx";
 

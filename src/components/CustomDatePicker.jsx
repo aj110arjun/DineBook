@@ -1,3 +1,5 @@
+/** Calendar date picker that respects the account's date format. */
+
 import { formatCalendarDate, formatLocalDate } from "../lib/localDate.js";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
@@ -9,6 +11,7 @@ const todayKey = () => {
 const dateKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
+/** Pick a date (`YYYY-MM-DD`) from a popover calendar, with optional min and max dates. */
 export default function CustomDatePicker({
   id,
   value,

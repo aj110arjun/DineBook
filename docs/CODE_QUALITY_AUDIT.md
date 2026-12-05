@@ -89,7 +89,7 @@ Status: **Fixed**, **Documented** (left as is, with reason), **Recommended**
 | DC-2 | `CustomerRestaurantDetailsPage` still loaded a "my reservations at this restaurant" list and seated reservations (**two API requests per page view**) and kept an unreachable cancel dialog, although the section was removed from the UI. | Fixed: state, both requests, dialog and handler removed. |
 | DC-3 | `CustomerWalletPage` built an invoice object per row for a removed invoice button. | Fixed. |
 | DC-4 | `CustomerLoginPage.enterDemoCustomer`, `ManagerOrderDetailsPage.cancelOrder`, `ManagerSpotOrderPage.serviceType`/`checkoutAttempt`, `ManagerOperatingHoursPage.days`, `OrdersPage.orderDateKey`. | Fixed: removed. |
-| DC-5 | Unreachable modules: `components/auth/DevQuickLogin.jsx` (+ CSS), `components/landing/DishSection.jsx`, `PromoBanner.jsx`, `Testimonials.jsx`, `features/chef/ChefReviewsPage.jsx` (no route). | Documented: not deleted, because they may be parked features; owner to decide (wire up or delete). |
+| DC-5 | Unreachable modules: `components/auth/DevQuickLogin.jsx` (+ CSS), `components/landing/DishSection.jsx`, `PromoBanner.jsx`, `Testimonials.jsx`, `features/chef/ChefReviewsPage.jsx` (no route). | **Resolved (Dec 2026):** deleted on the owner's request, with their CSS; see `FRONTEND_CLEANUP_REPORT.md`. |
 | DC-6 | Dependencies: every declared dependency is imported. No unused packages. | — |
 
 ### API-layer consistency

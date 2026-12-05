@@ -1,3 +1,5 @@
+/** Two-panel layout for the customer sign-in, registration and recovery pages. */
+
 import { CalendarDays, Utensils } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -44,6 +46,7 @@ function Brand() {
   );
 }
 
+/** Render the customer auth layout with the story panel for the current view. */
 export default function AuthLayout({ view, children }) {
   const story = stories[view];
 

@@ -1,3 +1,5 @@
+/** Date and time formatting that follows the signed-in account's preferences. */
+
 const calendarDatePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
 const months = [
   "january",
@@ -32,13 +34,17 @@ function calendarParts(value) {
       ];
 }
 
+/** Set the date and time preferences used by the formatters. */
 export function setCustomerDateTimePreferences(preferences) {
   customerPreferences = preferences;
 }
 
+/** Set the account date and time preferences (alias kept for non-customer portals). */
 export const setAccountDateTimePreferences = setCustomerDateTimePreferences;
+/** Return the current account date and time preferences. */
 export const getAccountDateTimePreferences = () => customerPreferences;
 
+/** Parse an API timestamp; naive timestamps are treated as UTC. */
 export function parseTimestamp(value) {
   if (value == null || value === "") return new Date(NaN);
   // API datetimes are UTC. Older responses may omit the UTC suffix.
@@ -58,6 +64,7 @@ function dateLabel(year, month, day, format) {
   ).join("/");
 }
 
+/** Format a timestamp as a date in the account's preferred format and time zone. */
 export function formatLocalDate(value, preferences = customerPreferences) {
   if (value == null || value === "") return "—";
   const calendarDate = calendarParts(value);
@@ -92,6 +99,7 @@ export function formatLocalDate(value, preferences = customerPreferences) {
   );
 }
 
+/** Format a calendar date (`YYYY-MM-DD`) without time zone shifts. */
 export function formatCalendarDate(value, preferences = customerPreferences) {
   if (value instanceof Date || typeof value === "number") {
     const day = new Date(value);
@@ -101,6 +109,7 @@ export function formatCalendarDate(value, preferences = customerPreferences) {
   return formatLocalDate(value, preferences);
 }
 
+/** Format a timestamp as a time. */
 export function formatLocalTime(
   value,
   timeOptions = {},
@@ -125,6 +134,7 @@ export function formatWallTime(value, preferences = customerPreferences) {
   return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? "PM" : "AM"}`;
 }
 
+/** Format a timestamp as a date and time. */
 export function formatLocalDateTime(
   value,
   timeOptions = {},
@@ -135,6 +145,7 @@ export function formatLocalDateTime(
   return `${label}, ${formatLocalTime(value, timeOptions, preferences)}`;
 }
 
+/** Format how long ago a timestamp was. */
 export function formatTimeAgo(
   value,
   { compact = false, now = Date.now() } = {},
@@ -157,6 +168,7 @@ export function formatTimeAgo(
   return `${amount} ${unit}${amount === 1 ? "" : "s"} ago`;
 }
 
+/** Return the date shifted by the given number of months. */
 export function shiftLocalMonth(value, offset = 0) {
   const date = new Date(value);
   return new Date(date.getFullYear(), date.getMonth() + offset, 1).getTime();

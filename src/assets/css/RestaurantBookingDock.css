@@ -1,3 +1,5 @@
+/* Restaurant details page booking dock and booking dialog. */
+
 .restaurant-details-home {
   padding-bottom: calc(
     var(--restaurant-booking-dock-height, 88px) + 40px +

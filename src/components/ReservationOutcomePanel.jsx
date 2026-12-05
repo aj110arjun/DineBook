@@ -1,3 +1,8 @@
+/**
+ * Explains the seating outcome of a reservation request (table, flexi seating, queue or fully
+ * booked).
+ */
+
 import {
   CalendarClock,
   CheckCircle2,

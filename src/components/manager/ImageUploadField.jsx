@@ -1,8 +1,11 @@
+/** Image file input with preview and validation. */
+
 import { useRef, useState } from "react";
 import { CloudUpload, Image as ImageIcon, X } from "lucide-react";
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
+/** Render an image picker that validates type and size and shows a preview. */
 export default function ImageUploadField({
   id,
   file,

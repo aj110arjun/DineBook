@@ -1,3 +1,5 @@
+/* Coupon badges shown on food cards and order lines. */
+
 .food-offer-badges {
   display: grid;
   gap: 6px;

@@ -1,3 +1,5 @@
+/** Card showing a campaign with its discount, code and live countdown. */
+
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Info, MapPin, Sparkles } from "lucide-react";

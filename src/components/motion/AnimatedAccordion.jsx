@@ -1,3 +1,5 @@
+/** Disclosure section with an animated height transition. */
+
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { playVariant } from "../../lib/motion.js";

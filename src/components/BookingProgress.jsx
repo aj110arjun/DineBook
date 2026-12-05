@@ -1,5 +1,8 @@
+/** Step indicator for the reservation flow. */
+
 import { Check } from "lucide-react";
 
+/** Show the reservation steps with the current one highlighted and an optional back button. */
 export default function BookingProgress({
   step,
   busy,
