@@ -165,9 +165,9 @@ export function checkInRequest(reference) {
   };
 }
 
-/** In-app route for viewing a booking by reference as the given role. */
-export function bookingRoute(reference, role = "customer") {
+/** In-app route for viewing a booking by reference as staff (customers have no booking page). */
+export function bookingRoute(reference, role) {
   if (role === "manager") return `/manager/bookings?ref=${segment(reference)}`;
   if (role === "admin") return `/admin/bookings?ref=${segment(reference)}`;
-  return `/customer/profile/bookings/${segment(reference)}`;
+  throw new Error(`No booking page for role "${role}".`);
 }

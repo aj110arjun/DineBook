@@ -84,13 +84,13 @@ test("Table Queue offers to join and never promises a waiting time", () => {
   assert.match(html, /21:00/);
 });
 
-test("a joined queue shows the reference and links to tracking", () => {
+test("a joined queue shows the reference without a tracking link", () => {
   const html = render(
     { outcome: "TABLE_QUEUE", queue: { waiting: 1 }, suggestions: [] },
     { joinedEntry: { reference: "TQ-1001", position: 1 } },
   );
   assert.match(html, /TQ-1001/);
-  assert.match(html, /\/customer\/profile\/table-queue/);
+  assert.doesNotMatch(html, /\/customer\/profile\/table-queue/);
   assert.doesNotMatch(html, /Join the Table Queue<\/button>/);
 });
 
