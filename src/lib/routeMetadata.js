@@ -36,12 +36,6 @@ export const routeMetadata = [
     ],
   ],
   ["/customer/profile/reservations", [item("My reservations")]],
-  ["/customer/profile/table-queue", [item("Table Queue")]],
-  ["/customer/profile/bookings", [item("Bookings & Visits")]],
-  [
-    "/customer/profile/bookings/:reference",
-    [item("Bookings & Visits", "/customer/profile/bookings"), item("Booking")],
-  ],
   [
     "/customer/profile/transactions/:transactionType/:transactionId",
     [

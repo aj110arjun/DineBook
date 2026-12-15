@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import "../assets/css/ReservationOutcome.css";
 import { allocationOutcome } from "../lib/seatingAllocation.js";
 
@@ -132,7 +131,7 @@ export default function ReservationOutcomePanel({
           <p className="reservation-outcome__joined" role="status">
             You are in the Table Queue ({joinedEntry.reference}
             {joinedEntry.position ? `, position ${joinedEntry.position}` : ""}
-            ). <Link to="/customer/profile/table-queue">Track your place</Link>
+            ).
           </p>
         )}
       </div>

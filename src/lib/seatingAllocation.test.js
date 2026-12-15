@@ -199,7 +199,6 @@ test("customer-facing seating screens never use railway terminology", async () =
     "./seatingAllocation.js",
     "../components/ReservationOutcomePanel.jsx",
     "../components/ReservationTimeline.jsx",
-    "../features/customer/CustomerTableQueuePage.jsx",
   ];
   for (const file of files) {
     const source = await readFile(new URL(file, import.meta.url), "utf8");

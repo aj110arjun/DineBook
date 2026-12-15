@@ -26,9 +26,6 @@ import CustomerSavedRestaurantsPage from "./features/customer/CustomerSavedResta
 import CustomerWalletPage from "./features/customer/CustomerWalletPage.jsx";
 import CustomerReservationsPage from "./features/customer/CustomerReservationsPage.jsx";
 import CustomerReservationDetailsPage from "./features/customer/CustomerReservationDetailsPage.jsx";
-import CustomerTableQueuePage from "./features/customer/CustomerTableQueuePage.jsx";
-import CustomerBookingsPage from "./features/bookings/CustomerBookingsPage.jsx";
-import CustomerBookingDetailPage from "./features/bookings/CustomerBookingDetailPage.jsx";
 import ManagerBookingLookupPage from "./features/bookings/ManagerBookingLookupPage.jsx";
 import AdminBookingLookupPage from "./features/bookings/AdminBookingLookupPage.jsx";
 import CustomerTransactionsPage from "./features/customer/CustomerTransactionsPage.jsx";
@@ -161,30 +158,6 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <CustomerReservationDetailsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/customer/profile/table-queue"
-            element={
-              <ProtectedRoute>
-                <CustomerTableQueuePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/customer/profile/bookings"
-            element={
-              <ProtectedRoute>
-                <CustomerBookingsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/customer/profile/bookings/:reference"
-            element={
-              <ProtectedRoute>
-                <CustomerBookingDetailPage />
               </ProtectedRoute>
             }
           />

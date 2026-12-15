@@ -1,10 +1,6 @@
 /** Customer reservation details: hold countdown, pre-order, coupons, payment and cancellation. */
 
-import {
-  bookingRoute,
-  journeyReference,
-  orderTitle,
-} from "../../lib/bookingReference.js";
+import { journeyReference, orderTitle } from "../../lib/bookingReference.js";
 import { BookingReferenceChip } from "../../components/bookings/BookingDetailView.jsx";
 import AnimatedStatusBadge from "../../components/motion/AnimatedStatusBadge.jsx";
 import FoodOfferBadges, {
@@ -804,12 +800,6 @@ export default function CustomerReservationDetailsPage() {
                     <BookingReferenceChip
                       reference={reservation.booking_reference}
                     />
-                    <Link
-                      className="reservation-dbr__track"
-                      to={bookingRoute(reservation.booking_reference)}
-                    >
-                      Track this visit
-                    </Link>
                   </span>
                 ) : (
                   // Bookings made before booking references existed keep their old code.

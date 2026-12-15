@@ -137,8 +137,9 @@ test("request builders follow the API contract", () => {
     options: { method: "POST" },
   });
   assert.equal(
-    bookingRoute("7K92M4X8P6QR"),
-    "/customer/profile/bookings/7K92M4X8P6QR",
+    bookingRoute("7K92M4X8P6QR", "admin"),
+    "/admin/bookings?ref=7K92M4X8P6QR",
   );
+  assert.throws(() => bookingRoute("7K92M4X8P6QR"));
   assert.throws(() => bookingPath(""));
 });
