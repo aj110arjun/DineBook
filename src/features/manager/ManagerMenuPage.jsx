@@ -129,6 +129,12 @@ function FoodForm({ food, categories, initialCategoryId, onCancel, onSaved }) {
       error: "",
       saving: false,
     }));
+  const [imageFile, setImageFile] = useState(null);
+  const imagePreview = useMemo(
+    () => (imageFile ? URL.createObjectURL(imageFile) : ""),
+    [imageFile],
+  );
+  useEffect(() => () => URL.revokeObjectURL(imagePreview), [imagePreview]);
   async function submit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -143,6 +149,7 @@ function FoodForm({ food, categories, initialCategoryId, onCancel, onSaved }) {
     try {
       const body = new FormData();
       body.append("payload", JSON.stringify(payload));
+      if (!food && imageFile) body.append("image", imageFile);
       await requestJson(
         food ? `/api/manager/menu/food/${food.id}` : "/api/manager/menu/food",
         {
@@ -205,6 +212,31 @@ function FoodForm({ food, categories, initialCategoryId, onCancel, onSaved }) {
           className="manager-menu-input mt-1.5"
         />
       </label>
+      {!food && (
+        <div className="text-sm font-medium text-ink">
+          Dish image (optional)
+          {imagePreview && (
+            <img
+              src={imagePreview}
+              alt="Selected dish preview"
+              className="mt-1.5 aspect-[4/3] w-full rounded-lg object-cover"
+            />
+          )}
+          <div className="mt-1.5">
+            <ImageUploadField
+              id="new-food-image"
+              file={imageFile}
+              accept="image/jpeg,image/png,image/webp"
+              prompt="Upload a dish image"
+              hint="JPEG, PNG, or WebP · up to 10 MB"
+              onSelect={setImageFile}
+              onRemove={() => setImageFile(null)}
+              disabled={saving}
+              compact
+            />
+          </div>
+        </div>
+      )}
       {food && (
         <label className="flex items-center gap-2 text-sm text-stone-600">
           <input
