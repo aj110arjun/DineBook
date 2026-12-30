@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import "../../assets/css/ReservationDateStrip.css";
+import useDragScroll from "../../hooks/useDragScroll.js";
 
 const dateKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -21,6 +22,7 @@ export default function ReservationDateStrip({
   activityPluralLabel = "activities",
 }) {
   const trackRef = useRef(null);
+  useDragScroll(trackRef);
   const [edges, setEdges] = useState({ start: true, end: false });
   const days = useMemo(
     () =>

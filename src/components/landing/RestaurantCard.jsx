@@ -1,7 +1,8 @@
 /** Restaurant card used on the landing and listing pages. */
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Heart, MapPin, Star } from "lucide-react";
+import { ArrowUpRight, MapPin, Star } from "lucide-react";
+import LiquidHeart from "../motion/LiquidHeart.jsx";
 import { Link } from "react-router-dom";
 import { photo } from "../../data/landingData.js";
 import {
@@ -60,7 +61,7 @@ export default function RestaurantCard({ restaurant, guests = 2 }) {
           }
           onClick={() => setSaved(toggleSavedRestaurant(restaurant.id))}
         >
-          <Heart size={17} fill={saved ? "currentColor" : "none"} />
+          <LiquidHeart size={17} filled={saved} />
         </button>
       </div>
       <div className="restaurant-info">
