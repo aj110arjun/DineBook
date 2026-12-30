@@ -8,6 +8,7 @@ import AppExperience, {
 } from "./components/AppExperience.jsx";
 import ConfirmDialogHost from "./components/ConfirmDialogHost.jsx";
 import AppProviders from "./app/providers/AppProviders.jsx";
+import { installButtonSquash } from "./lib/buttonSquash.js";
 import "./assets/css/index.css";
 import "./assets/css/styles.css";
 import "./assets/css/design-system.css";
@@ -20,6 +21,7 @@ import "./assets/css/AdminRestaurantsPage.css";
 import "./assets/css/AdminRestaurantDetailsPage.css";
 import "./assets/css/tailwind-theme.css";
 import "./assets/css/motion.css";
+import "./assets/css/interactions.css";
 
 try {
   document.documentElement.dataset.theme =
@@ -39,3 +41,5 @@ createRoot(document.getElementById("root")).render(
     </AppProviders>
   </React.StrictMode>,
 );
+
+installButtonSquash(document.body);

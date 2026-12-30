@@ -26,6 +26,7 @@ import {
 } from "react-router-dom";
 import { requestJson } from "../../lib/authApi.js";
 import NotificationBell from "../notifications/NotificationBell.jsx";
+import NavGlide from "../motion/NavGlide.jsx";
 
 const navigation = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/chef/dashboard" },
@@ -111,6 +112,7 @@ export function ChefFrame({ title, children }) {
           className="chef-sidebar-nav"
           aria-label="Chef portal"
         >
+          <NavGlide activeKey={`${pathname}${hash}`} />
           {navigation.map(({ label, icon: Icon, to }) => {
             const active =
               to === `${pathname}${hash}` ||

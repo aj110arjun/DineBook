@@ -1,7 +1,9 @@
 /** Standard loading, refreshing, error and empty states used across pages. */
 
 import { RefreshCw, CircleAlert, Search } from "lucide-react";
+import { useRef } from "react";
 import { SkeletonPage } from "./Skeleton.jsx";
+import useSkeletonHandoff from "../../hooks/useSkeletonHandoff.js";
 
 /** Skeleton-based loading state; shows the error state instead when `error` is set. */
 export default function LoadingState({
@@ -21,7 +23,7 @@ export default function LoadingState({
       />
     );
   return (
-    <div
+    <SkeletonSurface
       className={`db-loading-state ${className}`}
       role="status"
       aria-busy="true"
@@ -31,8 +33,14 @@ export default function LoadingState({
       <div aria-hidden="true">
         {children ?? <SkeletonPage variant={variant} {...props} />}
       </div>
-    </div>
+    </SkeletonSurface>
   );
+}
+// Separate component so the error branch above never runs the handoff hook conditionally.
+function SkeletonSurface(props) {
+  const ref = useRef(null);
+  useSkeletonHandoff(ref);
+  return <div ref={ref} {...props} />;
 }
 /** Inline indicator shown while stale data is being refreshed in the background. */
 export function RefreshIndicator({

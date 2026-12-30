@@ -64,6 +64,7 @@ import {
   readActiveHold,
   rememberActiveHold,
 } from "../../lib/reservationHold.js";
+import ProgressButton from "../../components/motion/ProgressButton.jsx";
 
 const MAX_VARIANT_COUNT = 5;
 
@@ -2986,9 +2987,10 @@ export default function CustomerReservationPage() {
                     </button>
                   )}
                   {step === checkoutStep && (
-                    <button
+                    <ProgressButton
                       type="button"
                       className="booking-primary-action"
+                      busy={busy}
                       disabled={
                         busy ||
                         (walletRequired > 0 &&
@@ -2998,24 +3000,15 @@ export default function CustomerReservationPage() {
                         offerBusy
                       }
                       onClick={submitReservation}
-                      aria-busy={busy}
                     >
-                      {busy ? (
-                        <>
-                          <span
-                            className="db-inline-spinner"
-                            aria-hidden="true"
-                          />
-                          {paymentMethod === "RAZORPAY"
-                            ? "Opening secure payment…"
-                            : "Confirming with the restaurant…"}
-                        </>
-                      ) : paymentMethod === "RAZORPAY" ? (
-                        `Pay ₹${payNow.toFixed(2)} securely`
-                      ) : (
-                        `Pay ₹${payNow.toFixed(2)} & confirm`
-                      )}
-                    </button>
+                      {busy
+                        ? paymentMethod === "RAZORPAY"
+                          ? "Opening secure payment…"
+                          : "Confirming with the restaurant…"
+                        : paymentMethod === "RAZORPAY"
+                          ? `Pay ₹${payNow.toFixed(2)} securely`
+                          : `Pay ₹${payNow.toFixed(2)} & confirm`}
+                    </ProgressButton>
                   )}
                   {step === resultStep && (
                     <Link

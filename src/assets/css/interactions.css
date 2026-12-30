@@ -1,0 +1,322 @@
+/*
+ * Interactive motion layered on top of motion.css: toggle squash, hold to
+ * confirm, gliding nav tab, menus that grow from their button, skeleton
+ * handoff, progress button, search unroll, drag tilt, elastic pull and the
+ * liquid heart. Transform/opacity/clip-path only; everything decorative is
+ * switched off under prefers-reduced-motion. Loaded last (after motion.css).
+ */
+:root {
+  --motion-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --motion-elastic: cubic-bezier(0.25, 1.6, 0.4, 1);
+}
+
+/* ------------------------------------------------------------ toggle squash */
+/* Settings switches: the thumb squashes wide while pressed, then springs. */
+.customer-setting-switch > span {
+  transition:
+    transform 280ms var(--motion-spring),
+    width 160ms var(--motion-ease-out),
+    background 150ms;
+}
+.customer-setting-switch:not(:disabled):active > span {
+  width: 23px;
+}
+.customer-setting-switch[aria-checked="true"]:not(:disabled):active > span {
+  transform: translateX(14px);
+}
+
+/* ------------------------------------------------------------ hold to confirm */
+.db-hold-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: scale 200ms var(--motion-ease-out);
+}
+.db-hold-button__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 24%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--motion-ease-out);
+}
+.db-hold-button.is-holding {
+  scale: 0.97;
+}
+.db-hold-button.is-holding .db-hold-button__fill {
+  transform: scaleX(1);
+  transition: transform var(--db-hold-duration, 1200ms) linear;
+}
+.db-hold-hint {
+  margin: var(--space-2, 8px) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+/* ------------------------------------------------------------ gliding nav tab */
+.db-glide-host {
+  position: relative;
+  isolation: isolate;
+}
+.db-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
+/* While the pill travels, the destination link waits for it. */
+.db-glide-host.is-gliding [aria-current="page"],
+.db-glide-host.is-gliding [aria-current="page"]::after {
+  background: transparent !important;
+}
+
+/* ------------------------------------------------------------ menus from the button */
+@keyframes db-menu-from-right {
+  from {
+    opacity: 0;
+    scale: 0.86;
+    clip-path: circle(0% at 100% 0);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    clip-path: circle(150% at 100% 0);
+  }
+}
+@keyframes db-menu-from-left {
+  from {
+    opacity: 0;
+    scale: 0.86;
+    clip-path: circle(0% at 0 0);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    clip-path: circle(150% at 0 0);
+  }
+}
+.db-notification-popover {
+  transform-origin: top right;
+  animation: db-menu-from-right 300ms var(--motion-ease-out);
+}
+.custom-date-popover,
+.custom-time-popover,
+.custom-guest-menu {
+  transform-origin: top left;
+  animation: db-menu-from-left 280ms var(--motion-ease-out);
+}
+@media (max-width: 1280px) {
+  .main-nav.open {
+    transform-origin: top right;
+    animation: db-menu-from-right 340ms var(--motion-ease-out);
+  }
+}
+
+/* ------------------------------------------------------------ skeleton handoff */
+.db-skeleton-ghost {
+  position: fixed !important;
+  z-index: 40;
+  margin: 0 !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ progress button */
+.db-progress-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.db-progress-button__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(215 185 108 / 30%);
+  transform-origin: left center;
+  transition:
+    transform 240ms linear,
+    opacity 250ms;
+}
+.db-progress-button.is-complete .db-progress-button__fill {
+  transition:
+    transform 200ms var(--motion-ease-out),
+    opacity 250ms 200ms;
+}
+/* While the request runs the button stays in brand colour so the bar reads. */
+.booking-primary-action.db-progress-button[aria-busy="true"]:disabled {
+  background: #4f101d;
+  color: #d7b96c;
+  cursor: progress;
+}
+
+/* ------------------------------------------------------------ search unroll */
+.db-search-unroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.db-search-unroll__field input {
+  box-sizing: border-box;
+  width: 0;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-xs, 0.8125rem);
+  opacity: 0;
+  visibility: hidden;
+  clip-path: inset(0 0 0 100% round 999px);
+  transition:
+    width 360ms var(--motion-ease-out),
+    padding 360ms var(--motion-ease-out),
+    clip-path 360ms var(--motion-ease-out),
+    opacity 200ms,
+    visibility 0s 360ms;
+}
+.db-search-unroll__field input::placeholder {
+  color: rgb(255 255 255 / 60%);
+}
+.db-search-unroll.is-open .db-search-unroll__field input {
+  width: min(220px, 42vw);
+  padding: 0 14px;
+  border-color: rgb(228 197 125 / 45%);
+  opacity: 1;
+  visibility: visible;
+  clip-path: inset(0 0 0 0 round 999px);
+  transition-delay: 0s;
+}
+.db-search-unroll__field input:focus-visible {
+  outline: 2px solid #c7a45e;
+  outline-offset: 2px;
+}
+.db-search-unroll__toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    rotate 300ms var(--motion-spring);
+}
+.db-search-unroll.is-open .db-search-unroll__toggle {
+  rotate: 90deg;
+}
+.db-search-unroll__toggle:hover {
+  background: rgb(228 197 125 / 14%);
+}
+.db-search-unroll__toggle:focus-visible {
+  outline: 3px solid #c7a45e;
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ drag tilt + elastic pull */
+.db-drag-scroll {
+  cursor: grab;
+}
+.db-drag-scroll.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none !important;
+  scroll-behavior: auto;
+  user-select: none;
+}
+/* Items lean with the drag velocity and stretch past the edges, then spring back.
+   Lists the strips' own colour transitions so they keep working. */
+.db-drag-scroll > * {
+  translate: var(--elastic-offset, 0px) 0;
+  rotate: var(--drag-tilt, 0deg);
+  transition:
+    translate 560ms var(--motion-elastic),
+    rotate 560ms var(--motion-elastic),
+    background 150ms,
+    border-color 150ms,
+    color 150ms;
+}
+.db-drag-scroll:is(.is-dragging, .is-pulling) > * {
+  transition:
+    translate 60ms linear,
+    rotate 160ms var(--motion-ease-out),
+    background 150ms,
+    border-color 150ms,
+    color 150ms;
+}
+
+/* ------------------------------------------------------------ liquid heart */
+.db-liquid-heart {
+  display: block;
+  overflow: visible;
+}
+.db-liquid-heart__level {
+  transform: translateY(24px);
+  transition: transform 700ms var(--motion-ease-out);
+}
+.db-liquid-heart__wave {
+  fill: currentColor;
+}
+.db-liquid-heart.is-filled .db-liquid-heart__level {
+  transform: translateY(0);
+}
+@keyframes db-heart-wave {
+  to {
+    transform: translateX(-12px);
+  }
+}
+@keyframes db-heart-pop {
+  40% {
+    scale: 1.25;
+  }
+  70% {
+    scale: 0.92;
+  }
+}
+.db-liquid-heart.is-filled .db-liquid-heart__wave {
+  animation: db-heart-wave 500ms linear 2;
+}
+.db-liquid-heart.is-filled {
+  animation: db-heart-pop 520ms var(--motion-spring) 380ms;
+}
+
+/* ------------------------------------------------------------ reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .db-notification-popover,
+  .custom-date-popover,
+  .custom-time-popover,
+  .custom-guest-menu,
+  .main-nav.open,
+  .db-liquid-heart.is-filled,
+  .db-liquid-heart.is-filled .db-liquid-heart__wave {
+    animation: none !important;
+  }
+  .customer-setting-switch > span,
+  .db-search-unroll__field input,
+  .db-search-unroll__toggle,
+  .db-liquid-heart__level,
+  .db-drag-scroll > * {
+    transition: none !important;
+  }
+  .db-drag-scroll > * {
+    translate: none;
+    rotate: none;
+  }
+  /* The hold fill is the progress feedback, so it stays (without the press scale). */
+  .db-hold-button.is-holding {
+    scale: none;
+  }
+}

@@ -13,6 +13,8 @@ import NotificationSession from "../notifications/NotificationSession.jsx";
 import NotificationBell from "../notifications/NotificationBell.jsx";
 import { useSelector } from "react-redux";
 import CustomerAiSupport from "../customer/CustomerAiSupport.jsx";
+import NavGlide from "../motion/NavGlide.jsx";
+import SearchUnroll from "../motion/SearchUnroll.jsx";
 
 /** Render the customer header for the given or stored customer. */
 export function CustomerHeaderFrame({ user }) {
@@ -82,6 +84,7 @@ export function CustomerHeaderFrame({ user }) {
 
           {/* Navigation links */}
           <div className="nav-links">
+            <NavGlide activeKey={location.pathname} />
             <Link
               className={location.pathname === "/customer" ? "active" : ""}
               aria-current={
@@ -150,6 +153,16 @@ export function CustomerHeaderFrame({ user }) {
 
           {/* Account */}
           <div className="account-nav">
+            <SearchUnroll
+              label="Search restaurants"
+              placeholder="Restaurant or cuisine"
+              onSubmit={(term) => {
+                closeMenu();
+                navigate(
+                  `/customer/restaurants${term ? `?search=${encodeURIComponent(term)}` : ""}`,
+                );
+              }}
+            />
             {user ? (
               <>
                 <NotificationBell role="customer" enabled={Boolean(user)} />
