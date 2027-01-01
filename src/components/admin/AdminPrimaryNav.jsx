@@ -12,7 +12,6 @@ import {
   UserRound,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import NavGlide from "../motion/NavGlide.jsx";
 
 const groups = [
   {
@@ -57,7 +56,6 @@ export default function AdminPrimaryNav({ onNavigate }) {
 
   return (
     <nav className="admin-nav" aria-label="Administrator navigation">
-      <NavGlide activeKey={pathname} />
       {groups.map((group) => (
         <div className="admin-nav-group" key={group.label}>
           <h2 className="admin-nav-group-title">{group.label}</h2>

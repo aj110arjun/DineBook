@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import useAnimatedDismiss from "../hooks/useAnimatedDismiss.js";
-import HoldToConfirmButton from "./motion/HoldToConfirmButton.jsx";
 import {
   AlertTriangle,
   Ban,
@@ -102,7 +101,6 @@ export default function ConfirmActionDialog({
   onReasonChange,
   onConfirm,
   onCancel,
-  holdToConfirm = action === "cancel",
 }) {
   const config = actionDefaults[action] || actionDefaults.delete;
   const Icon = config.icon;
@@ -227,32 +225,15 @@ export default function ConfirmActionDialog({
           >
             {cancelLabel}
           </button>
-          {holdToConfirm ? (
-            <HoldToConfirmButton
-              className={`action-confirm-submit ${config.tone}`}
-              onConfirm={confirm}
-              disabled={isBusy || (requireReason && !reason.trim())}
-            >
-              {isBusy
-                ? "Processing…"
-                : `Hold to ${(confirmLabel || config.button).toLowerCase()}`}
-            </HoldToConfirmButton>
-          ) : (
-            <button
-              type="button"
-              className={`action-confirm-submit ${config.tone}`}
-              onClick={confirm}
-              disabled={isBusy || (requireReason && !reason.trim())}
-            >
-              {isBusy ? "Processing…" : confirmLabel || config.button}
-            </button>
-          )}
+          <button
+            type="button"
+            className={`action-confirm-submit ${config.tone}`}
+            onClick={confirm}
+            disabled={isBusy || (requireReason && !reason.trim())}
+          >
+            {isBusy ? "Processing…" : confirmLabel || config.button}
+          </button>
         </div>
-        {holdToConfirm && !isBusy && (
-          <p className="db-hold-hint" aria-hidden="true">
-            Press and hold the button to confirm.
-          </p>
-        )}
       </section>
     </div>
   );

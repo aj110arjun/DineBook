@@ -34,7 +34,6 @@ import {
 import { requestJson } from "../../lib/authApi.js";
 import NotificationBell from "../notifications/NotificationBell.jsx";
 import ManagerAiWidget from "./ManagerAiWidget.jsx";
-import NavGlide from "../motion/NavGlide.jsx";
 
 const navigationGroups = [
   {
@@ -147,7 +146,6 @@ export function ManagerFrame({
           className="manager-nav"
           aria-label="Restaurant workspace"
         >
-          <NavGlide activeKey={pathname} />
           {navigationGroups.map((group) => (
             <div className="manager-nav-group" key={group.label}>
               <h2 className="manager-nav-group-title">{group.label}</h2>
