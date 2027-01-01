@@ -11,8 +11,7 @@ import {
 } from "../../lib/localDate.js";
 import { confirmAction } from "../../lib/confirmDialog.js";
 import CustomForm from "../../components/forms/CustomForm.jsx";
-import { useEffect, useRef } from "react";
-import useDragScroll from "../../hooks/useDragScroll.js";
+import { useEffect } from "react";
 import {
   Accessibility,
   Armchair,
@@ -169,13 +168,6 @@ export default function CustomerRestaurantDetailsPage() {
     menuTotal: 0,
   }));
   const menuPageSize = 8;
-  const menuCategoriesRef = useRef(null);
-  // The chip strip mounts only once the menu tab and its data are showing.
-  useDragScroll(
-    menuCategoriesRef,
-    `${activeSection}:${menuLoading}:${menuError}:${menuCategories.length}:${Boolean(restaurant)}`,
-  );
-
   useEffect(() => {
     if (section === "reservations") {
       navigate(`/customer/restaurants/${restaurantId}/about`, {
@@ -808,7 +800,6 @@ export default function CustomerRestaurantDetailsPage() {
                           </span>
                         </div>
                         <nav
-                          ref={menuCategoriesRef}
                           className="customer-menu-categories"
                           aria-label="Menu categories"
                         >
